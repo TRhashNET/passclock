@@ -1,6 +1,7 @@
 # 0001 · De dónde sale el azar de las contraseñas
 
 - **Fecha:** 2026-11-30
+- **Actualizada:** 2026-12-03, con qué caracteres se usan y cómo se comprueba
 
 Una contraseña solo es segura si nadie puede adivinarla. passclock no fabrica su propio azar: se lo
 pide al sistema operativo, que es quien tiene acceso al hardware.
@@ -38,12 +39,32 @@ Esa imprevisibilidad no se puede calcular con una fórmula: tiene que venir del 
 - Si el sistema operativo falla, o entrega demasiados bytes inservibles seguidos, la app recibe un
   error en lugar de cerrarse o quedarse colgada.
 - Una contraseña tiene entre 8 y 33 caracteres, y 16 por defecto.
+- El usuario no elige qué caracteres usar: siempre entran los 76. Si pudiera quedarse solo con
+  algunos, por ejemplo solo letras, debilitaría la contraseña sin darse cuenta.
+
+## Cómo se comprueba
+
+La probabilidad de que una contraseña se adivine, o de que dos se repitan, sale de una fórmula. Pero
+esa fórmula solo vale si cada carácter tiene la misma probabilidad de salir. Medirla generando
+contraseñas no sirve: para ver repeticiones habría que generar tantas como para atacarlas. Por eso
+se prueba la pieza de la que depende la fórmula.
+
+- **La conversión de byte a carácter no tiene sesgo.** Un byte solo puede valer de 0 a 255, así que
+  el test los prueba todos: cada uno de los 76 caracteres sale exactamente 3 veces, y se descartan
+  28 bytes. Es una prueba completa, no una estimación.
+- **La longitud es la pedida.** De 8 a 33 caracteres sale exactamente esa longitud, y con 0, 7, 34
+  o el número más grande posible el generador devuelve un error.
+- **El generador no está roto.** Un millón de contraseñas no se repiten. No mide la probabilidad de
+  repetición, pero detecta un generador que reutiliza bytes o devuelve siempre lo mismo.
+
+Ningún test puede probar que el azar del sistema operativo sea impredecible. Por eso se le pide a
+él, y no a un generador propio.
 
 ## Pendiente
 
 - Cómo borrar la contraseña de la memoria cuando deja de usarse.
-- Qué opciones va a tener el usuario: qué tipos de caracteres usar y si excluir los que se
-  confunden, como la O y el 0.
+- Si conviene quitar del conjunto los caracteres que se confunden, como la O y el 0.
+- Cómo probar los errores: el fallo del sistema operativo y demasiados descartes seguidos.
 
 ## Fuentes
 
