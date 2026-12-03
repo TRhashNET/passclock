@@ -11,6 +11,10 @@ pub use error::GeneratePasswordError;
 const CHARSET: &[u8] =
     b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
 
+/// Los bytes desde este valor se descartan, para que ningún carácter salga más que otro. Es el
+/// mayor múltiplo de `CHARSET.len()` que cabe en un byte: 228 con 76 caracteres.
+const BYTE_LIMIT: usize = 256 - (256 % CHARSET.len());
+
 /// Descartes seguidos que se toleran antes de dar por roto el generador del sistema operativo.
 /// Con 76 caracteres se descarta 1 de cada 9 bytes, y un generador sano nunca llega a 100
 /// descartes seguidos.
@@ -41,9 +45,6 @@ pub fn generate_password(length: usize) -> Result<String, GeneratePasswordError>
         return Err(GeneratePasswordError::InvalidLength(length));
     }
 
-    // Limite para evitar sesgo al convertir bytes en posiciones de `CHARSET`.
-    let limit: usize = 256 - (256 % CHARSET.len());
-
     // Contador de descartes seguidos, para detectar si el generador del sistema operativo parece roto.
     let mut rejections: usize = 0;
 
@@ -57,19 +58,72 @@ pub fn generate_password(length: usize) -> Result<String, GeneratePasswordError>
         // };
         let byte: u8 = random::get_random_byte()?;
 
-        let value: usize = usize::from(byte);
-
-        if value >= limit {
-            rejections += 1;
-            if rejections >= MAX_REJECTIONS {
-                return Err(GeneratePasswordError::TooManyRejections);
+        match char_from_byte(byte) {
+            Some(character) => {
+                rejections = 0;
+                password.push(character);
             }
-            continue;
+            None => {
+                rejections += 1;
+                if rejections >= MAX_REJECTIONS {
+                    return Err(GeneratePasswordError::TooManyRejections);
+                }
+            }
         }
-
-        rejections = 0;
-        password.push(char::from(CHARSET[value % CHARSET.len()]));
     }
 
     Ok(password)
+}
+
+/// Convierte un byte en un caracter de [`CHARSET`], o devuelve `None` si el byte no se puede usar.
+fn char_from_byte(byte: u8) -> Option<char> {
+    let value: usize = usize::from(byte);
+
+    if value >= BYTE_LIMIT {
+        return None;
+    }
+    Some(char::from(CHARSET[value % CHARSET.len()]))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::*;
+
+    ///Verifica que todos los caracteres de [`CHARSET`] tengan la misma probabilidad de ser elegidos.
+    /// y que el generador no tiene sesgo.
+    #[test]
+    fn every_character_has_the_same_chance() {
+        let mut counts: HashMap<char, usize> = HashMap::new();
+
+        let mut rejected: usize = 0;
+
+        for byte in 0..=u8::MAX {
+            match char_from_byte(byte) {
+                Some(character) => {
+                    let count: &mut usize = counts.entry(character).or_insert(0);
+                    *count += 1;
+                }
+                None => {
+                    rejected += 1;
+                }
+            }
+        }
+
+        // Salen todos los caracteres de CHARSET: ninguno quedo por fuera.
+        assert_eq!(counts.len(), CHARSET.len());
+
+        // Vueltas completas a CHARSET que caben en un byte: 256 / 76 = 3. La división entre
+        // enteros descarta los decimales; los 28 bytes de la vuelta incompleta se descartan aparte.
+        let expected_count: usize = 256 / CHARSET.len();
+
+        for (character, count) in &counts {
+            assert_eq!(*count, expected_count, "«{character}» sale {count} veces");
+        }
+
+        // Se descartan los bytes que sobra: 256 % 76 = 28. Se descartan 28 bytes,
+        // que no se pueden usar para generar caracteres.
+        assert_eq!(rejected, 256 % CHARSET.len());
+    }
 }
