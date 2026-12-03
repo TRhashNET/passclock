@@ -56,10 +56,12 @@ passclock/
 ├── src/
 │   ├── lib.rs             raíz del núcleo: aquí se declaran los módulos que ven las apps
 │   ├── main.rs            programa de terminal; usa el núcleo igual que una app
-│   ├── generator.rs       generador de contraseñas: la puerta del módulo
+│   ├── generator.rs       generador de contraseñas: convierte los bytes en caracteres sin sesgo
 │   └── generator/
 │       ├── error.rs       los errores del generador
-│       └── random.rs      bytes del sistema operativo convertidos en posiciones sin sesgo
+│       └── random.rs      pide bytes al azar al sistema operativo
+├── tests/
+│   └── generator.rs       pruebas del generador, usado desde fuera como lo haría una app
 └── docs/
     ├── CONTRIBUTING.md    ramas, commits y versiones
     ├── decisiones/        qué se eligió y por qué, con las alternativas descartadas
