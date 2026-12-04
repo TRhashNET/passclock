@@ -57,9 +57,13 @@ passclock/
 │   ├── lib.rs             raíz del núcleo: aquí se declaran los módulos que ven las apps
 │   ├── main.rs            programa de terminal; usa el núcleo igual que una app
 │   ├── generator.rs       generador de contraseñas: convierte los bytes en caracteres sin sesgo
-│   └── generator/
-│       ├── error.rs       los errores del generador
-│       └── random.rs      pide bytes al azar al sistema operativo
+│   ├── generator/
+│   │   ├── error.rs       los errores del generador
+│   │   └── random.rs      pide bytes al azar al sistema operativo
+│   ├── vault.rs           la bóveda: las cuentas y sus contraseñas
+│   └── vault/
+│       ├── account.rs     una cuenta: nombre, sitio, usuario, contraseña y notas
+│       └── password.rs    la contraseña, que nunca se muestra al imprimirla
 ├── tests/
 │   └── generator.rs       pruebas del generador, usado desde fuera como lo haría una app
 └── docs/
@@ -82,6 +86,7 @@ passclock/
 | Módulo | Qué hace | Estado |
 |---|---|---|
 | `generator` | Genera contraseñas con bytes aleatorios del sistema operativo, sin sesgo entre caracteres | En construcción |
+| `vault` | Guarda las cuentas. La contraseña de cada una vive en un tipo propio que no se muestra al imprimirlo | En construcción |
 
 Por qué se organizó así, y qué alternativas se descartaron, está en
 [`docs/decisiones/0002-estructura-de-modulos.md`](docs/decisiones/0002-estructura-de-modulos.md).
