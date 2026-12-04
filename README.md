@@ -26,20 +26,20 @@
 
 passclock tiene **un solo núcleo, escrito en Rust**, que hace todo lo que es igual en cualquier
 sistema: generar, cifrar, guardar y buscar contraseñas. Alrededor de él van capas delgadas que solo
-ponen la parte propia de cada plataforma. Hoy esa capa es un programa de terminal para probar el
-núcleo. Más adelante vendrán las apps de Android y de iOS. Ninguna capa repite la lógica: todas
-llaman al mismo núcleo.
+ponen la parte propia de cada plataforma: la app de Android, en Kotlin, y la de iOS, en Swift. Entre
+el núcleo y las apps hay una frontera, `passclock-mobile`, que usa UniFFI para que Kotlin y Swift
+puedan llamar a Rust. Ninguna capa repite la lógica: todas llaman al mismo núcleo.
 
 ```mermaid
 flowchart TD
-    CLI["Programa de terminal · src/main.rs<br/>para probar el núcleo"]
     AND["App de Android · Kotlin<br/>más adelante"]
-    IOS["App de iOS · Swift<br/>más adelante"]
-    CORE["Núcleo · src/lib.rs<br/>generar, cifrar, guardar y buscar"]
+    IOS["App de iOS · Swift<br/>cuando haya un Mac"]
+    MOB["Frontera · crates/passclock-mobile<br/>UniFFI traduce entre Kotlin, Swift y Rust"]
+    CORE["Núcleo · crates/passclock<br/>generar, cifrar, guardar y buscar"]
     OS["Sistema operativo<br/>bytes aleatorios"]
-    CLI --> CORE
-    AND -.-> CORE
-    IOS -.-> CORE
+    AND -.-> MOB
+    IOS -.-> MOB
+    MOB -.-> CORE
     CORE --> OS
 ```
 
@@ -52,34 +52,40 @@ flowchart TD
 
 ```
 passclock/
-├── Cargo.toml             dependencias y versión
-├── src/
-│   ├── lib.rs             raíz del núcleo: aquí se declaran los módulos que ven las apps
-│   ├── main.rs            programa de terminal; usa el núcleo igual que una app
-│   ├── generator.rs       generador de contraseñas: convierte los bytes en caracteres sin sesgo
-│   ├── generator/
-│   │   ├── error.rs       los errores del generador
-│   │   └── random.rs      pide bytes al azar al sistema operativo
-│   ├── vault.rs           la bóveda: las cuentas y sus contraseñas
-│   └── vault/
-│       ├── account.rs     una cuenta: nombre, sitio, usuario, contraseña y notas
-│       └── password.rs    la contraseña, que nunca se muestra al imprimirla
-├── tests/
-│   └── generator.rs       pruebas del generador, usado desde fuera como lo haría una app
+├── Cargo.toml                   el workspace: los crates, la versión y las dependencias de todos
+├── crates/
+│   ├── passclock/               el núcleo
+│   │   ├── Cargo.toml           su nombre; el resto lo hereda de la raíz
+│   │   ├── src/
+│   │   │   ├── lib.rs           raíz del núcleo: aquí se declaran los módulos que ven las apps
+│   │   │   ├── generator.rs     generador de contraseñas: convierte los bytes en caracteres sin sesgo
+│   │   │   ├── generator/
+│   │   │   │   ├── error.rs     los errores del generador
+│   │   │   │   └── random.rs    pide bytes al azar al sistema operativo
+│   │   │   ├── vault.rs         la bóveda: las cuentas y sus contraseñas
+│   │   │   └── vault/
+│   │   │       ├── account.rs   una cuenta: nombre, sitio, usuario, contraseña y notas
+│   │   │       └── password.rs  la contraseña, que nunca se muestra al imprimirla
+│   │   └── tests/
+│   │       └── generator.rs     pruebas del generador, usado desde fuera como lo haría una app
+│   └── passclock-mobile/        la frontera con Kotlin y Swift, todavía vacía
 └── docs/
-    ├── CONTRIBUTING.md    ramas, commits y versiones
-    ├── decisiones/        qué se eligió y por qué, con las alternativas descartadas
-    └── assets/            el logo
+    ├── CONTRIBUTING.md          ramas, commits y versiones
+    ├── decisiones/              qué se eligió y por qué, con las alternativas descartadas
+    └── assets/                  el logo
 ```
 
 ### Cómo se organiza el código
 
-- **El núcleo es una librería** (`src/lib.rs`), porque una app no puede ejecutar un programa: solo
-  puede llamar funciones. `src/main.rs` usa la librería por su nombre, `passclock::...`, como lo
-  haría cualquier app.
-- **Un módulo por tema.** Cada tema tiene un archivo de entrada (`src/generator.rs`) y sus partes
-  en una carpeta con el mismo nombre (`src/generator/`). El archivo de entrada decide qué se ve
-  desde fuera, así que el código puede cambiar de archivo sin romper las apps.
+- **Un workspace con varios crates.** La raíz no es un crate, sino el grupo: todos comparten
+  `Cargo.lock` y la carpeta `target/`, y `cargo build` o `cargo test` desde la raíz los recorren
+  todos.
+- **El núcleo es una librería** (`crates/passclock`), porque una app no puede ejecutar un programa:
+  solo puede llamar funciones. No sabe nada del móvil: la frontera (`crates/passclock-mobile`)
+  depende del núcleo, nunca al revés.
+- **Un módulo por tema.** Cada tema tiene un archivo de entrada (`generator.rs`) y sus partes en una
+  carpeta con el mismo nombre (`generator/`). El archivo de entrada decide qué se ve desde fuera,
+  así que el código puede cambiar de archivo sin romper las apps.
 - **Cada módulo tiene su propio tipo de error.** Una función solo puede devolver los errores que de
   verdad le pueden pasar.
 
@@ -90,6 +96,8 @@ passclock/
 
 Por qué se organizó así, y qué alternativas se descartaron, está en
 [`docs/decisiones/0002-estructura-de-modulos.md`](docs/decisiones/0002-estructura-de-modulos.md).
+Por qué las apps son nativas y cómo llegan al núcleo, en
+[`docs/decisiones/0004-apps-nativas-con-uniffi.md`](docs/decisiones/0004-apps-nativas-con-uniffi.md).
 
 ---
 

@@ -1,6 +1,7 @@
 # 0002 · Cómo está organizado el código
 
 - **Fecha:** 2026-11-30
+- **Actualizada:** 2026-12-03, el código pasa a ser un workspace y desaparece el programa de terminal
 
 ## Cómo trabajamos
 
@@ -10,8 +11,10 @@ estructura no se planea entera de antemano: cada pieza aparece cuando el código
 ## Qué descubrimos
 
 - **Un proyecto de Rust puede tener una librería y un programa.** Las apps de móvil solo pueden
-  usar librerías, así que el núcleo de passclock es una librería. El programa de terminal la usa
-  desde fuera, igual que lo hará una app.
+  usar librerías, así que el núcleo de passclock es una librería.
+- **Varios crates pueden vivir juntos en un workspace.** La raíz no es un crate: solo dice cuáles
+  forman el grupo. Todos comparten un `Cargo.lock` y una carpeta `target/`, y los comandos de
+  Cargo lanzados desde la raíz los recorren todos.
 - **El código se reparte en módulos, que funcionan como habitaciones.** Todo es privado salvo lo
   que se marca como público, y para llegar a algo hay que pasar por todas las puertas del camino.
   Un módulo puede elegir qué muestra hacia fuera sin revelar cómo está repartido en archivos,
@@ -28,25 +31,46 @@ estructura no se planea entera de antemano: cada pieza aparece cuando el código
 
 ## Qué decidimos
 
-- El núcleo es una librería, con un programa de terminal aparte para probarlo.
+- El núcleo es una librería.
+- **El código es un workspace con dos crates** (2026-12-03): `crates/passclock`, el núcleo, y
+  `crates/passclock-mobile`, la frontera con las apps. La frontera depende del núcleo y nunca al
+  revés, así que el núcleo no sabe nada del móvil. Las apps irán fuera de `crates/`, en `android/`
+  e `ios/`. Por qué son nativas está en la
+  [decisión 0004](0004-apps-nativas-con-uniffi.md).
+- **Todo lo común se escribe una vez, en la raíz** (2026-12-03). La versión, la edición y la
+  licencia van en `[workspace.package]`, y las dependencias en `[workspace.dependencies]`. Cada
+  crate solo pone su nombre y hereda el resto. passclock es un solo producto y nadie usará sus
+  crates por separado, así que tiene una sola versión, una etiqueta y un CHANGELOG.
+- **Sin programa de terminal** (2026-12-03). Al principio el núcleo tenía uno para probarlo a
+  mano. Se quitó: las pruebas a mano se harán en la app de Android, y las automáticas siguen con
+  `cargo test`.
 - El generador de contraseñas es un módulo propio. Sus errores y la parte que pide bytes al
   sistema operativo van en archivos aparte.
-- El módulo elige uno por uno qué muestra hacia fuera.
+- La bóveda (`vault`) es otro módulo, con la cuenta y su contraseña en archivos aparte. Por qué la
+  contraseña tiene su propio tipo está en la [decisión 0003](0003-la-cuenta-y-su-contrasena.md).
+- Cada módulo elige uno por uno qué muestra hacia fuera.
 - La parte que pide bytes solo es visible para el generador.
 
 ## Cómo está hoy
 
 ```
-src/
-├── lib.rs          la raíz del núcleo
-├── main.rs         el programa de terminal
-├── generator.rs    el generador de contraseñas
-└── generator/
-    ├── error.rs    sus errores
-    └── random.rs   pedir bytes al sistema operativo
+Cargo.toml                  el workspace, con la versión y las dependencias de todos
+crates/
+├── passclock/              el núcleo
+│   └── src/
+│       ├── lib.rs          la raíz del núcleo
+│       ├── generator.rs    el generador de contraseñas
+│       ├── generator/
+│       │   ├── error.rs    sus errores
+│       │   └── random.rs   pedir bytes al sistema operativo
+│       ├── vault.rs        la bóveda
+│       └── vault/
+│           ├── account.rs  una cuenta
+│           └── password.rs su contraseña
+└── passclock-mobile/       la frontera con las apps, todavía vacía
 ```
 
 ## Fuentes
 
-- *The Rust Programming Language*, capítulos 6 (enums) y 7 (paquetes, crates y módulos). La versión
-  instalada se abre con `rustup doc --book`.
+- *The Rust Programming Language*, capítulos 6 (enums), 7 (paquetes, crates y módulos) y 14.3
+  (workspaces). La versión instalada se abre con `rustup doc --book`.
