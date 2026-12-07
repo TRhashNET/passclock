@@ -1,3 +1,11 @@
 //! Frontera entre el núcleo de passclock y las apps de Android e iOS.
 //!
-//! Todavía vacía: aquí irán las funciones que UniFFI expone a Kotlin y Swift.
+//! Ofrece a Kotlin y Swift, con UniFFI, las funciones del núcleo que necesitan las apps. Este
+//! archivo solo es el índice: cada módulo del núcleo tiene su puente en un archivo propio.
+
+mod error;
+mod generator_bridge;
+
+pub use error::MobileError;
+
+uniffi::setup_scaffolding!();
