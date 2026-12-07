@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Carpeta target/ del workspace de Rust: la carpeta padre del proyecto Android (codigo/) + target.
+val rustTarget = rootDir.parentFile.resolve("target")
+
 android {
     namespace = "net.trhash.passclock"
     compileSdk {
@@ -34,9 +37,19 @@ android {
     buildFeatures {
         compose = true
     }
+
+    sourceSets {
+        getByName("main") {
+            // El .so de Rust y el Kotlin que genera UniFFI viven en target/ (fuera de git).
+            //  Gradle los tomade ahi en cada compilación, sin copiarlos.
+            jniLibs.directories.add(rustTarget.resolve("jniLibs").path)
+            kotlin.directories.add(rustTarget.resolve("kotlin").path)
+        }
+    }
 }
 
 dependencies {
+    implementation(libs.jna) { artifact { type = "aar"} }
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

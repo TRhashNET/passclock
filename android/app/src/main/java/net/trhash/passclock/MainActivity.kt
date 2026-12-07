@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import net.trhash.passclock.ui.theme.PassClockTheme
+import uniffi.passclock_mobile.generatePassword
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,8 +22,9 @@ class MainActivity : ComponentActivity() {
             PassClockTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Greeting(
-                        name = "Android",
+                        name = generatePassword(16u),
                         modifier = Modifier.padding(innerPadding)
+
                     )
                 }
             }
