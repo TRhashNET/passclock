@@ -2,6 +2,7 @@
 
 - **Fecha:** 2026-11-30
 - **Actualizada:** 2026-12-03, el código pasa a ser un workspace y desaparece el programa de terminal
+- **Actualizada:** 2026-12-06, el puente con las apps, la herramienta que genera su Kotlin y la app de Android
 
 ## Cómo trabajamos
 
@@ -44,6 +45,11 @@ estructura no se planea entera de antemano: cada pieza aparece cuando el código
 - **Sin programa de terminal** (2026-12-03). Al principio el núcleo tenía uno para probarlo a
   mano. Se quitó: las pruebas a mano se harán en la app de Android, y las automáticas siguen con
   `cargo test`.
+- **Un tercer crate, `crates/uniffi-bindgen`, es una herramienta y no una parte de passclock**
+  (2026-12-06). Genera el Kotlin del puente con la misma versión de UniFFI que usa
+  `passclock-mobile`. Por qué, en la [decisión 0005](0005-el-nucleo-en-la-app-de-android.md).
+- **El puente copia la forma del núcleo** (2026-12-06). Su `lib.rs` solo hace de índice, y cada
+  módulo del núcleo tiene su puente en un archivo propio: `generator_bridge.rs` para el generador.
 - El generador de contraseñas es un módulo propio. Sus errores y la parte que pide bytes al
   sistema operativo van en archivos aparte.
 - La bóveda (`vault`) es otro módulo, con la cuenta y su contraseña en archivos aparte. Por qué la
@@ -67,7 +73,13 @@ crates/
 │       └── vault/
 │           ├── account.rs  una cuenta
 │           └── password.rs su contraseña
-└── passclock-mobile/       la frontera con las apps, todavía vacía
+├── passclock-mobile/       la frontera con las apps
+│   └── src/
+│       ├── lib.rs          el índice del puente
+│       ├── error.rs        los errores que ven las apps
+│       └── generator_bridge.rs  el puente hacia el generador
+└── uniffi-bindgen/         la herramienta que genera el Kotlin del puente
+android/                    la app de Android, un proyecto de Android Studio
 ```
 
 ## Fuentes
