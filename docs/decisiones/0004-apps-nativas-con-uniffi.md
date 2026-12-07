@@ -71,8 +71,10 @@ para quién es, no la técnica que usa.
 
 ## Pendiente
 
-- Qué funciones del núcleo ofrece `passclock-mobile` a las apps, y con qué tipos.
-- Cómo se compila el núcleo para los procesadores de los teléfonos y cómo se mete en la app.
+- ~~Qué funciones del núcleo ofrece `passclock-mobile` a las apps, y con qué tipos.~~ Resuelto
+  para Android en la [decisión 0005](0005-el-nucleo-en-la-app-de-android.md).
+- ~~Cómo se compila el núcleo para los procesadores de los teléfonos y cómo se mete en la app.~~
+  Resuelto para Android en la [decisión 0005](0005-el-nucleo-en-la-app-de-android.md).
 - Dónde se guarda la llave con la que se firma la app de Android. Nunca en el repositorio: quien la
   tenga puede publicar una versión falsa que el teléfono aceptaría como actualización.
 

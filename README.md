@@ -32,14 +32,14 @@ puedan llamar a Rust. Ninguna capa repite la lógica: todas llaman al mismo núc
 
 ```mermaid
 flowchart TD
-    AND["App de Android · Kotlin<br/>más adelante"]
+    AND["App de Android · Kotlin<br/>en construcción"]
     IOS["App de iOS · Swift<br/>cuando haya un Mac"]
     MOB["Frontera · crates/passclock-mobile<br/>UniFFI traduce entre Kotlin, Swift y Rust"]
     CORE["Núcleo · crates/passclock<br/>generar, cifrar, guardar y buscar"]
     OS["Sistema operativo<br/>bytes aleatorios"]
-    AND -.-> MOB
+    AND --> MOB
     IOS -.-> MOB
-    MOB -.-> CORE
+    MOB --> CORE
     CORE --> OS
 ```
 
@@ -68,7 +68,13 @@ passclock/
 │   │   │       └── password.rs  la contraseña, que nunca se muestra al imprimirla
 │   │   └── tests/
 │   │       └── generator.rs     pruebas del generador, usado desde fuera como lo haría una app
-│   └── passclock-mobile/        la frontera con Kotlin y Swift, todavía vacía
+│   ├── passclock-mobile/        la frontera con Kotlin y Swift
+│   │   └── src/
+│   │       ├── lib.rs           el índice del puente
+│   │       ├── error.rs         los errores que ven las apps
+│   │       └── generator_bridge.rs  el puente hacia el generador
+│   └── uniffi-bindgen/          la herramienta que genera el Kotlin del puente
+├── android/                     la app de Android, un proyecto de Android Studio
 └── docs/
     ├── CONTRIBUTING.md          ramas, commits y versiones
     ├── decisiones/              qué se eligió y por qué, con las alternativas descartadas
@@ -96,8 +102,32 @@ passclock/
 
 Por qué se organizó así, y qué alternativas se descartaron, está en
 [`docs/decisiones/0002-estructura-de-modulos.md`](docs/decisiones/0002-estructura-de-modulos.md).
-Por qué las apps son nativas y cómo llegan al núcleo, en
-[`docs/decisiones/0004-apps-nativas-con-uniffi.md`](docs/decisiones/0004-apps-nativas-con-uniffi.md).
+Por qué las apps son nativas, en
+[`docs/decisiones/0004-apps-nativas-con-uniffi.md`](docs/decisiones/0004-apps-nativas-con-uniffi.md),
+y cómo llega el núcleo a la app de Android, en
+[`docs/decisiones/0005-el-nucleo-en-la-app-de-android.md`](docs/decisiones/0005-el-nucleo-en-la-app-de-android.md).
+
+## Probar la app de Android
+
+Hace falta Android Studio con el NDK, los targets de Rust para Android y cargo-ndk:
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cargo install cargo-ndk
+```
+
+Antes de abrir `android/` en Android Studio, y cada vez que cambie el código de Rust, desde la raíz
+del repositorio:
+
+```bash
+# 1. El puente compilado para el móvil y para el emulador → target/jniLibs/
+cargo ndk -t arm64-v8a -t x86_64 -o target/jniLibs build -p passclock-mobile --release
+
+# 2. El Kotlin que llama al puente → target/kotlin/
+cargo run -p uniffi-bindgen -- generate --language kotlin --out-dir target/kotlin target/jniLibs/x86_64/libpassclock_mobile.so
+```
+
+La app los toma de `target/` al compilar. Ninguno de los dos entra en git.
 
 ---
 
