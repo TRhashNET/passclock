@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tres deslizadores: los ajustes. Trazo de 1,9 en una cuadrícula de 24, como el icono de la
+     sección «Ajustes» en el menú del boceto. El color blanco es solo el de partida: Compose lo pinta
+     con el color del menú. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Las tres líneas, cortadas donde va el botón de cada una. -->
+    <path
+        android:pathData="M4,6 H14 M18,6 H20 M4,12 H8 M12,12 H20 M4,18 H16"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round" />
+    <!-- Los tres botones, cada uno en el hueco de su línea. -->
+    <path
+        android:pathData="M14,6 A2,2 0 1,0 18,6 A2,2 0 1,0 14,6 Z M8,12 A2,2 0 1,0 12,12 A2,2 0 1,0 8,12 Z M16,18 A2,2 0 1,0 20,18 A2,2 0 1,0 16,18 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9" />
+</vector>
