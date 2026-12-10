@@ -1,6 +1,6 @@
 //! Una cuenta guardada en la bóveda: los datos para iniciar sesión en un sitio o una app.
 
-use super::Password;
+use super::{AccountInput, Password, VaultError};
 
 /// Estructura de una cuenta.
 #[derive(Debug)]
@@ -13,21 +13,38 @@ pub struct Account {
 }
 
 impl Account {
-    /// Crea una cuenta con sus datos.
-    pub fn new(
-        name: String,
-        site: String,
-        username: String,
-        password: Password,
-        notes: String,
-    ) -> Self {
-        Self {
-            name,
-            site,
-            username,
-            password,
-            notes,
-        }
+    /// Crea una cuenta con los datos recibidos, después de comprobar que cumplen las reglas.
+    ///
+    /// # Errors
+    ///
+    /// - Los de [`AccountInput::validate`], si los datos no cumplen las reglas.
+    pub(super) fn new(input: AccountInput) -> Result<Self, VaultError> {
+        input.validate()?;
+
+        Ok(Self {
+            name: input.name,
+            site: input.site,
+            username: input.username,
+            password: input.password,
+            notes: input.notes,
+        })
+    }
+
+    /// Actualiza los datos de la cuenta con los digitados por el usuario, después de comprobar que cumplen las reglas.
+    ///
+    /// # Errors
+    ///
+    /// - Los de [`AccountInput::validate`], si los datos no cumplen las reglas.
+    pub(super) fn update(&mut self, input: AccountInput) -> Result<(), VaultError> {
+        input.validate()?;
+
+        self.name = input.name;
+        self.site = input.site;
+        self.username = input.username;
+        self.password = input.password;
+        self.notes = input.notes;
+
+        Ok(())
     }
 
     /// Devuelve el nombre con el que el usuario reconoce la cuenta.
@@ -63,13 +80,14 @@ mod tests {
 
     /// Crea una cuenta con datos que se vea que son de pruebas.
     fn create_account_test() -> Account {
-        Account::new(
-            String::from("Cuenta de prueba"),
-            String::from("example.com"),
-            String::from("usuario-de-prueba"),
-            Password::new(String::from("contraseña-de-prueba")),
-            String::from("Notas de prueba"),
-        )
+        Account::new(AccountInput {
+            name: String::from("Cuenta de prueba"),
+            site: String::from("example.com"),
+            username: String::from("usuario-de-prueba"),
+            password: Password::new(String::from("contraseña-de-prueba")),
+            notes: String::from("Notas de prueba"),
+        })
+        .unwrap()
     }
 
     /// Prueba que los datos de la cuenta se guardan y se devuelven correctamente.

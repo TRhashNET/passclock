@@ -3,7 +3,8 @@
 //! Las decisiones de diseño estan en `docs/decisiones/0001-fuente-de-aleatoriedad.md`.
 
 mod error;
-mod random;
+
+use crate::random;
 
 pub use error::GeneratePasswordError;
 
@@ -52,11 +53,11 @@ pub fn generate_password(length: usize) -> Result<String, GeneratePasswordError>
 
     while password.len() < length {
         // la forma primitiva de escribir esta sintaxis seria:
-        // let byte: u8 = match random::get_random_byte() {
+        // let byte: u8 = match random::byte() {
         //     Ok(b) => b,
-        //     Err(e) => return Err(e),
+        //     Err(e) => return Err(GeneratePasswordError::from(e)),
         // };
-        let byte: u8 = random::get_random_byte()?;
+        let byte: u8 = random::byte()?;
 
         match char_from_byte(byte) {
             Some(character) => {
