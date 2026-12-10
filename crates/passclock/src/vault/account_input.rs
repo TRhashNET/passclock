@@ -1,6 +1,7 @@
 //! El formulario de una cuenta: los datos para crearla o editarla, y las reglas que deben cumplir.
 
 use super::{Password, VaultError};
+use zeroize::Zeroizing;
 
 /// Caracteres mínimos que deben tener el nombre y el sitio de una cuenta.
 const MIN_FIELD_LENGTH: usize = 3;
@@ -9,17 +10,20 @@ const MIN_FIELD_LENGTH: usize = 3;
 ///
 /// Sus campos son públicos porque solo transporta datos. La cuenta guardada es
 /// [`Account`](super::Account).
+///
+/// Cada texto va dentro de un [`Zeroizing`], para que se borre de la memoria al soltarse,
+/// también cuando el formulario se rechaza.
 pub struct AccountInput {
     /// Nombre con el que el usuario reconoce la cuenta.
-    pub name: String,
+    pub name: Zeroizing<String>,
     /// Sitio o app al que pertenece la cuenta.
-    pub site: String,
+    pub site: Zeroizing<String>,
     /// Nombre de usuario o correo con el que iniciar sesión en el sitio o app.
-    pub username: String,
+    pub username: Zeroizing<String>,
     /// Contraseña de la cuenta.
     pub password: Password,
     /// Notas que el usuario quiera guardar para la cuenta.
-    pub notes: String,
+    pub notes: Zeroizing<String>,
 }
 
 /// Los campos de [`AccountInput`], para que un error diga cuál de ellos tiene el problema.

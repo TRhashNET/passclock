@@ -1,17 +1,24 @@
-//! La contraseña de una cuenta. Al imprimirla con `{:?}` muestra `***`, nunca su valor.
+//! La contraseña de una cuenta. Al imprimirla con `{:?}` muestra `***`, nunca su valor, y al
+//! soltarla se borra de la memoria.
 
 use std::fmt;
+use zeroize::Zeroizing;
 
-/// Estructura de una contraseña.
+/// Estructura de una contraseña. Su texto va dentro de un [`Zeroizing`], que lo borra de la
+/// memoria al soltarlo.
 pub struct Password {
-    value: String,
+    value: Zeroizing<String>,
 }
 
 /// Implementacion de `Password`.
 impl Password {
     /// Crea una contraseña a partir de su texto.
     pub fn new(value: String) -> Self {
-        Self { value }
+        let protected_value: Zeroizing<String> = Zeroizing::new(value);
+
+        Self {
+            value: protected_value,
+        }
     }
 
     /// Devuelve la contraseña como texto.

@@ -11,3 +11,4 @@ license = "GPL-3.0-only"
 getrandom = "0.4.3"
 passclock = { path = "crates/passclock" }
 uniffi = "0.33.0"
+zeroize = "1.9.2"
