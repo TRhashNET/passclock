@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dos flechas en círculo: generar otra contraseña. Trazo de 2,2 en una cuadrícula de 24, como el
+     icono del botón «Generar» del boceto. El color blanco es solo el de partida: Compose lo pinta
+     con el color del botón. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Los dos arcos. -->
+    <path
+        android:pathData="M20,11 A8,8 0 0,0 5.1,8 M4,13 A8,8 0 0,0 18.9,16"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Las puntas de flecha. -->
+    <path
+        android:pathData="M4,4 V8 H8 M20,20 V16 H16"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
