@@ -49,7 +49,8 @@ pub fn generate_password(length: usize) -> Result<String, GeneratePasswordError>
     // Contador de descartes seguidos, para detectar si el generador del sistema operativo parece roto.
     let mut rejections: usize = 0;
 
-    let mut password: String = String::new();
+    // Se reserva la memoria de la contraseña, para que no se tenga que redimensionar mientras se va llenando.
+    let mut password: String = String::with_capacity(length);
 
     while password.len() < length {
         // la forma primitiva de escribir esta sintaxis seria:

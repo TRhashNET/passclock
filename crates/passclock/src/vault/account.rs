@@ -1,15 +1,19 @@
 //! Una cuenta guardada en la bóveda: los datos para iniciar sesión en un sitio o una app.
 
 use super::{AccountInput, Password, VaultError};
+use zeroize::Zeroizing;
 
 /// Estructura de una cuenta.
+///
+/// Cada texto va dentro de un [`Zeroizing`], para que se borre de la memoria al soltarse: al
+/// borrar la cuenta y también al editarla, cuando se reemplaza el valor viejo.
 #[derive(Debug)]
 pub struct Account {
-    name: String,
-    site: String,
-    username: String,
+    name: Zeroizing<String>,
+    site: Zeroizing<String>,
+    username: Zeroizing<String>,
     password: Password,
-    notes: String,
+    notes: Zeroizing<String>,
 }
 
 impl Account {
@@ -81,11 +85,11 @@ mod tests {
     /// Crea una cuenta con datos que se vea que son de pruebas.
     fn create_account_test() -> Account {
         Account::new(AccountInput {
-            name: String::from("Cuenta de prueba"),
-            site: String::from("example.com"),
-            username: String::from("usuario-de-prueba"),
+            name: String::from("Cuenta de prueba").into(),
+            site: String::from("example.com").into(),
+            username: String::from("usuario-de-prueba").into(),
             password: Password::new(String::from("contraseña-de-prueba")),
-            notes: String::from("Notas de prueba"),
+            notes: String::from("Notas de prueba").into(),
         })
         .unwrap()
     }
