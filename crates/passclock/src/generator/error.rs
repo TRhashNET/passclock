@@ -13,3 +13,9 @@ pub enum GeneratePasswordError {
     /// El generador de bytes aleatorios del sistema operativo parece roto: ha rechazado demasiados bytes seguidos. Esto no debería ocurrir nunca.
     TooManyRejections,
 }
+
+impl From<getrandom::Error> for GeneratePasswordError {
+    fn from(error: getrandom::Error) -> Self {
+        GeneratePasswordError::OsError(error)
+    }
+}
