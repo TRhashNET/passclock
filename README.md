@@ -58,14 +58,24 @@ passclock/
 │   │   ├── Cargo.toml           su nombre; el resto lo hereda de la raíz
 │   │   ├── src/
 │   │   │   ├── lib.rs           raíz del núcleo: aquí se declaran los módulos que ven las apps
+│   │   │   ├── random.rs        pide bytes al azar al sistema operativo, para el generador y la bóveda
 │   │   │   ├── generator.rs     generador de contraseñas: convierte los bytes en caracteres sin sesgo
 │   │   │   ├── generator/
-│   │   │   │   ├── error.rs     los errores del generador
-│   │   │   │   └── random.rs    pide bytes al azar al sistema operativo
-│   │   │   ├── vault.rs         la bóveda: las cuentas y sus contraseñas
+│   │   │   │   └── error.rs     los errores del generador
+│   │   │   ├── vault.rs         la bóveda: crear, leer, editar y borrar cuentas
 │   │   │   └── vault/
+│   │   │       ├── error.rs     los errores de la bóveda
 │   │   │       ├── account.rs   una cuenta: nombre, sitio, usuario, contraseña y notas
-│   │   │       └── password.rs  la contraseña, que nunca se muestra al imprimirla
+│   │   │       ├── account/
+│   │   │       │   ├── id.rs          el identificador al azar de cada cuenta
+│   │   │       │   ├── input.rs       el formulario con los datos de una cuenta
+│   │   │       │   ├── password.rs    la contraseña, que nunca se muestra al imprimirla
+│   │   │       │   └── password/
+│   │   │       │       └── error.rs   reservado para los errores de la contraseña
+│   │   │       ├── site.rs      el sitio de una cuenta: la etiqueta del dueño de una web, una IP o una app
+│   │   │       └── site/
+│   │   │           ├── error.rs       por qué un texto no es un sitio válido
+│   │   │           └── platform.rs    Android o iOS, cada una con sus reglas para identificar una app
 │   │   └── tests/
 │   │       └── generator.rs     pruebas del generador, usado desde fuera como lo haría una app
 │   ├── passclock-mobile/        la frontera con Kotlin y Swift
@@ -98,7 +108,7 @@ passclock/
 | Módulo | Qué hace | Estado |
 |---|---|---|
 | `generator` | Genera contraseñas con bytes aleatorios del sistema operativo, sin sesgo entre caracteres | En construcción |
-| `vault` | Guarda las cuentas. La contraseña de cada una vive en un tipo propio que no se muestra al imprimirlo | En construcción |
+| `vault` | Guarda las cuentas y las borra de la memoria al soltarlas. La contraseña de cada una no se muestra al imprimirla, y su sitio se guarda como la etiqueta del dueño de la web o la app, para no rellenar nunca en una página falsa | En construcción |
 
 Por qué se organizó así, y qué alternativas se descartaron, está en
 [`docs/decisiones/0002-estructura-de-modulos.md`](docs/decisiones/0002-estructura-de-modulos.md).
@@ -106,6 +116,8 @@ Por qué las apps son nativas, en
 [`docs/decisiones/0004-apps-nativas-con-uniffi.md`](docs/decisiones/0004-apps-nativas-con-uniffi.md),
 y cómo llega el núcleo a la app de Android, en
 [`docs/decisiones/0005-el-nucleo-en-la-app-de-android.md`](docs/decisiones/0005-el-nucleo-en-la-app-de-android.md).
+Cómo se reconoce el sitio de cada cuenta, en
+[`docs/decisiones/0007-el-sitio-de-una-cuenta.md`](docs/decisiones/0007-el-sitio-de-una-cuenta.md).
 
 ## Probar la app de Android
 
