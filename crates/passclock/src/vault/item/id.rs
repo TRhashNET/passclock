@@ -1,16 +1,16 @@
-//! El identificador de una cuenta dentro de la bóveda.
+//! El identificador de un elemento dentro de la bóveda.
 
-use super::VaultError;
 use crate::random;
+use crate::vault::VaultError;
 
-/// Identificador de una cuenta dentro de la bóveda.
+/// Identificador de un elemento dentro de la bóveda.
 ///
-/// Se crea al azar con [`AccountId::random`] cuando la bóveda crea la cuenta. El número de dentro
+/// Se crea al azar con [`ItemId::random`] cuando la bóveda crea el elemento. El número de dentro
 /// es privado: nadie fuera de este archivo puede fabricar uno.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct AccountId(u128);
+pub struct ItemId(u128);
 
-impl AccountId {
+impl ItemId {
     /// Crea un identificador nuevo con 128 bits al azar del sistema operativo.
     ///
     /// Con 128 bits al azar, que salgan dos identificadores iguales es prácticamente imposible.
@@ -18,7 +18,7 @@ impl AccountId {
     /// # Errors
     ///
     /// - [`VaultError::OsError`] si el sistema operativo no pudo entregar los bytes aleatorios.
-    pub(super) fn random() -> Result<Self, VaultError> {
+    pub(in crate::vault) fn random() -> Result<Self, VaultError> {
         let number: u128 = random::u128()?;
 
         Ok(Self(number))
