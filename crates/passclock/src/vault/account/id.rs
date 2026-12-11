@@ -18,7 +18,7 @@ impl AccountId {
     /// # Errors
     ///
     /// - [`VaultError::OsError`] si el sistema operativo no pudo entregar los bytes aleatorios.
-    pub(super) fn random() -> Result<Self, VaultError> {
+    pub(in crate::vault) fn random() -> Result<Self, VaultError> {
         let number: u128 = random::u128()?;
 
         Ok(Self(number))

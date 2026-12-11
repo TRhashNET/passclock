@@ -1,7 +1,9 @@
 //! El formulario de una cuenta: los datos para crearla o editarla, y las reglas que deben cumplir.
 
-use super::{Password, VaultError};
 use zeroize::Zeroizing;
+
+use super::Password;
+use crate::vault::VaultError;
 
 /// Caracteres mínimos que deben tener el nombre y el sitio de una cuenta.
 const MIN_FIELD_LENGTH: usize = 3;

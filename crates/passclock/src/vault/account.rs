@@ -1,7 +1,14 @@
 //! Una cuenta guardada en la bóveda: los datos para iniciar sesión en un sitio o una app.
+mod id;
+mod input;
+mod password;
 
-use super::{AccountInput, Password, VaultError};
+use super::VaultError;
 use zeroize::Zeroizing;
+
+pub use id::AccountId;
+pub use input::{AccountInput, AccountInputField};
+pub use password::Password;
 
 /// Estructura de una cuenta.
 ///

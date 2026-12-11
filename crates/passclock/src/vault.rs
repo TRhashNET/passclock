@@ -1,18 +1,12 @@
 //! La bóveda es el lugar donde se almacenan las cuentas y contraseñas de los sitios y apps.
 
 mod account;
-mod account_id;
-mod account_input;
 mod error;
-mod password;
 
 use std::collections::HashMap;
 
-pub use account::Account;
-pub use account_id::AccountId;
-pub use account_input::{AccountInput, AccountInputField};
+pub use account::{Account, AccountId, AccountInput, AccountInputField, Password};
 pub use error::VaultError;
-pub use password::Password;
 
 /// la boveda: Es el lugar donde se guardan las cuentas, con su identificador.
 #[derive(Default)]

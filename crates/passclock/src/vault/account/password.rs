@@ -1,5 +1,6 @@
 //! La contraseña de una cuenta. Al imprimirla con `{:?}` muestra `***`, nunca su valor, y al
 //! soltarla se borra de la memoria.
+mod error;
 
 use std::fmt;
 use zeroize::Zeroizing;
