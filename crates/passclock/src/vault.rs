@@ -1,106 +1,120 @@
-//! La bóveda es el lugar donde se almacenan las cuentas y contraseñas de los sitios y apps.
+//! La bóveda es el lugar donde se almacenan los items, con su identificador.
+//!
+//! ver [`Item`] y [`ItemId`] para más información sobre los items y sus identificadores.
 
 mod account;
 mod error;
+mod item;
+mod site;
 
 use std::collections::HashMap;
 
-pub use account::{Account, AccountId, AccountInput, AccountInputField, Password};
+pub use account::{Account, CreateAccountDto, UpdateAccountDto};
 pub use error::VaultError;
+pub use item::{
+    CreateItemDto, CreateItemTypeDto, Item, ItemError, ItemField, ItemId, ItemType, UpdateItemDto,
+    UpdateItemTypeDto,
+};
 
-/// la boveda: Es el lugar donde se guardan las cuentas, con su identificador.
+pub use site::{Platform, Site, SiteError};
+
+/// La bóveda: el lugar donde se guardan los elementos, cada uno con su identificador.
 #[derive(Default)]
 pub struct Vault {
-    accounts: HashMap<AccountId, Account>,
+    items: HashMap<ItemId, Item>,
 }
 
 impl Vault {
     /// Crea una bóveda vacía.
     pub fn new() -> Self {
         Self {
-            accounts: HashMap::new(),
+            items: HashMap::new(),
         }
     }
 
-    /// Crea una cuenta con sus datos, la guarda en la bóveda y devuelve su identificador.
+    /// Crea un elemento con sus datos, lo guarda en la bóveda y devuelve su identificador.
     ///
     /// # Parameters
     ///
-    /// - `input`: los datos de la cuenta, ver [`AccountInput`].
+    /// - `input`: los datos del elemento, ver [`CreateItemDto`].
     ///
     /// # Errors
     ///
     /// - [`VaultError::OsError`] si el sistema operativo no pudo entregar los bytes aleatorios
     ///   del identificador.
-    /// - [`VaultError::FieldTooShort`] si el nombre o el sitio tienen menos de 3 caracteres.
-    pub fn create_account(&mut self, input: AccountInput) -> Result<AccountId, VaultError> {
-        let account: Account = Account::new(input)?;
-        let id: AccountId = AccountId::random()?;
+    /// - [`VaultError::InvalidItem`] si el nombre tiene menos de 3 caracteres.
+    pub fn create_item(&mut self, input: CreateItemDto) -> Result<ItemId, VaultError> {
+        let item: Item = Item::new(input)?;
+        let id: ItemId = ItemId::random()?;
 
-        self.accounts.insert(id, account);
+        self.items.insert(id, item);
 
         Ok(id)
     }
 
-    /// Devuelve todas las cuentas de la bóveda, cada una con su identificador.
+    /// Devuelve todos los elementos de la bóveda, cada uno con su identificador.
     ///
-    /// Las cuentas salen sin un orden fijo: quien las muestre las ordena como necesite.
-    pub fn list_accounts(&self) -> Vec<(AccountId, &Account)> {
-        let mut accounts: Vec<(AccountId, &Account)> = Vec::new();
+    /// Los elementos salen sin un orden fijo: quien los muestre los ordena como necesite.
+    pub fn list_items(&self) -> Vec<(ItemId, &Item)> {
+        let mut items: Vec<(ItemId, &Item)> = Vec::new();
 
-        for (id, account) in &self.accounts {
-            accounts.push((*id, account));
+        for (id, item) in &self.items {
+            items.push((*id, item));
         }
 
-        accounts
+        items
     }
 
-    /// Devuelve la cuenta con el identificador `id`, si existe. Sino devuelve `None`.
+    /// Devuelve el elemento con el identificador `id`, si existe. Si no, devuelve `None`.
     ///
     /// # Parameters
     ///
-    /// `id`: [`AccountId`] de la cuenta que se quiere buscar.
+    /// `id`: [`ItemId`] del elemento que se quiere buscar.
     ///
     /// # Returns
     ///
-    /// `Some(&Account)` si la cuenta existe, o `None` si no existe.
-    pub fn get_account(&self, id: AccountId) -> Option<&Account> {
-        self.accounts.get(&id)
+    /// `Some(&Item)` si el elemento existe, o `None` si no existe.
+    pub fn get_item(&self, id: ItemId) -> Option<&Item> {
+        self.items.get(&id)
     }
 
-    /// Reemplaza los datos de la cuenta con el identificador `id` por los recibidos.
+    /// Reemplaza los datos del elemento con el identificador `id` por los recibidos.
     ///
     /// # Parameters
     ///
-    /// - `id`: [`AccountId`] de la cuenta que se quiere editar.
-    /// - `input`: los datos nuevos de la cuenta, ver [`AccountInput`].
+    /// - `id`: [`ItemId`] del elemento que se quiere editar.
+    /// - `input`: los datos nuevos del elemento, ver [`UpdateItemDto`].
     ///
     /// # Errors
     ///
-    /// - [`VaultError::AccountNotFound`] si la bóveda no tiene ninguna cuenta con ese
+    /// - [`VaultError::ItemNotFound`] si la bóveda no tiene ningún elemento con ese
     ///   identificador.
-    /// - [`VaultError::FieldTooShort`] si el nombre o el sitio tienen menos de 3 caracteres.
-    pub fn update_account(&mut self, id: AccountId, input: AccountInput) -> Result<(), VaultError> {
-        match self.accounts.get_mut(&id) {
-            Some(account) => account.update(input),
-            None => Err(VaultError::AccountNotFound(id)),
-        }
+    /// - [`VaultError::InvalidItem`] si el nombre tiene menos de 3 caracteres.
+    pub fn update_item(&mut self, id: ItemId, input: UpdateItemDto) -> Result<(), VaultError> {
+        let item: &mut Item = match self.items.get_mut(&id) {
+            Some(item) => item,
+            None => return Err(VaultError::ItemNotFound(id)),
+        };
+
+        item.update(input)?;
+
+        Ok(())
     }
 
-    /// Borra de la bóveda la cuenta con el identificador `id`.
+    /// Borra de la bóveda el elemento con el identificador `id`.
     ///
     /// # Parameters
     ///
-    /// - `id`: [`AccountId`] de la cuenta que se quiere borrar.
+    /// - `id`: [`ItemId`] del elemento que se quiere borrar.
     ///
     /// # Errors
     ///
-    /// - [`VaultError::AccountNotFound`] si la bóveda no tiene ninguna cuenta con ese
+    /// - [`VaultError::ItemNotFound`] si la bóveda no tiene ningún elemento con ese
     ///   identificador.
-    pub fn delete_account(&mut self, id: AccountId) -> Result<(), VaultError> {
-        match self.accounts.remove(&id) {
+    pub fn delete_item(&mut self, id: ItemId) -> Result<(), VaultError> {
+        match self.items.remove(&id) {
             Some(_) => Ok(()),
-            None => Err(VaultError::AccountNotFound(id)),
+            None => Err(VaultError::ItemNotFound(id)),
         }
     }
 }
