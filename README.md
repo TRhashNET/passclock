@@ -84,7 +84,14 @@ passclock/
 │   │   └── src/
 │   │       ├── lib.rs           el índice del puente
 │   │       ├── error.rs         los errores que ven las apps
-│   │       └── generator_bridge.rs  el puente hacia el generador
+│   │       ├── generator_bridge.rs  el puente hacia el generador
+│   │       ├── vault_bridge.rs  el puente hacia la bóveda: crear, listar, ver, editar, borrar y revelar los secretos
+│   │       └── vault_bridge/    lo que cruza entre las apps y la bóveda, por tema, con sus traducciones
+│   │           ├── item.rs            un elemento y su clase
+│   │           ├── account.rs         una cuenta; su contraseña solo sale cuando se revelan los secretos
+│   │           ├── site.rs            el sitio de una cuenta: una web o una app
+│   │           └── site/
+│   │               └── platform.rs    Android o iOS
 │   └── uniffi-bindgen/          la herramienta que genera el Kotlin del puente
 ├── android/                     la app de Android, un proyecto de Android Studio
 └── docs/
