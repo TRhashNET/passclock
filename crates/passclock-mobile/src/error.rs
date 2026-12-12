@@ -3,21 +3,82 @@
 use std::fmt;
 
 use passclock::generator::{GeneratePasswordError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
+use passclock::vault::{ItemError, ItemField, SiteError, VaultError};
 
 /// Errores que el puente devuelve a las apps. En Kotlin llegan como `MobileException`.
 #[derive(Debug, uniffi::Error)]
 pub enum MobileError {
+    // --------------------
+    // | ERRORES GENERALES|
+    // --------------------
+    /// La bóveda no se puede usar porque otro hilo falló mientras la estaba usando.
+    /// Esto no debería pasar nunca, pero si pasa, la app puede avisar al usuario y reiniciar la bóveda.
+    VaultUnavailableError,
+
+    /// El sistema operativo no pudo entregar los bytes aleatorios que hacían falta.
+    SystemError,
+
+    // -----------------------------------
+    // | ERRORES PARA ITEMS (ITEM ERRORS)|
+    // -----------------------------------
+    /// No hay ningún elemento con ese identificador en la bóveda.
+    ItemNotFoundError,
+
+    /// El nombre del elemento es demasiado corto.
+    ItemNameTooShortError,
+
+    /// El texto recibido no es un identificador de elemento válido.
+    InvalidItemIdError,
+
+    // ------------------------------------------
+    // | ERRORES DE CONTRASEÑA (PASSWORD ERRORS)|
+    // ------------------------------------------
+    //
     // Error de longitud de contraseña
     InvalidPasswordLengthError,
 
     // Error de generacion (sistema) de contraseña
     PasswordGenerationError,
+
+    // ---------------------------------
+    // | ERRORES DE SITIO (SITE ERRORS)|
+    // ---------------------------------
+    //
+    /// El sitio no es un nombre de web ni una IP: tiene espacios, caracteres prohibidos o está
+    /// vacío.
+    InvalidSiteNameError,
+
+    /// El sitio parece una dirección IP, pero está mal escrita.
+    InvalidIpAddressError,
+
+    /// El sitio no tiene dominio registrable, como `localhost`.
+    InvalidDomainError,
+
+    /// La dirección del sitio no empieza por `http` ni por `https`.
+    InvalidSchemeError,
+
+    /// El identificador de la app no cumple las reglas de su plataforma.
+    InvalidPlatformIdentifierError,
 }
 
 /// Implementación de `Display` para `MobileError`, para que se pueda mostrar un mensaje de error legible.
 impl fmt::Display for MobileError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            MobileError::VaultUnavailableError => write!(
+                f,
+                "La bóveda no está disponible por un error interno. Cierra la app y vuelve a abrirla."
+            ),
+            MobileError::SystemError => write!(f, "Error del sistema. Intenta de nuevo."),
+            MobileError::ItemNotFoundError => {
+                write!(f, "Ese elemento ya no existe en la bóveda.")
+            }
+            MobileError::ItemNameTooShortError => {
+                write!(f, "El nombre debe tener al menos 3 caracteres.")
+            }
+            MobileError::InvalidItemIdError => {
+                write!(f, "El identificador del elemento no es válido.")
+            }
             MobileError::InvalidPasswordLengthError => write!(
                 f,
                 "La longitud de la contraseña debe estar entre {} y {} caracteres.",
@@ -27,6 +88,22 @@ impl fmt::Display for MobileError {
                 f,
                 "Error del sistema al generar la contraseña. Intenta de nuevo."
             ),
+            MobileError::InvalidSiteNameError => write!(
+                f,
+                "La dirección del sitio no es válida: revisa que no tenga espacios ni esté vacía."
+            ),
+            MobileError::InvalidIpAddressError => write!(f, "La dirección IP está mal escrita."),
+            MobileError::InvalidDomainError => write!(
+                f,
+                "La dirección no tiene un dominio válido, como ejemplo.com."
+            ),
+            MobileError::InvalidSchemeError => write!(
+                f,
+                "Solo se aceptan direcciones web que empiecen por http o https."
+            ),
+            MobileError::InvalidPlatformIdentifierError => {
+                write!(f, "El identificador de la app no es válido.")
+            }
         }
     }
 }
@@ -39,6 +116,40 @@ impl From<GeneratePasswordError> for MobileError {
             GeneratePasswordError::InvalidLength(_) => MobileError::InvalidPasswordLengthError,
             GeneratePasswordError::OsError(_) => MobileError::PasswordGenerationError,
             GeneratePasswordError::TooManyRejections => MobileError::PasswordGenerationError,
+        }
+    }
+}
+
+/// Traduce los errores del sitio a errores que el puente pueda devolver a las apps.
+impl From<SiteError> for MobileError {
+    fn from(error: SiteError) -> Self {
+        match error {
+            SiteError::InvalidName => MobileError::InvalidSiteNameError,
+            SiteError::InvalidIpAddress => MobileError::InvalidIpAddressError,
+            SiteError::InvalidDomain => MobileError::InvalidDomainError,
+            SiteError::InvalidScheme => MobileError::InvalidSchemeError,
+            SiteError::InvalidPlatformIdentifier => MobileError::InvalidPlatformIdentifierError,
+        }
+    }
+}
+
+/// Traduce los errores de un elemento (ITEM) a errores que el puente pueda devolver a las apps.
+impl From<ItemError> for MobileError {
+    fn from(error: ItemError) -> Self {
+        match error {
+            ItemError::FieldTooShort(ItemField::Name) => MobileError::ItemNameTooShortError,
+            ItemError::InvalidItemId => MobileError::InvalidItemIdError,
+        }
+    }
+}
+
+/// Traduce los errores de la bóveda a errores que el puente pueda devolver a las apps.
+impl From<VaultError> for MobileError {
+    fn from(error: VaultError) -> Self {
+        match error {
+            VaultError::OsError(_) => MobileError::SystemError,
+            VaultError::ItemNotFound(_) => MobileError::ItemNotFoundError,
+            VaultError::InvalidItem(item_error) => MobileError::from(item_error),
         }
     }
 }
