@@ -5,6 +5,7 @@
 
 mod error;
 mod generator_bridge;
+mod vault_bridge;
 
 pub use error::MobileError;
 
