@@ -1,19 +1,132 @@
 package net.trhash.passclock.ui.vault
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.trhash.passclock.ui.components.ScreenHeader
+import kotlinx.coroutines.launch
+import net.trhash.passclock.ui.components.InfoNotice
+import net.trhash.passclock.ui.vault.create.NewAccountScreen
+import net.trhash.passclock.ui.vault.detail.ItemDetailScreen
+import net.trhash.passclock.ui.vault.list.ItemListScreen
+import uniffi.passclock_mobile.VaultBridge
 
 /**
- * Pantalla de la bóveda: de momento, solo el título.
+ * # Uso
  *
- * Su contenido (la lista de cuentas y la búsqueda) llega en la fase 3, cuando el núcleo de Rust ya
- * sepa guardar y abrir la bóveda.
+ * ¿Qué aviso sale en la lista después de guardar una cuenta nueva? Este.
+ */
+private const val ACCOUNT_SAVED_NOTICE = "Cuenta guardada"
+
+/**
+ * # Uso
+ *
+ * ¿Qué pantallas hay dentro de la sección Bóveda? Las de este enum: la lista, el detalle de un
+ * elemento y el formulario de una cuenta nueva.
+ */
+private enum class VaultPage { LIST, DETAIL, NEW_ACCOUNT }
+
+/**
+ * # Uso
+ *
+ * ¿Qué se ve en la sección Bóveda? Lo que decide esta pantalla: elige cuál de sus pantallas se ve
+ * (la lista, el detalle o el formulario), las cambia cuando una de ellas avisa, y muestra abajo los
+ * avisos de la sección.
+ *
+ * Qué pantalla se ve, y qué elemento está abierto en el detalle, se guarda con `rememberSaveable`:
+ * sigue igual al girar el móvil y al volver de otra sección. No son secretos (el identificador de
+ * un elemento es un número al azar), así que pueden guardarse fuera de la app.
+ *
+ * # Parámetros
+ *
+ * - [bridge]: la bóveda. La recibe en vez de crearla porque la guarda el `VaultViewModel`, para que
+ *   no se pierda al cambiar de sección ni al girar el móvil.
+ * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-fun VaultScreen(modifier: Modifier = Modifier) {
-    ScreenHeader(title = "Bóveda", modifier = modifier.fillMaxSize().padding(20.dp))
+fun VaultScreen(bridge: VaultBridge, modifier: Modifier = Modifier) {
+    var page by rememberSaveable { mutableStateOf(VaultPage.LIST) }
+
+    // El elemento abierto en el detalle. Se elige a la vez que la página DETAIL, así que con esa
+    // página nunca está vacío.
+    var openItemId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // Los avisos de abajo, como en el generador. `scope` permite lanzarlos desde un botón.
+    val notices = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    Box(modifier = modifier.fillMaxSize()) {
+        when (page) {
+            VaultPage.LIST -> ItemListScreen(
+                bridge = bridge,
+                onOpenItem = { id ->
+                    openItemId = id
+                    page = VaultPage.DETAIL
+                },
+                onCreate = { itemClass -> page = formFor(itemClass) },
+            )
+            VaultPage.DETAIL -> {
+                val id = openItemId
+                if (id != null) {
+                    ItemDetailScreen(
+                        bridge = bridge,
+                        id = id,
+                        onBack = {
+                            openItemId = null
+                            page = VaultPage.LIST
+                        },
+                    )
+                }
+            }
+            VaultPage.NEW_ACCOUNT -> NewAccountScreen(
+                bridge = bridge,
+                onClose = { page = VaultPage.LIST },
+                onSaved = {
+                    page = VaultPage.LIST
+                    scope.launch {
+                        notices.currentSnackbarData?.dismiss()
+                        notices.showSnackbar(ACCOUNT_SAVED_NOTICE)
+                    }
+                },
+            )
+        }
+
+        SnackbarHost(
+            hostState = notices,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+        ) { notice ->
+            InfoNotice(message = notice.visuals.message)
+        }
+    }
 }
+
+/**
+ * # Uso
+ *
+ * ¿Qué formulario se abre al elegir una clase en «¿Qué quieres guardar?»? El que devuelve esta
+ * función: el de cada clase.
+ *
+ * # Parámetros
+ *
+ * - [itemClass]: la clase elegida.
+ *
+ * # Return
+ *
+ * La pantalla del formulario de esa clase.
+ */
+private fun formFor(itemClass: ItemClass): VaultPage =
+    // Sin `else` a propósito: una clase nueva no compila hasta tener su formulario.
+    when (itemClass) {
+        ItemClass.ACCOUNT -> VaultPage.NEW_ACCOUNT
+    }
