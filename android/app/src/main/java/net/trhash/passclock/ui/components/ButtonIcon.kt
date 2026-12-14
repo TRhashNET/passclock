@@ -12,11 +12,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 
 /**
- * Icono a la izquierda del texto de un botón, con el tamaño y la separación que recomienda Material.
- * Va dentro del botón, justo antes de su texto.
+ * # Uso
+ *
+ * ¿Cómo se pone un icono a la izquierda del texto de un botón? Con este componente, que va dentro
+ * del botón, justo antes de su texto, con el tamaño y la separación que recomienda Material.
  *
  * Es decorativo: el texto del botón ya dice qué hace, así que el lector de pantalla no lo anuncia.
  * Toma el color del botón, también cuando está desactivado.
+ *
+ * # Parámetros
+ *
+ * - [icon]: el icono, uno de los de `res/drawable`.
+ * - [size]: el tamaño del icono; por defecto, el que Material da a los iconos de botón (18 dp).
  */
 @Composable
 fun ButtonIcon(@DrawableRes icon: Int, size: Dp = ButtonDefaults.IconSize) {

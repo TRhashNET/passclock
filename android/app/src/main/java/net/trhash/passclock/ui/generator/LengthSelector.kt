@@ -16,11 +16,20 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
- * Selector de la longitud: el título con el valor elegido, el deslizador y sus dos extremos, de
- * [MIN_PASSWORD_LENGTH] a [MAX_PASSWORD_LENGTH].
+ * # Uso
  *
- * No guarda la longitud: la recibe en [length] y avisa con [onLengthChange] cuando se mueve el
- * deslizador. Así la pantalla decide qué hacer con ella.
+ * ¿Cómo se elige cuántos caracteres tendrá la contraseña? Con este selector: el título con el
+ * valor elegido, el deslizador y, debajo, sus dos extremos, de [MIN_PASSWORD_LENGTH] a
+ * [MAX_PASSWORD_LENGTH].
+ *
+ * No guarda la longitud: la recibe y avisa cuando se mueve el deslizador. Así la pantalla decide
+ * qué hacer con ella.
+ *
+ * # Parámetros
+ *
+ * - [length]: la longitud elegida.
+ * - [onLengthChange]: se llama con la longitud nueva cada vez que se mueve el deslizador.
+ * - [modifier]: ajustes de tamaño y posición que pone quien lo usa.
  */
 @Composable
 fun LengthSelector(
