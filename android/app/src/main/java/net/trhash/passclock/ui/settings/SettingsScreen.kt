@@ -8,9 +8,14 @@ import androidx.compose.ui.unit.dp
 import net.trhash.passclock.ui.components.ScreenHeader
 
 /**
- * Pantalla de ajustes: de momento, solo el título.
+ * # Uso
  *
- * Su contenido llega en la fase 3, cuando haya algo que ajustar.
+ * ¿Qué se ve en la sección Ajustes? De momento, solo su título. Su contenido llega en la Fase 3,
+ * cuando haya algo que ajustar.
+ *
+ * # Parámetros
+ *
+ * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier) {

@@ -9,9 +9,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /**
- * Cabecera de una pantalla: el título y, debajo, una línea en gris que dice para qué sirve.
+ * # Uso
  *
- * Sin [subtitle], solo el título: lo usan las pantallas que todavía no tienen contenido.
+ * ¿Qué hay arriba de cada sección? Esta cabecera: el título y, debajo, una línea en gris que dice
+ * para qué sirve o cuánto tiene («Genera tu contraseña segura», «4 elementos»).
+ *
+ * # Parámetros
+ *
+ * - [title]: el título de la sección.
+ * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
+ * - [subtitle]: la línea gris de debajo. Sin ella, solo se ve el título, como en Ajustes.
  */
 @Composable
 fun ScreenHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null) {

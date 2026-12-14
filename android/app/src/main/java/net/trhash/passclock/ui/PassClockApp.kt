@@ -1,6 +1,7 @@
 package net.trhash.passclock.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -21,9 +22,21 @@ import net.trhash.passclock.R
 import net.trhash.passclock.ui.generator.GeneratorScreen
 import net.trhash.passclock.ui.settings.SettingsScreen
 import net.trhash.passclock.ui.vault.VaultScreen
+import uniffi.passclock_mobile.VaultBridge
 
-// Las secciones del menú de abajo, con su nombre y su icono. El orden de aquí es el del menú y el
-// de las páginas al deslizar: la posición de cada una (`ordinal`) es su número de página.
+/**
+ * # Uso
+ *
+ * ¿Qué secciones tiene el menú de abajo? Las de este enum, cada una con su nombre y su icono.
+ *
+ * El orden de aquí es el del menú y el de las páginas al deslizar: la posición de cada una
+ * (`ordinal`) es su número de página.
+ *
+ * # Parámetros
+ *
+ * - [label]: el nombre que se ve debajo del icono.
+ * - [icon]: el icono de la sección, uno de los de `res/drawable`.
+ */
 private enum class Section(val label: String, @DrawableRes val icon: Int) {
     VAULT("Bóveda", R.drawable.ic_vault),
     GENERATOR("Generador", R.drawable.ic_refresh),
@@ -31,22 +44,27 @@ private enum class Section(val label: String, @DrawableRes val icon: Int) {
 }
 
 /**
- * La app entera: el menú de abajo con sus tres secciones y, encima, la pantalla de la elegida.
- * Se cambia de sección tocando el menú o deslizando el dedo de lado sobre la pantalla.
+ * # Uso
  *
- * Arranca en el generador, que de momento es la única sección que funciona.
+ * ¿Qué hay dentro de la ventana de la app? Esto: el menú de abajo con sus tres secciones y, encima,
+ * la pantalla de la elegida. Se cambia de sección tocando el menú o deslizando el dedo de lado
+ * sobre la pantalla. Arranca en la Bóveda.
  *
- * Al dejar una sección, su pantalla se descarta con todo lo que tenía: al volver al generador hay
- * una contraseña nueva. Es a propósito: guardarla para el regreso obligaría a dejarla en un sitio
- * que el sistema puede guardar fuera de la app.
+ * Hoy, al dejar una sección, su pantalla se descarta con lo que tenía: al volver al generador hay
+ * una contraseña nueva. Que el generador conserve su contraseña está pendiente.
+ *
+ * # Parámetros
+ *
+ * - [vaultBridge]: la bóveda. La recibe en vez de crearla porque la guarda el `VaultViewModel`, que
+ *   sobrevive al giro del móvil; aquí solo se pasa a la sección Bóveda.
  */
 @Composable
-fun PassClockApp() {
+fun PassClockApp(vaultBridge: VaultBridge) {
     val sections = Section.entries
 
     // Qué página se ve y cuánto se ha deslizado. Al girar el móvil se sigue en la misma sección:
     // se guarda solo el número de página, no lo que hay en ella, así que la contraseña no sale.
-    val pagerState = rememberPagerState(initialPage = Section.GENERATOR.ordinal) { sections.size }
+    val pagerState = rememberPagerState(initialPage = Section.VAULT.ordinal) { sections.size }
 
     // Para lanzar el deslizamiento animado desde un toque en el menú (ver «Generar» en
     // GeneratorScreen: el mismo caso que `showSnackbar`).
@@ -67,10 +85,15 @@ fun PassClockApp() {
         },
     ) { innerPadding ->
         // `innerPadding` es el espacio que ocupan el menú y las barras del sistema: las páginas lo
-        // dejan libre para no quedar debajo de ellos.
-        HorizontalPager(state = pagerState, modifier = Modifier.padding(innerPadding)) { page ->
+        // dejan libre para no quedar debajo de ellos. `consumeWindowInsets` les dice que ese
+        // espacio ya está descontado: así, cuando una pantalla deja sitio al teclado
+        // (`imePadding`), no vuelve a restar la altura del menú y no queda un hueco de más.
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+        ) { page ->
             when (sections[page]) {
-                Section.VAULT -> VaultScreen()
+                Section.VAULT -> VaultScreen(bridge = vaultBridge)
                 Section.GENERATOR -> GeneratorScreen()
                 Section.SETTINGS -> SettingsScreen()
             }
@@ -79,8 +102,15 @@ fun PassClockApp() {
 }
 
 /**
- * El menú de abajo: una entrada por sección, con la elegida resaltada como en el boceto (la
- * píldora naranja detrás del icono).
+ * # Uso
+ *
+ * ¿Cómo se ve el menú de abajo? Así: una entrada por sección, con la elegida resaltada como en el
+ * boceto, con la píldora naranja detrás del icono.
+ *
+ * # Parámetros
+ *
+ * - [current]: la sección elegida.
+ * - [onSelect]: se llama con la sección que se toca.
  */
 @Composable
 private fun SectionBar(current: Section, onSelect: (Section) -> Unit) {

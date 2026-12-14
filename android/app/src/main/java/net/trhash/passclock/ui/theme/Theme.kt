@@ -4,20 +4,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-
-// Tema de PassClock: reparte los colores de Color.kt entre los papeles de Material 3.
-//
-// Cada componente de Material pinta con un papel, no con un color: el botón usa "primary" y la
-// tarjeta "surfaceContainerHighest". Aquí se decide qué color de la paleta cumple cada papel.
-// Un papel que no se define se queda con el color de Material, que es morado: por eso están
-// todos los que usan los componentes.
-//
-// Solo hay tema oscuro: el diseño de PassClock no tiene versión clara.
-//
-// No se definen los papeles "Fixed": sirven para apps con tema claro y oscuro, y ningún
-// componente los usa. El velo que oscurece la pantalla detrás de un diálogo (scrim) se queda
-// en el negro de Material.
-
+/**
+ * # Uso
+ *
+ * ¿Qué color de la paleta cumple cada papel de Material 3? El que reparte esta tabla.
+ *
+ * Cada componente de Material pinta con un papel, no con un color: el botón usa `primary` y la
+ * tarjeta `surfaceContainerHighest`. Un papel que no se define se queda con el color de Material,
+ * que es morado: por eso están todos los que usan los componentes.
+ *
+ * Solo hay tema oscuro: el diseño de PassClock no tiene versión clara. No se definen los papeles
+ * «Fixed»: sirven para apps con tema claro y oscuro, y ningún componente los usa.
+ */
 private val PassClockColors = darkColorScheme(
 
     // Naranja: la acción principal (botones, el deslizador de la longitud).
@@ -71,13 +69,24 @@ private val PassClockColors = darkColorScheme(
     // Contornos: el acero para los visibles, el borde para los discretos.
     outline = Steel400,
     outlineVariant = Steel600,
+
+    // El velo que oscurece la pantalla detrás de una hoja o de un diálogo.
+    scrim = Scrim,
 )
 
 /**
- * Aplica el tema de PassClock a todo lo que va dentro de [content].
+ * # Uso
  *
- * Usa siempre los colores de PassClock: no sigue el tema claro del sistema ni el color dinámico
- * de Android 12+, que tomaría los colores del fondo de pantalla del usuario.
+ * ¿Cómo toma la app los colores y las letras de PassClock? Envolviéndola en este tema: todo lo que
+ * va dentro de [content] pinta con los papeles de [PassClockColors] y con la tipografía de
+ * [Typography].
+ *
+ * Usa siempre los colores de PassClock: no sigue el tema claro del sistema ni el color dinámico de
+ * Android 12+, que tomaría los colores del fondo de pantalla del usuario.
+ *
+ * # Parámetros
+ *
+ * - [content]: lo que se dibuja con el tema; en la app, la app entera.
  */
 @Composable
 fun PassClockTheme(content: @Composable () -> Unit) {

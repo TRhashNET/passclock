@@ -14,11 +14,19 @@ import androidx.compose.ui.unit.dp
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
- * Tarjeta con un mensaje de error en rojo. En el generador ocupa el lugar de la contraseña cuando
- * el núcleo no pudo generarla.
+ * # Uso
+ *
+ * ¿Cómo se muestra un error que la persona tiene que ver? En esta tarjeta, con el mensaje en rojo.
+ * En el generador ocupa el lugar de la contraseña cuando el núcleo no pudo generarla; en la bóveda,
+ * el de la lista o el del detalle cuando el puente falla.
  *
  * Va sobre la superficie y no sobre el pavonado de las demás tarjetas: sobre el pavonado, el rojo
  * no llega al contraste mínimo de lectura.
+ *
+ * # Parámetros
+ *
+ * - [message]: el texto del error.
+ * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
 fun ErrorCard(message: String, modifier: Modifier = Modifier) {
@@ -38,7 +46,12 @@ fun ErrorCard(message: String, modifier: Modifier = Modifier) {
     }
 }
 
-// Vista previa en Android Studio, con uno de los mensajes del generador.
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la tarjeta de error? Esta vista previa la dibuja en Android Studio con uno de los
+ * mensajes del generador.
+ */
 @Preview
 @Composable
 private fun ErrorCardPreview() {

@@ -36,22 +36,37 @@ import net.trhash.passclock.ui.components.InfoNotice
 import net.trhash.passclock.ui.components.PasswordCard
 import net.trhash.passclock.ui.components.ScreenHeader
 
-// El aviso que sale al generar: la contraseña nueva aparece oculta, y sin el aviso no se nota que
-// cambió.
+/**
+ * # Uso
+ *
+ * ¿Qué aviso sale al generar una contraseña? Este. La contraseña nueva aparece oculta, y sin el
+ * aviso no se nota que cambió.
+ */
 private const val NEW_PASSWORD_NOTICE = "Contraseña generada, cópiala y ¡mantenla segura!"
 
-// El aviso que sale al copiar: confirma que la copia se hizo, porque el portapapeles no se ve.
+/**
+ * # Uso
+ *
+ * ¿Qué aviso sale al copiar la contraseña? Este. Confirma que la copia se hizo, porque el
+ * portapapeles no se ve.
+ */
 private const val COPIED_NOTICE = "Contraseña copiada"
 
 /**
- * Pantalla del generador: muestra una contraseña generada por el núcleo, oculta hasta que se pide
- * verla, deja elegir su longitud y la genera al pulsar «Generar». Si el núcleo no puede generarla,
- * muestra el texto del error en lugar de la contraseña.
+ * # Uso
  *
- * Al generar, avisa abajo de que la contraseña está lista y hace brillar el borde de «Copiar».
- * Al copiar, apaga el brillo y avisa de que la contraseña se copió.
+ * ¿Qué se ve en la sección Generador? Esta pantalla: una contraseña generada por el núcleo, oculta
+ * hasta que se pide verla, el selector de su longitud y el botón «Generar». Si el núcleo no puede
+ * generarla, muestra el texto del error en lugar de la contraseña.
+ *
+ * Al generar, avisa abajo de que la contraseña está lista y hace brillar el borde de «Copiar». Al
+ * copiar, apaga el brillo y avisa de que la contraseña se copió.
  *
  * No tiene vista previa: llama al núcleo de Rust, que no corre en el PC. Sus piezas sí la tienen.
+ *
+ * # Parámetros
+ *
+ * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
 fun GeneratorScreen(modifier: Modifier = Modifier) {
@@ -157,8 +172,8 @@ fun GeneratorScreen(modifier: Modifier = Modifier) {
                 }
                 FilledTonalButton(
                     onClick = {
-                        // Pendiente (paso 7): abrir la pantalla «En grande». Hasta entonces, el
-                        // botón no hace nada.
+                        // Pendiente: abrir la pantalla «En grande». Hasta entonces, el botón no
+                        // hace nada.
                     },
                     modifier = Modifier.weight(1f).height(48.dp),
                     enabled = hasPassword,
@@ -170,8 +185,8 @@ fun GeneratorScreen(modifier: Modifier = Modifier) {
 
             TextButton(
                 onClick = {
-                    // Pendiente (fase 3): guardar la contraseña en una cuenta nueva de la bóveda.
-                    // Hasta entonces, el botón no hace nada.
+                    // Pendiente: guardar la contraseña en una cuenta nueva de la bóveda. Hasta
+                    // entonces, el botón no hace nada.
                 },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 enabled = hasPassword,

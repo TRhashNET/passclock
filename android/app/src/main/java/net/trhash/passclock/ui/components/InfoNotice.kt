@@ -20,10 +20,18 @@ import net.trhash.passclock.R
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
- * Aviso informativo: un mensaje corto con el icono de información en azul, sobre una tarjeta
- * oscura con borde, como los avisos del boceto.
+ * # Uso
+ *
+ * ¿Cómo se le avisa a la persona de que algo salió bien, como «Contraseña copiada» o «Cuenta
+ * guardada»? Con este aviso: un mensaje corto con el icono de información en azul, sobre una
+ * tarjeta oscura con borde, como los avisos del boceto.
  *
  * Solo dibuja el aviso: cuándo aparece y cuánto dura lo decide la pantalla que lo muestra.
+ *
+ * # Parámetros
+ *
+ * - [message]: el texto del aviso.
+ * - [modifier]: ajustes de tamaño y posición que pone quien lo usa.
  */
 @Composable
 fun InfoNotice(message: String, modifier: Modifier = Modifier) {
@@ -50,7 +58,11 @@ fun InfoNotice(message: String, modifier: Modifier = Modifier) {
     }
 }
 
-// Vista previa en Android Studio, con el aviso que sale al generar una contraseña.
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve un aviso? Esta vista previa lo dibuja en Android Studio con un mensaje de prueba.
+ */
 @Preview
 @Composable
 private fun InfoNoticePreview() {
