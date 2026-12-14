@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una persona: la clase «Cuenta». Trazo de 1,8 en una cuadrícula de 24, como los iconos del
+     boceto. El color blanco es solo el de partida: Compose lo pinta con el color de donde va. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- La cabeza: un círculo de radio 4, dibujado como dos medios arcos. -->
+    <path
+        android:pathData="M16,8 A4,4 0 1,1 8,8 A4,4 0 1,1 16,8 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Los hombros. -->
+    <path
+        android:pathData="M4,20 c0,-4 4,-6 8,-6 s8,2 8,6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
