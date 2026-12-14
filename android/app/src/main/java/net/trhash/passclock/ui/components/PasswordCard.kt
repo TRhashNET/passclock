@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,14 +26,24 @@ import net.trhash.passclock.R
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
- * Tarjeta con la contraseña en grupos de 4, oculta o visible, y el ojo para mostrarla u ocultarla.
+ * # Uso
+ *
+ * ¿Cómo se muestra la contraseña que acaba de salir del generador? En esta tarjeta: en grupos de
+ * 4, oculta o a la vista, con el ojo para cambiar entre las dos.
  *
  * La letra se ajusta sola para que la contraseña quepa siempre en dos líneas, de 8 a 33
  * caracteres. Como es monoespaciada, cada punto ocupa lo mismo que un carácter, y la tarjeta no
  * cambia de tamaño al mostrarla u ocultarla.
  *
- * No guarda estado ni llama al núcleo: recibe la contraseña y si se ve, y avisa con
- * [onToggleVisibility] cuando se pulsa el ojo. Por eso se puede ver en la vista previa.
+ * No guarda estado ni llama al núcleo: recibe la contraseña y si se ve, y avisa cuando se pulsa el
+ * ojo. Por eso se puede ver en la vista previa.
+ *
+ * # Parámetros
+ *
+ * - [password]: la contraseña que se muestra.
+ * - [isVisible]: si se ve; si no, cada carácter es un punto.
+ * - [onToggleVisibility]: se llama al pulsar el ojo.
+ * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
 fun PasswordCard(
@@ -43,7 +54,16 @@ fun PasswordCard(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        // El color del texto, explícito: deducido del fondo saldría naranja, porque el fondo de
+        // las tarjetas es el mismo acero que primaryContainer.
+        colors = CardDefaults.cardColors(
+            containerColor = colors.surfaceContainerHighest,
+            contentColor = colors.onSurface,
+        ),
+    ) {
         Row(
             // Menos margen a la derecha: el botón del ojo ya trae su propio espacio alrededor.
             modifier = Modifier.padding(start = 20.dp, top = 16.dp, end = 8.dp, bottom = 16.dp),
@@ -82,7 +102,12 @@ fun PasswordCard(
     }
 }
 
-// Vistas previas en Android Studio, oculta y visible, con una contraseña de prueba.
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la tarjeta con la contraseña oculta? Esta vista previa la dibuja en Android Studio
+ * con una contraseña de prueba.
+ */
 @Preview
 @Composable
 private fun PasswordCardHiddenPreview() {
@@ -91,6 +116,12 @@ private fun PasswordCardHiddenPreview() {
     }
 }
 
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la tarjeta con la contraseña a la vista? Esta vista previa la dibuja en Android
+ * Studio con una contraseña de prueba.
+ */
 @Preview
 @Composable
 private fun PasswordCardVisiblePreview() {
