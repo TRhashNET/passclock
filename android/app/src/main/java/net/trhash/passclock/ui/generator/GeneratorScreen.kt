@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,6 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import net.trhash.passclock.R
 import net.trhash.passclock.clipboard.copyPassword
@@ -62,27 +64,34 @@ private const val COPIED_NOTICE = "Contraseña copiada"
  * Al generar, avisa abajo de que la contraseña está lista y hace brillar el borde de «Copiar». Al
  * copiar, apaga el brillo y avisa de que la contraseña se copió.
  *
+ * La contraseña, la longitud y el brillo viven en el [generator], así que siguen ahí al cambiar de
+ * sección y al girar el móvil. La contraseña vuelve tapada en esos dos casos y al pasar la app a
+ * segundo plano.
+ *
  * No tiene vista previa: llama al núcleo de Rust, que no corre en el PC. Sus piezas sí la tienen.
  *
  * # Parámetros
  *
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
+ * - [generator]: lo que muestra el generador. Por defecto, el de la actividad, que sobrevive al
+ *   cambio de sección y al giro.
  */
 @Composable
-fun GeneratorScreen(modifier: Modifier = Modifier) {
-    // Lo que muestra la pantalla. Al cambiar cualquiera de estos valores, Compose vuelve a dibujar
-    // lo que lo usa. Se guardan con remember y no con rememberSaveable: este último le entrega el
-    // valor al sistema para restaurarlo más tarde, y una contraseña no debe salir de la app.
-    var length by remember { mutableIntStateOf(DEFAULT_PASSWORD_LENGTH) }
-    var result by remember { mutableStateOf(tryGeneratePassword(DEFAULT_PASSWORD_LENGTH)) }
+fun GeneratorScreen(
+    modifier: Modifier = Modifier,
+    generator: GeneratorViewModel = viewModel(),
+) {
+    // Si la contraseña se ve. Va en la pantalla y no en el generador, y con remember: así vuelve a
+    // taparse sola al girar el móvil o al cambiar de sección, porque la pantalla se crea de nuevo.
     var isPasswordVisible by remember { mutableStateOf(false) }
 
-    // Si el núcleo falló, no hay contraseña que copiar, ver en grande ni guardar.
-    val hasPassword = result is GenerationResult.Success
+    // Y al pasar la app a segundo plano, cuando la pantalla sigue ahí: se tapa al dejar de verse.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        isPasswordVisible = false
+    }
 
-    // Después de generar, el borde de «Copiar» brilla para señalar el siguiente paso: la
-    // contraseña sale oculta y no hace falta verla para usarla. Se apaga al copiarla.
-    var isCopyHighlighted by remember { mutableStateOf(false) }
+    // Si el núcleo falló, no hay contraseña que copiar, ver en grande ni guardar.
+    val hasPassword = generator.result is GenerationResult.Success
 
     // Los avisos que aparecen abajo unos segundos. `notices` lleva la cola de avisos y `scope`
     // permite lanzarlos desde un botón (ver el botón «Generar»).
@@ -103,8 +112,8 @@ fun GeneratorScreen(modifier: Modifier = Modifier) {
 
             // Se copia el resultado en `current` porque Kotlin solo deja leer `current.password`
             // tras comprobar `is Success` en un valor que no puede cambiar a mitad del `when`, y
-            // `result` es un estado que sí puede cambiar.
-            when (val current = result) {
+            // `generator.result` es un estado que sí puede cambiar.
+            when (val current = generator.result) {
                 is GenerationResult.Success -> PasswordCard(
                     password = current.password,
                     isVisible = isPasswordVisible,
@@ -113,17 +122,16 @@ fun GeneratorScreen(modifier: Modifier = Modifier) {
                 is GenerationResult.Failure -> ErrorCard(message = current.message)
             }
 
-            LengthSelector(length = length, onLengthChange = { newLength -> length = newLength })
+            LengthSelector(length = generator.length, onLengthChange = generator::changeLength)
 
             Button(
                 onClick = {
-                    result = tryGeneratePassword(length)
+                    generator.generate()
                     // Cada contraseña nueva empieza oculta.
                     isPasswordVisible = false
 
                     // Si el núcleo falló, la tarjeta roja ya lo dice: ni aviso ni borde.
-                    isCopyHighlighted = result is GenerationResult.Success
-                    if (isCopyHighlighted) {
+                    if (generator.isCopyHighlighted) {
                         // `showSnackbar` espera a que el aviso desaparezca, así que no puede ir
                         // directamente en el botón: `launch` lo pone en marcha sin esperarlo,
                         // como llamar a una función async de TS sin el await.
@@ -150,12 +158,12 @@ fun GeneratorScreen(modifier: Modifier = Modifier) {
                     onClick = {
                         // El botón solo está activo si hay contraseña, pero Kotlin pide
                         // comprobarlo igual para dejar leer `password`.
-                        val current = result
+                        val current = generator.result
                         if (current is GenerationResult.Success) {
                             copyPassword(context, current.password)
                         }
                         // Ya está copiada: el brillo sobra.
-                        isCopyHighlighted = false
+                        generator.markCopied()
                         // Igual que en «Generar»: se lanza sin esperarlo, y el aviso de «cópiala»,
                         // si sigue en pantalla, deja su sitio al de «copiada».
                         scope.launch {
@@ -163,7 +171,7 @@ fun GeneratorScreen(modifier: Modifier = Modifier) {
                             notices.showSnackbar(COPIED_NOTICE)
                         }
                     },
-                    isGlowing = isCopyHighlighted,
+                    isGlowing = generator.isCopyHighlighted,
                     modifier = Modifier.weight(1f).height(48.dp),
                     enabled = hasPassword,
                 ) {

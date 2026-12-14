@@ -68,6 +68,10 @@ class NewAccountViewModel : ViewModel() {
     var siteError by mutableStateOf<String?>(null)
         private set
 
+    /** El error de la contraseña, o `null` si no hay. */
+    var passwordError by mutableStateOf<String?>(null)
+        private set
+
     /** Un error que no es de ningún campo (el sistema falló, por ejemplo), o `null` si no hay. */
     var formError by mutableStateOf<String?>(null)
         private set
@@ -145,7 +149,7 @@ class NewAccountViewModel : ViewModel() {
      * # Uso
      *
      * ¿Qué pasa cuando la persona escribe en el campo de la contraseña? Esta función guarda lo
-     * escrito.
+     * escrito y borra el error de la contraseña, que ya no vale.
      *
      * # Parámetros
      *
@@ -153,6 +157,7 @@ class NewAccountViewModel : ViewModel() {
      */
     fun changePassword(value: String) {
         password = value
+        passwordError = null
     }
 
     /**
@@ -171,14 +176,15 @@ class NewAccountViewModel : ViewModel() {
     /**
      * # Uso
      *
-     * ¿Qué hace «Generar contraseña segura»? Pide al núcleo una contraseña de la longitud por defecto del
-     * generador y la pone en el campo, en lugar de la que hubiera. Si el núcleo no puede generarla,
-     * deja su error en [formError].
+     * ¿Qué hace «Generar contraseña segura»? Pide al núcleo una contraseña de la longitud por
+     * defecto del generador y la pone en el campo, en lugar de la que hubiera, y borra el error de
+     * la contraseña, que ya no vale. Si el núcleo no puede generarla, deja su error en [formError].
      */
     fun generatePassword() {
         when (val result = tryGeneratePassword(DEFAULT_PASSWORD_LENGTH)) {
             is GenerationResult.Success -> {
                 password = result.password
+                passwordError = null
                 formError = null
             }
             is GenerationResult.Failure -> formError = result.message
@@ -260,6 +266,7 @@ class NewAccountViewModel : ViewModel() {
         notes = ""
         nameError = null
         siteError = null
+        passwordError = null
         formError = null
     }
 
@@ -277,6 +284,7 @@ class NewAccountViewModel : ViewModel() {
         when (fieldOf(failure.error)) {
             FormField.NAME -> nameError = failure.message
             FormField.SITE -> siteError = failure.message
+            FormField.PASSWORD -> passwordError = failure.message
             FormField.NONE -> formError = failure.message
         }
     }
@@ -293,6 +301,9 @@ private enum class FormField {
 
     /** El campo del sitio. */
     SITE,
+
+    /** El campo de la contraseña. */
+    PASSWORD,
 
     /** Ningún campo: el error sale abajo, encima del botón. */
     NONE,
@@ -323,6 +334,9 @@ private fun fieldOf(error: MobileException): FormField =
         is MobileException.InvalidDomainException,
         is MobileException.InvalidSchemeException,
         is MobileException.InvalidPlatformIdentifierException -> FormField.SITE
+
+        // En este formulario, el único secreto es la contraseña.
+        is MobileException.EmptySecretException -> FormField.PASSWORD
 
         is MobileException.VaultUnavailableException,
         is MobileException.SystemException,

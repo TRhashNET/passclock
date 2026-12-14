@@ -46,9 +46,13 @@ fun errorMessage(error: MobileException): String =
         is MobileException.PasswordGenerationException ->
             "El sistema no pudo generar la contraseña. Intenta de nuevo."
 
+        // Secretos. Hoy el único secreto es la contraseña de una cuenta.
+        is MobileException.EmptySecretException ->
+            "La contraseña no puede estar vacía."
+
         // Sitio de una cuenta
         is MobileException.InvalidSiteNameException ->
-            "La dirección del sitio no es válida: revisa que no tenga espacios ni esté vacía."
+            "La dirección del servicio no es válida: revisa que no tenga espacios ni esté vacía."
         is MobileException.InvalidIpAddressException ->
             "La dirección IP está mal escrita."
         is MobileException.InvalidDomainException ->

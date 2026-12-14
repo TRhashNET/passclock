@@ -50,8 +50,9 @@ private enum class Section(val label: String, @DrawableRes val icon: Int) {
  * la pantalla de la elegida. Se cambia de sección tocando el menú o deslizando el dedo de lado
  * sobre la pantalla. Arranca en la Bóveda.
  *
- * Hoy, al dejar una sección, su pantalla se descarta con lo que tenía: al volver al generador hay
- * una contraseña nueva. Que el generador conserve su contraseña está pendiente.
+ * Al dejar una sección, su pantalla se descarta, pero lo que tiene que seguir ahí se guarda aparte:
+ * al volver al generador está la misma contraseña, tapada otra vez, y en la Bóveda sigue abierta la
+ * misma pantalla.
  *
  * # Parámetros
  *
