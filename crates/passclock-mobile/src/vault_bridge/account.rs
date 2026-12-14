@@ -26,6 +26,7 @@ pub struct CreateAccountDto {
 /// # Errors
 ///
 /// - El [`MobileError`] del sitio, si el sitio no es válido.
+/// - [`MobileError::EmptySecretError`] si la contraseña está vacía o solo tiene espacios.
 impl TryFrom<CreateAccountDto> for vault::CreateAccountDto {
     type Error = MobileError;
 
@@ -33,8 +34,9 @@ impl TryFrom<CreateAccountDto> for vault::CreateAccountDto {
         // 1. Traducir el sitio: el núcleo lo valida, y el `?` convierte su error en MobileError.
         let site: vault::Site = input.site.try_into()?;
 
-        // 2. Proteger la contraseña: se mueve dentro de un Password, sin copiarse.
-        let password: Password = Password::new(input.password);
+        // 2. Proteger la contraseña: el núcleo la rechaza si está vacía o solo tiene espacios, y
+        // el `?` convierte su error en MobileError. Se mueve dentro de un Password, sin copiarse.
+        let password: Password = Password::new(input.password)?;
 
         // 3. Armar los datos de la cuenta del núcleo.
         Ok(Self {
@@ -126,6 +128,7 @@ pub struct UpdateAccountDto {
 /// # Errors
 ///
 /// - El [`MobileError`] del sitio, si llega un sitio nuevo y no es válido.
+/// - [`MobileError::EmptySecretError`] si llega una contraseña nueva vacía o solo con espacios.
 impl TryFrom<UpdateAccountDto> for vault::UpdateAccountDto {
     type Error = MobileError;
 
@@ -139,9 +142,12 @@ impl TryFrom<UpdateAccountDto> for vault::UpdateAccountDto {
         // 2. Traducir el usuario, si llegó uno nuevo.
         let username = input.username.map(|username| username.into());
 
-        // 3. Proteger la contraseña, si llegó una nueva: se mueve dentro de un Password, sin
-        // copiarse.
-        let password: Option<Password> = input.password.map(Password::new);
+        // 3. Proteger la contraseña, si llegó una nueva: el núcleo la rechaza si está vacía o
+        // solo tiene espacios. Se mueve dentro de un Password, sin copiarse.
+        let password: Option<Password> = match input.password {
+            Some(password) => Some(Password::new(password)?),
+            None => None,
+        };
 
         // 4. Armar los cambios del núcleo.
         Ok(Self {

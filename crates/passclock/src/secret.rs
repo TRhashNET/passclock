@@ -1,10 +1,12 @@
 //! Los secretos: textos que no se muestran al imprimirse y que se borran de la memoria al
 //! soltarse. Hoy la contraseña; más adelante el PIN, el CVV o las llaves.
+mod error;
 mod password;
 
 use std::fmt;
 use zeroize::Zeroizing;
 
+pub use error::SecretError;
 pub use password::Password;
 
 /// La pieza común de todos los secretos: guarda el texto dentro de un [`Zeroizing`], que lo
@@ -16,13 +18,35 @@ struct Secret {
 }
 
 impl Secret {
-    /// Crea un secreto a partir de su texto.
-    fn new(value: String) -> Self {
+    /// # Uso
+    ///
+    /// ¿Cómo se crea un secreto? Con esta función, que guarda el texto protegido después de
+    /// comprobar que no está vacío: un secreto sin contenido no protege nada, sea una contraseña,
+    /// un PIN o una llave.
+    ///
+    /// # Parámetros
+    ///
+    /// - `value`: el texto del secreto, tal como lo escribió la persona.
+    ///
+    /// # Errores
+    ///
+    /// - [`SecretError::Empty`] si el texto está vacío o solo tiene espacios.
+    ///
+    /// # Return
+    ///
+    /// El secreto, con el texto tal cual, también con sus espacios.
+    fn new(value: String) -> Result<Self, SecretError> {
+        // 1. Envolver el texto antes de verlo, para que no quede en la memoria si falla la validación.
         let protected_value: Zeroizing<String> = Zeroizing::new(value);
 
-        Self {
-            value: protected_value,
+        // 2. Validar el texto.
+        if protected_value.trim().is_empty() {
+            return Err(SecretError::Empty);
         }
+
+        Ok(Self {
+            value: protected_value,
+        })
     }
 
     /// Devuelve el secreto como texto.

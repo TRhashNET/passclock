@@ -3,6 +3,7 @@
 use std::fmt;
 
 use passclock::generator::{GeneratePasswordError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
+use passclock::secret::SecretError;
 use passclock::vault::{ItemError, ItemField, SiteError, VaultError};
 
 /// Errores que el puente devuelve a las apps. En Kotlin llegan como `MobileException`.
@@ -59,6 +60,13 @@ pub enum MobileError {
 
     /// El identificador de la app no cumple las reglas de su plataforma.
     InvalidPlatformIdentifierError,
+
+    // ---------------------------------------
+    // | ERRORES DE SECRETOS (SECRET ERRORS) |
+    // ---------------------------------------
+    /// Un secreto está vacío o solo tiene espacios. Hoy el único secreto es la contraseña de una
+    /// cuenta.
+    EmptySecretError,
 }
 
 /// Implementación de `Display` para `MobileError`, para que se pueda mostrar un mensaje de error legible.
@@ -103,6 +111,9 @@ impl fmt::Display for MobileError {
             ),
             MobileError::InvalidPlatformIdentifierError => {
                 write!(f, "El identificador de la app no es válido.")
+            }
+            MobileError::EmptySecretError => {
+                write!(f, "El secreto no puede estar vacío ni tener solo espacios.")
             }
         }
     }
@@ -150,6 +161,19 @@ impl From<VaultError> for MobileError {
             VaultError::OsError(_) => MobileError::SystemError,
             VaultError::ItemNotFound(_) => MobileError::ItemNotFoundError,
             VaultError::InvalidItem(item_error) => MobileError::from(item_error),
+        }
+    }
+}
+
+/// # Uso
+///
+/// ¿Cómo llega a las apps el error de un secreto? Con esta traducción, que convierte cada
+/// [`SecretError`] del núcleo en el error del puente que le corresponde. Gracias a ella, el `?`
+/// del puente hace la conversión solo.
+impl From<SecretError> for MobileError {
+    fn from(error: SecretError) -> Self {
+        match error {
+            SecretError::Empty => MobileError::EmptySecretError,
         }
     }
 }

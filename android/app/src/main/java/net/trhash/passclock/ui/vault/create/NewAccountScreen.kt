@@ -137,6 +137,7 @@ fun NewAccountScreen(
 
             PasswordField(
                 password = draft.password,
+                error = draft.passwordError,
                 onPasswordChange = draft::changePassword,
                 isVisible = isPasswordVisible,
                 onToggleVisibility = { isPasswordVisible = !isPasswordVisible },
@@ -231,6 +232,7 @@ private fun SiteField(
  * # Parámetros
  *
  * - [password]: la contraseña, tal como está escrita.
+ * - [error]: el error de la contraseña, o `null` si no hay.
  * - [onPasswordChange]: se llama con el texto nuevo cada vez que la persona escribe.
  * - [isVisible]: si la contraseña se ve o está tapada.
  * - [onToggleVisibility]: se llama al pulsar el ojo.
@@ -239,6 +241,7 @@ private fun SiteField(
 @Composable
 private fun PasswordField(
     password: String,
+    error: String?,
     onPasswordChange: (String) -> Unit,
     isVisible: Boolean,
     onToggleVisibility: () -> Unit,
@@ -252,6 +255,7 @@ private fun PasswordField(
             isVisible = isVisible,
             onToggleVisibility = onToggleVisibility,
             placeholder = "Escríbela o genérala",
+            error = error,
         )
         GlowingOutlinedButton(
             onClick = onGenerate,
