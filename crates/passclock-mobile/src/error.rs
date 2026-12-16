@@ -67,6 +67,9 @@ pub enum MobileError {
     /// Un secreto está vacío o solo tiene espacios. Hoy el único secreto es la contraseña de una
     /// cuenta.
     EmptySecretError,
+
+    /// La contraseña maestra lleva caracteres de control, como el tabulador o el salto de línea.
+    ControlCharacterError,
 }
 
 /// Implementación de `Display` para `MobileError`, para que se pueda mostrar un mensaje de error legible.
@@ -115,6 +118,10 @@ impl fmt::Display for MobileError {
             MobileError::EmptySecretError => {
                 write!(f, "El secreto no puede estar vacío ni tener solo espacios.")
             }
+            MobileError::ControlCharacterError => write!(
+                f,
+                "La contraseña maestra no puede tener caracteres de control, como el tabulador."
+            ),
         }
     }
 }
@@ -174,6 +181,7 @@ impl From<SecretError> for MobileError {
     fn from(error: SecretError) -> Self {
         match error {
             SecretError::Empty => MobileError::EmptySecretError,
+            SecretError::ControlCharacter => MobileError::ControlCharacterError,
         }
     }
 }
