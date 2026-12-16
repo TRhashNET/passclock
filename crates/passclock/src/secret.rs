@@ -1,12 +1,14 @@
 //! Los secretos: textos que no se muestran al imprimirse y que se borran de la memoria al
-//! soltarse. Hoy la contraseña; más adelante el PIN, el CVV o las llaves.
+//! soltarse.
 mod error;
+mod master_password;
 mod password;
 
 use std::fmt;
 use zeroize::Zeroizing;
 
 pub use error::SecretError;
+pub use master_password::MasterPassword;
 pub use password::Password;
 
 /// La pieza común de todos los secretos: guarda el texto dentro de un [`Zeroizing`], que lo
