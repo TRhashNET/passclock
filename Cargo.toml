@@ -14,3 +14,8 @@ uniffi = "0.33.0"
 zeroize = "1.9.2"
 psl = "2.1.276"
 url = "2.5.9"
+chacha20poly1305 = { version = "0.11.0", features = ["zeroize"] }
+icu_normalizer = { version = "2.4.0", default-features = false, features = [
+    "compiled_data",
+] }
+argon2 = { version = "0.6.0", default-features = false, features = ["zeroize"] }
