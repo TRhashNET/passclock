@@ -241,7 +241,8 @@ Antes de este camino se descartaron otros tres:
 - **Comprobar en la documentación de Android, Apple y Windows cómo se comporta el chip**: cuándo
   borra su llave, y qué hacer en un ordenador que no tenga.
 - **Que cada aparato tenga su propia llave de la bóveda y sus propias cajas**, y cómo se rehacen al
-  transferir: se decide con el formato del archivo y la transferencia.
+  transferir: se decide con la transferencia, porque no cambia el formato del archivo (ver la
+  [decisión 0010](0010-el-archivo-de-la-boveda.md)).
 - **Qué funciones ofrece el núcleo a las apps**, y qué pasa por la interfaz del chip.
 - **Comprobar en la documentación de UniFFI 0.33** que una interfaz del núcleo se puede implementar
   desde Kotlin y desde Swift.
