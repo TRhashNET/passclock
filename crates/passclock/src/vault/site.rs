@@ -3,6 +3,7 @@
 mod error;
 mod platform;
 
+use serde::{Deserialize, Serialize};
 use url::{Host, ParseError, Url};
 use zeroize::Zeroizing;
 
@@ -11,7 +12,7 @@ pub use platform::Platform;
 
 const WEB_SCHEMES: [&str; 2] = ["http", "https"];
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Site {
     /// Una web con un dominio válido, como `example.com`.
     Web(Zeroizing<String>),

@@ -8,4 +8,7 @@
 pub enum SecretError {
     /// El secreto está vacío o solo tiene espacios en blanco.
     Empty,
+
+    /// El secreto lleva caracteres de control, como el tabulador o el salto de línea.
+    ControlCharacter,
 }

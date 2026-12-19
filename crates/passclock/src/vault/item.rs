@@ -6,6 +6,7 @@ mod error;
 mod id;
 
 use super::Account;
+use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 pub use dto::{CreateItemDto, CreateItemTypeDto, UpdateItemDto, UpdateItemTypeDto};
@@ -19,6 +20,7 @@ pub use id::ItemId;
 /// - name: el nombre con el que el usuario reconoce el item.
 /// - notes: notas que el usuario quiera guardar para el item.
 /// - item_type: el tipo de item, que por el momento puede ser una cuenta.
+#[derive(Serialize, Deserialize)]
 pub struct Item {
     name: Zeroizing<String>,
     notes: Zeroizing<String>,
@@ -26,6 +28,7 @@ pub struct Item {
 }
 
 /// La clase de un item, con los datos propios de esa clase.
+#[derive(Serialize, Deserialize)]
 pub enum ItemType {
     /// Una cuenta, que es un conjunto de datos para iniciar sesión en un sitio o una app.
     Account(Account),

@@ -1,18 +1,23 @@
 //! Los secretos: textos que no se muestran al imprimirse y que se borran de la memoria al
-//! soltarse. Hoy la contraseña; más adelante el PIN, el CVV o las llaves.
+//! soltarse.
 mod error;
+mod master_password;
 mod password;
 
+use serde::{Deserialize, Serialize};
 use std::fmt;
 use zeroize::Zeroizing;
 
 pub use error::SecretError;
+pub use master_password::MasterPassword;
 pub use password::Password;
 
 /// La pieza común de todos los secretos: guarda el texto dentro de un [`Zeroizing`], que lo
 /// borra de la memoria al soltarlo, y lo oculta al imprimirlo.
 ///
 /// Cada clase de secreto guarda uno dentro y solo añade sus propias reglas.
+#[derive(Serialize, Deserialize)]
+#[serde(transparent)]
 struct Secret {
     value: Zeroizing<String>,
 }

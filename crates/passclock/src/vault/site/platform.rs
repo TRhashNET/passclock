@@ -1,12 +1,13 @@
 //! La plataforma de una app: cada una tiene sus propias reglas para el identificador.
 
+use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 use super::SiteError;
 
 /// La plataforma donde vive una app. Hace falta para saber qué reglas cumple su identificador:
 /// Android y iOS no aceptan los mismos caracteres, y en iOS las mayúsculas dan igual.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Platform {
     /// Android: el identificador es el nombre del paquete, como `com.banco.app`.
     Android,
