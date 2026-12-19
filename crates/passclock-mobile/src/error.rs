@@ -4,7 +4,7 @@ use std::fmt;
 
 use passclock::generator::{GeneratePasswordError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
 use passclock::secret::SecretError;
-use passclock::vault::{ItemError, ItemField, SiteError, VaultError};
+use passclock::vault::{CryptoError, ItemError, ItemField, SiteError, StorageError, VaultError};
 
 /// Errores que el puente devuelve a las apps. En Kotlin llegan como `MobileException`.
 #[derive(Debug, uniffi::Error)]
@@ -70,6 +70,25 @@ pub enum MobileError {
 
     /// La contraseña maestra lleva caracteres de control, como el tabulador o el salto de línea.
     ControlCharacterError,
+
+    // ------------------------------------------
+    // | ERRORES DEL ARCHIVO (STORAGE ERRORS)   |
+    // ------------------------------------------
+    /// La credencial no abre la bóveda. También sale si alguien modificó el archivo: el cifrado no
+    /// puede distinguir los dos casos, y lo normal es que la maestra esté mal escrita.
+    InvalidCredentialError,
+
+    /// El archivo de la bóveda está dañado, o no es una bóveda de passclock.
+    InvalidVaultFileError,
+
+    /// La bóveda es de una versión de passclock más nueva que esta app.
+    IncompatibleVersionError,
+
+    /// Ya existe una bóveda en esa ruta, y crear otra la sustituiría.
+    VaultAlreadyExistsError,
+
+    /// No se pudo leer o escribir el archivo de la bóveda en el disco.
+    DiskError,
 }
 
 /// Implementación de `Display` para `MobileError`, para que se pueda mostrar un mensaje de error legible.
@@ -122,6 +141,22 @@ impl fmt::Display for MobileError {
                 f,
                 "La contraseña maestra no puede tener caracteres de control, como el tabulador."
             ),
+            MobileError::InvalidCredentialError => {
+                write!(f, "La contraseña maestra no es correcta.")
+            }
+            MobileError::InvalidVaultFileError => {
+                write!(f, "El archivo de la bóveda está dañado.")
+            }
+            MobileError::IncompatibleVersionError => write!(
+                f,
+                "Esta bóveda es de una versión más nueva de passclock. Actualiza la app para abrirla."
+            ),
+            MobileError::VaultAlreadyExistsError => {
+                write!(f, "Ya existe una bóveda en este aparato.")
+            }
+            MobileError::DiskError => {
+                write!(f, "No se pudo leer o escribir la bóveda en el disco.")
+            }
         }
     }
 }
@@ -168,6 +203,8 @@ impl From<VaultError> for MobileError {
             VaultError::OsError(_) => MobileError::SystemError,
             VaultError::ItemNotFound(_) => MobileError::ItemNotFoundError,
             VaultError::InvalidItem(item_error) => MobileError::from(item_error),
+            VaultError::CryptoFailed(crypto_error) => MobileError::from(crypto_error),
+            VaultError::StorageFailed(storage_error) => MobileError::from(storage_error),
         }
     }
 }
@@ -182,6 +219,41 @@ impl From<SecretError> for MobileError {
         match error {
             SecretError::Empty => MobileError::EmptySecretError,
             SecretError::ControlCharacter => MobileError::ControlCharacterError,
+        }
+    }
+}
+
+/// # Uso
+///
+/// ¿Cómo llega a las apps un error del cifrado? Con esta traducción, que agrupa los casos de
+/// [`CryptoError`] según lo que puede hacer la persona.
+impl From<CryptoError> for MobileError {
+    fn from(error: CryptoError) -> Self {
+        match error {
+            CryptoError::DecryptionFailed => MobileError::InvalidCredentialError,
+            CryptoError::InvalidVaultKey
+            | CryptoError::KeyDerivationFailed(_)
+            | CryptoError::NoCredentialMatch
+            | CryptoError::SettingsTooHigh => MobileError::InvalidVaultFileError,
+            CryptoError::OsError(_) | CryptoError::DataTooLong => MobileError::SystemError,
+        }
+    }
+}
+
+/// # Uso
+///
+/// ¿Cómo llega a las apps un error del archivo? Con esta traducción, que agrupa los casos de
+/// [`StorageError`] según lo que puede hacer la persona.
+impl From<StorageError> for MobileError {
+    fn from(error: StorageError) -> Self {
+        match error {
+            StorageError::InvalidFile | StorageError::DecodeFailed => {
+                MobileError::InvalidVaultFileError
+            }
+            StorageError::IncompatibleVersion => MobileError::IncompatibleVersionError,
+            StorageError::FileAlreadyExists => MobileError::VaultAlreadyExistsError,
+            StorageError::ReadFailed(_) | StorageError::WriteFailed(_) => MobileError::DiskError,
+            StorageError::EncodeFailed => MobileError::SystemError,
         }
     }
 }

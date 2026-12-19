@@ -2,38 +2,102 @@
 //!
 //! # BÓVEDA
 mod account;
+mod credential;
 mod item;
 mod site;
 
+use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 
-use item::{CreateItemDto, ExposeItemTypeDto, GetItemDto, ListItemDto, UpdateItemDto};
-use passclock::vault::{self, ItemId, Vault};
+use passclock::secret::MasterPassword;
+use passclock::vault::{self, ItemId, Vault, VaultLockCredential};
 
 use crate::MobileError;
+use crate::vault_bridge::item::{
+    CreateItemDto, ExposeItemTypeDto, GetItemDto, ListItemDto, UpdateItemDto,
+};
+
+use credential::VaultLockCredentialDto;
 
 /// La bóveda que usan las apps. En Kotlin es la clase `VaultBridge`.
 ///
 /// Guarda la [`Vault`] del núcleo dentro de un [`Mutex`]: UniFFI solo deja que sus métodos
 /// reciban `&self`, porque Kotlin puede llamarlos desde varios hilos a la vez, y el candado hace
 /// que solo uno toque la bóveda cada vez.
-#[derive(Default, uniffi::Object)]
+#[derive(uniffi::Object)]
 pub struct VaultBridge {
     vault: Mutex<Vault>,
 }
 
 #[uniffi::export]
 impl VaultBridge {
-    /// Crea una bóveda vacía.
+    /// # Uso
     ///
-    /// Por ahora vive solo en la memoria: lo guardado se pierde al cerrar la app.
+    /// ¿Cómo se crea la bóveda la primera vez que alguien usa passclock?
+    ///
+    /// Se crea de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se prepara la maestra que escribió la persona.
+    /// 2. Se crea la bóveda en el archivo de `path`, que queda guardada y abierta.
+    ///
+    /// # Parámetros
+    ///
+    /// - `master_password`: la contraseña maestra que eligió la persona.
+    /// - `path`: la ruta completa del archivo `.trhn` donde se guardará la bóveda.
+    ///
+    /// # Errores
+    ///
+    /// Los de preparar la maestra y los de crear la bóveda, traducidos a [`MobileError`].
+    ///
+    /// # Return
+    ///
+    /// La bóveda nueva, abierta y sin elementos.
     #[uniffi::constructor]
-    pub fn new() -> Self {
-        let vault: Vault = Vault::new();
+    pub fn new(master_password: String, path: String) -> Result<Self, MobileError> {
+        // 1. Preparar la maestra.
+        let master_password: MasterPassword = MasterPassword::new(master_password)?;
 
-        Self {
+        // 2. Crear la bóveda en el archivo.
+        let vault: Vault = Vault::new(master_password, PathBuf::from(path))?;
+
+        Ok(Self {
             vault: Mutex::new(vault),
-        }
+        })
+    }
+
+    /// # Uso
+    ///
+    /// ¿Cómo se abre la bóveda que ya existe?
+    ///
+    /// Se abre de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se traduce la credencial que manda la app a la del núcleo.
+    /// 2. Se abre la bóveda del archivo de `path` con esa credencial.
+    ///
+    /// # Parámetros
+    ///
+    /// - `credential`: lo que presenta la persona para abrir la bóveda; hoy, la contraseña
+    ///    maestra.
+    /// - `path`: la ruta completa del archivo `.trhn` de la bóveda.
+    ///
+    /// # Errores
+    ///
+    /// Los de preparar la maestra y los de abrir la bóveda, traducidos a [`MobileError`].
+    ///
+    /// # Return
+    ///
+    /// La bóveda abierta.
+    #[uniffi::constructor]
+    pub fn open(credential: VaultLockCredentialDto, path: String) -> Result<Self, MobileError> {
+        // 1. Traducir la credencial que manda la app a la del núcleo.
+        let credential: VaultLockCredential = credential.try_into()?;
+
+        // 2. Abrir la bóveda del archivo con esa credencial.
+        let vault: Vault = Vault::open(credential, PathBuf::from(path))?;
+
+        Ok(Self {
+            vault: Mutex::new(vault),
+        })
     }
 
     /// Crea un elemento con los datos que manda la app y devuelve su identificador como texto.
