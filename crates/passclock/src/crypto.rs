@@ -10,3 +10,9 @@ mod encrypted_data;
 mod error;
 mod vault_key;
 mod vault_lock;
+
+pub(crate) use encrypted_data::EncryptedData;
+pub use error::CryptoError;
+pub(crate) use vault_key::VaultKey;
+pub(crate) use vault_lock::VaultLock;
+pub use vault_lock::VaultLockCredential;

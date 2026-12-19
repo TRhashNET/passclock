@@ -4,20 +4,25 @@
 //! es lo que devuelve `encrypt` y lo único que acepta `decrypt`. Así, pasar datos en claro donde
 //! se esperan cifrados, o al revés, no compila.
 
+use serde::{Deserialize, Serialize};
+
 /// # Uso
 ///
 /// ¿Qué es un bloque de datos cifrados? Lo que devuelve `encrypt`: el nonce, los datos cifrados y
 /// la etiqueta, cada uno en su campo. Envolverlos en un tipo propio impide confundirlos con
 /// bytes en claro. Puede imprimirse con `Debug`: lo cifrado no es secreto.
-#[derive(Debug)]
-pub(super) struct EncryptedData {
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub(crate) struct EncryptedData {
     /// El nonce con el que se cifraron los datos, de 24 bytes.
+    #[serde(with = "serde_bytes")]
     nonce: [u8; 24],
 
-    /// Los datos cifrados, del mismo tamaños que los datos en claro.
+    /// Los datos cifrados, del mismo tamaño que los datos en claro.
+    #[serde(with = "serde_bytes")]
     ciphertext: Vec<u8>,
 
     /// La etiqueta de 16 bytes que delata cualquier cambio en el bloque.
+    #[serde(with = "serde_bytes")]
     tag: [u8; 16],
 }
 

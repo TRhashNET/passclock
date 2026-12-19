@@ -3,6 +3,7 @@ mod dto;
 
 use super::Site;
 use crate::secret::Password;
+use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 pub use dto::{CreateAccountDto, UpdateAccountDto};
@@ -13,7 +14,7 @@ pub use dto::{CreateAccountDto, UpdateAccountDto};
 /// - username: el nombre de usuario o correo con el que iniciar sesión en el
 ///   sitio o app. se usa [`Zeroizing`] para que se borre de la memoria al soltarse.
 /// - password: la contraseña de la cuenta. ver [`Password`].
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Account {
     site: Site,
     username: Zeroizing<String>,

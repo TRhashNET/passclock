@@ -4,6 +4,7 @@ mod error;
 mod master_password;
 mod password;
 
+use serde::{Deserialize, Serialize};
 use std::fmt;
 use zeroize::Zeroizing;
 
@@ -15,6 +16,8 @@ pub use password::Password;
 /// borra de la memoria al soltarlo, y lo oculta al imprimirlo.
 ///
 /// Cada clase de secreto guarda uno dentro y solo añade sus propias reglas.
+#[derive(Serialize, Deserialize)]
+#[serde(transparent)]
 struct Secret {
     value: Zeroizing<String>,
 }

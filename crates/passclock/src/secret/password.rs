@@ -1,11 +1,14 @@
 //! La contraseña: un secreto de texto libre para entrar en una cuenta. Cualquier texto vale,
 //! también uno que no generó PassClock.
 
+use serde::{Deserialize, Serialize};
+
 use super::{Secret, SecretError};
 
 /// Una contraseña. Su texto va dentro de un `Secret`, que lo borra de la memoria al soltarse y
 /// lo oculta al imprimirse.
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(transparent)]
 pub struct Password {
     secret: Secret,
 }

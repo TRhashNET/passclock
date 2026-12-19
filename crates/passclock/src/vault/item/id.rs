@@ -1,5 +1,7 @@
 //! El identificador de un elemento dentro de la bóveda.
 
+use serde::{Deserialize, Serialize};
+
 use super::ItemError;
 use crate::random;
 use crate::vault::VaultError;
@@ -9,7 +11,7 @@ use std::fmt;
 ///
 /// Se crea al azar con [`ItemId::random`] cuando la bóveda crea el elemento. El número de dentro
 /// es un entero de 128 bits, que se escribe como 32 caracteres hexadecimales con [`ItemId::to_string`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ItemId(u128);
 
 impl ItemId {
