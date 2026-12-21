@@ -36,14 +36,14 @@ import net.trhash.passclock.ui.callBridge
 import net.trhash.passclock.ui.components.ErrorCard
 import net.trhash.passclock.ui.components.ScreenHeader
 import net.trhash.passclock.ui.theme.PassClockTheme
-import net.trhash.passclock.ui.vault.ItemClass
-import net.trhash.passclock.ui.vault.listItemClass
-import net.trhash.passclock.ui.vault.listItemSummary
+import net.trhash.passclock.ui.vault.VaultEntryType
+import net.trhash.passclock.ui.vault.listEntrySummary
+import net.trhash.passclock.ui.vault.listEntryType
 import uniffi.passclock_mobile.ListAccountDto
-import uniffi.passclock_mobile.ListItemDto
-import uniffi.passclock_mobile.ListItemTypeDto
+import uniffi.passclock_mobile.ListVaultEntryDto
+import uniffi.passclock_mobile.ListVaultEntryTypeDto
 import uniffi.passclock_mobile.Platform
-import uniffi.passclock_mobile.Site
+import uniffi.passclock_mobile.Service
 import uniffi.passclock_mobile.VaultBridge
 
 /**
@@ -56,8 +56,8 @@ private const val TITLE = "Bóveda"
 /**
  * # Uso
  *
- * ¿Qué se ve al entrar en la Bóveda? Esta pantalla: pide al puente los elementos de la bóveda y los
- * muestra agrupados por clases. Si el puente devuelve un error, muestra su texto en lugar de la
+ * ¿Qué se ve al entrar en la Bóveda? Esta pantalla: pide al puente las entradas de la bóveda y las
+ * muestra agrupadas por tipos. Si el puente devuelve un error, muestra su texto en lugar de la
  * lista.
  *
  * La lista se pide cada vez que la pantalla aparece. Como la sección la vuelve a crear al volver de
@@ -70,25 +70,25 @@ private const val TITLE = "Bóveda"
  * # Parámetros
  *
  * - [bridge]: la bóveda, a la que se le pide la lista.
- * - [onOpenItem]: se llama con el identificador del elemento que se toca. Qué pantalla se abre lo
- *   decide la sección.
- * - [onCreate]: se llama con la clase que se elige en «¿Qué quieres guardar?».
+ * - [onOpenEntry]: se llama con el identificador de la entrada que se toca. Qué pantalla se abre
+ *   lo decide la sección.
+ * - [onCreate]: se llama con el tipo que se elige en «¿Qué quieres guardar?».
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-fun ItemListScreen(
+fun EntryListScreen(
     bridge: VaultBridge,
-    onOpenItem: (id: String) -> Unit,
-    onCreate: (ItemClass) -> Unit,
+    onOpenEntry: (id: String) -> Unit,
+    onCreate: (VaultEntryType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // La lista, pedida al puente fuera del hilo principal en cuanto la pantalla aparece. Mientras
     // llega vale `null`.
-    val result by produceState<BridgeResult<List<ListItemDto>>?>(
+    val result by produceState<BridgeResult<List<ListVaultEntryDto>>?>(
         initialValue = null,
         key1 = bridge,
     ) {
-        value = callBridge { bridge.listItems() }
+        value = callBridge { bridge.listEntries() }
     }
 
     // Se copia el resultado en `current` para que Kotlin deje leer lo que hay dentro después de
@@ -96,9 +96,9 @@ fun ItemListScreen(
     when (val current = result) {
         // Mientras llega la lista, la pantalla queda vacía: hoy tarda menos de un fotograma.
         null -> Unit
-        is BridgeResult.Success -> ItemList(
-            items = current.value,
-            onOpenItem = onOpenItem,
+        is BridgeResult.Success -> EntryList(
+            entries = current.value,
+            onOpenEntry = onOpenEntry,
             onCreate = onCreate,
             modifier = modifier,
         )
@@ -115,73 +115,73 @@ fun ItemListScreen(
 /**
  * # Uso
  *
- * ¿Cómo se dibuja la lista de la bóveda? Así: el título con el total, los chips por clase, una
- * sección por clase con sus elementos y el botón «+», que abre «¿Qué quieres guardar?». Con la
+ * ¿Cómo se dibuja la lista de la bóveda? Así: el título con el total, los chips por tipo, una
+ * sección por tipo con sus entradas y el botón «+», que abre «¿Qué quieres guardar?». Con la
  * bóveda vacía, la bienvenida en lugar de la lista.
  *
- * Recibe los elementos ya leídos y no llama al puente, así que se puede ver en la vista previa.
+ * Recibe las entradas ya leídas y no llama al puente, así que se puede ver en la vista previa.
  *
  * # Parámetros
  *
- * - [items]: los elementos de la bóveda, tal como los manda el puente.
- * - [onOpenItem]: se llama con el identificador del elemento que se toca.
- * - [onCreate]: se llama con la clase que se elige en «¿Qué quieres guardar?».
+ * - [entries]: las entradas de la bóveda, tal como las manda el puente.
+ * - [onOpenEntry]: se llama con el identificador de la entrada que se toca.
+ * - [onCreate]: se llama con el tipo que se elige en «¿Qué quieres guardar?».
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-private fun ItemList(
-    items: List<ListItemDto>,
-    onOpenItem: (id: String) -> Unit,
-    onCreate: (ItemClass) -> Unit,
+private fun EntryList(
+    entries: List<ListVaultEntryDto>,
+    onOpenEntry: (id: String) -> Unit,
+    onCreate: (VaultEntryType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // La clase elegida en los chips (`null` es «Todo») y si la hoja de «+» está abierta. Con
+    // El tipo elegido en los chips (`null` es «Todo») y si la hoja de «+» está abierta. Con
     // rememberSaveable siguen igual al girar el móvil y al volver de otra sección: no son
     // secretos, así que pueden guardarse fuera de la app.
-    var selectedClass by rememberSaveable { mutableStateOf<ItemClass?>(null) }
+    var selectedType by rememberSaveable { mutableStateOf<VaultEntryType?>(null) }
     var isSheetOpen by rememberSaveable { mutableStateOf(false) }
 
-    val itemsByClass = items.groupBy { item -> listItemClass(item.itemType) }
+    val entriesByType = entries.groupBy { entry -> listEntryType(entry.entryType) }
 
-    // Las secciones que se ven: la de la clase elegida, o todas con «Todo». Una clase sin
-    // elementos no tiene sección.
-    val visibleClasses = ItemClass.entries.filter { itemClass ->
-        val isChosen = selectedClass == null || selectedClass == itemClass
-        isChosen && itemsByClass.containsKey(itemClass)
+    // Las secciones que se ven: la del tipo elegido, o todas con «Todo». Un tipo sin entradas no
+    // tiene sección.
+    val visibleTypes = VaultEntryType.entries.filter { entryType ->
+        val isChosen = selectedType == null || selectedType == entryType
+        isChosen && entriesByType.containsKey(entryType)
     }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             ScreenHeader(
                 title = TITLE,
-                subtitle = countLabel(items.size),
+                subtitle = countLabel(entries.size),
                 modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp),
             )
-            ItemClassChips(
-                counts = itemsByClass.mapValues { (_, classItems) -> classItems.size },
-                selected = selectedClass,
-                onSelect = { itemClass -> selectedClass = itemClass },
+            EntryTypeChips(
+                counts = entriesByType.mapValues { (_, typeEntries) -> typeEntries.size },
+                selected = selectedType,
+                onSelect = { entryType -> selectedType = entryType },
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
             )
             // Con la bóveda vacía, el aviso en lugar de la lista.
-            if (items.isEmpty()) {
+            if (entries.isEmpty()) {
                 EmptyVaultMessage()
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    // Abajo, sitio para que el botón «+» no tape el último elemento.
+                    // Abajo, sitio para que el botón «+» no tape la última entrada.
                     contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 96.dp),
                 ) {
-                    visibleClasses.forEach { itemClass ->
-                        val classItems = itemsByClass.getValue(itemClass)
-                        item(key = "section-${itemClass.name}") {
-                            SectionHeader(itemClass = itemClass, count = classItems.size)
+                    visibleTypes.forEach { entryType ->
+                        val typeEntries = entriesByType.getValue(entryType)
+                        item(key = "section-${entryType.name}") {
+                            SectionHeader(entryType = entryType, count = typeEntries.size)
                         }
-                        items(classItems, key = { item -> item.id }) { item ->
-                            ItemRow(
-                                name = item.name,
-                                summary = listItemSummary(item.itemType),
-                                onClick = { onOpenItem(item.id) },
+                        items(typeEntries, key = { entry -> entry.id }) { entry ->
+                            EntryRow(
+                                name = entry.name,
+                                summary = listEntrySummary(entry.entryType),
+                                onClick = { onOpenEntry(entry.id) },
                             )
                         }
                     }
@@ -205,10 +205,10 @@ private fun ItemList(
     }
 
     if (isSheetOpen) {
-        NewItemSheet(
-            onPick = { itemClass ->
+        NewEntrySheet(
+            onPick = { entryType ->
                 isSheetOpen = false
-                onCreate(itemClass)
+                onCreate(entryType)
             },
             onDismiss = { isSheetOpen = false },
         )
@@ -218,17 +218,17 @@ private fun ItemList(
 /**
  * # Uso
  *
- * ¿Qué encabeza cada sección de la lista? Este título: el icono de la clase en su color, su nombre
- * en plural y cuántos elementos tiene. El lector de pantalla lo anuncia como título, para poder
+ * ¿Qué encabeza cada sección de la lista? Este título: el icono del tipo en su color, su nombre
+ * en plural y cuántas entradas tiene. El lector de pantalla lo anuncia como título, para poder
  * saltar de sección en sección.
  *
  * # Parámetros
  *
- * - [itemClass]: la clase de la sección.
- * - [count]: cuántos elementos tiene.
+ * - [entryType]: el tipo de la sección.
+ * - [count]: cuántas entradas tiene.
  */
 @Composable
-private fun SectionHeader(itemClass: ItemClass, count: Int) {
+private fun SectionHeader(entryType: VaultEntryType, count: Int) {
     val colors = MaterialTheme.colorScheme
 
     Row(
@@ -239,14 +239,14 @@ private fun SectionHeader(itemClass: ItemClass, count: Int) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(itemClass.icon),
+            painter = painterResource(entryType.icon),
             contentDescription = null,
             modifier = Modifier.size(16.dp),
-            // El color de la clase, el mismo que en «¿Qué quieres guardar?» y en el detalle.
-            tint = itemClass.color,
+            // El color del tipo, el mismo que en «¿Qué quieres guardar?» y en el detalle.
+            tint = entryType.color,
         )
         Text(
-            text = itemClass.plural,
+            text = entryType.plural,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = colors.onSurfaceVariant,
@@ -262,12 +262,12 @@ private fun SectionHeader(itemClass: ItemClass, count: Int) {
 /**
  * # Uso
  *
- * ¿Cómo se dice cuántos elementos hay en la bóveda? Como lo escribe esta función: «1 elemento» o
+ * ¿Cómo se dice cuántas entradas hay en la bóveda? Como lo escribe esta función: «1 elemento» o
  * «N elementos».
  *
  * # Parámetros
  *
- * - [count]: cuántos elementos hay.
+ * - [count]: cuántas entradas hay.
  *
  * # Return
  *
@@ -279,30 +279,30 @@ private fun countLabel(count: Int): String = if (count == 1) "1 elemento" else "
  * # Uso
  *
  * ¿Cómo se ve la lista con varias cuentas? Esta vista previa la dibuja en Android Studio con
- * cuentas de prueba de los tres tipos de sitio: web, app e IP.
+ * cuentas de prueba de los tres servicios posibles: una web, una app y una IP.
  */
 @Preview(heightDp = 640)
 @Composable
-private fun ItemListPreview() {
-    val items = listOf(
+private fun EntryListPreview() {
+    val entries = listOf(
         previewAccount(
             name = "Correo personal",
-            site = Site.Web(address = "correo.ejemplo"),
+            service = Service.Web(address = "correo.ejemplo"),
             username = "usuario@correo.ejemplo",
         ),
         previewAccount(
             name = "Banco",
-            site = Site.Web(address = "mibanco.ejemplo"),
+            service = Service.Web(address = "mibanco.ejemplo"),
             username = "",
         ),
         previewAccount(
             name = "Mensajería",
-            site = Site.App(platform = Platform.ANDROID, id = "com.mensajes.ejemplo"),
+            service = Service.App(platform = Platform.ANDROID, id = "com.mensajes.ejemplo"),
             username = "",
         ),
         previewAccount(
             name = "Router de casa",
-            site = Site.Web(address = "192.168.1.1"),
+            service = Service.Web(address = "192.168.1.1"),
             username = "admin",
         ),
     )
@@ -312,7 +312,7 @@ private fun ItemListPreview() {
             color = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
-            ItemList(items = items, onOpenItem = {}, onCreate = {})
+            EntryList(entries = entries, onOpenEntry = {}, onCreate = {})
         }
     }
 }
@@ -324,13 +324,13 @@ private fun ItemListPreview() {
  */
 @Preview(heightDp = 640)
 @Composable
-private fun ItemListEmptyPreview() {
+private fun EntryListEmptyPreview() {
     PassClockTheme {
         Surface(
             color = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
-            ItemList(items = emptyList(), onOpenItem = {}, onCreate = {})
+            EntryList(entries = emptyList(), onOpenEntry = {}, onCreate = {})
         }
     }
 }
@@ -344,15 +344,17 @@ private fun ItemListEmptyPreview() {
  * # Parámetros
  *
  * - [name]: el nombre de la cuenta.
- * - [site]: su sitio.
+ * - [service]: su servicio.
  * - [username]: su usuario; vacío si no tiene.
  *
  * # Return
  *
  * La cuenta, con la forma en que la manda el puente en la lista.
  */
-private fun previewAccount(name: String, site: Site, username: String) = ListItemDto(
+private fun previewAccount(name: String, service: Service, username: String) = ListVaultEntryDto(
     id = name.hashCode().toString(),
     name = name,
-    itemType = ListItemTypeDto.Account(ListAccountDto(site = site, username = username)),
+    entryType = ListVaultEntryTypeDto.Account(
+        ListAccountDto(service = service, username = username),
+    ),
 )

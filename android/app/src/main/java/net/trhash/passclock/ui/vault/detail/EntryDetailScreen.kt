@@ -45,18 +45,18 @@ import net.trhash.passclock.ui.callBridge
 import net.trhash.passclock.ui.components.ButtonIcon
 import net.trhash.passclock.ui.components.ErrorCard
 import net.trhash.passclock.ui.theme.PassClockTheme
-import net.trhash.passclock.ui.vault.ItemClass
-import net.trhash.passclock.ui.vault.components.ClassIcon
+import net.trhash.passclock.ui.vault.VaultEntryType
 import net.trhash.passclock.ui.vault.components.DetailCard
 import net.trhash.passclock.ui.vault.components.DetailCardDivider
 import net.trhash.passclock.ui.vault.components.DetailField
-import net.trhash.passclock.ui.vault.detailItemClass
+import net.trhash.passclock.ui.vault.components.EntryTypeIcon
+import net.trhash.passclock.ui.vault.detailEntryType
 import uniffi.passclock_mobile.ExposeAccountDto
-import uniffi.passclock_mobile.ExposeItemTypeDto
+import uniffi.passclock_mobile.ExposeVaultEntryTypeDto
 import uniffi.passclock_mobile.GetAccountDto
-import uniffi.passclock_mobile.GetItemDto
-import uniffi.passclock_mobile.GetItemTypeDto
-import uniffi.passclock_mobile.Site
+import uniffi.passclock_mobile.GetVaultEntryDto
+import uniffi.passclock_mobile.GetVaultEntryTypeDto
+import uniffi.passclock_mobile.Service
 import uniffi.passclock_mobile.VaultBridge
 
 /**
@@ -71,12 +71,12 @@ private const val REVEALED_CAPTION =
 /**
  * # Uso
  *
- * ¿Qué se ve al abrir un elemento de la lista? Esta pantalla, la misma para todas las clases: pide
- * al puente el elemento y muestra lo común a todas (la cabecera con su nombre y su clase, la
- * tarjeta de secretos con «Mostrar / Ocultar» y sus notas). Los campos propios de cada clase los
- * pone el archivo de esa clase; los de la cuenta, AccountFields.kt.
+ * ¿Qué se ve al abrir una entrada de la lista? Esta pantalla, la misma para todos los tipos: pide
+ * al puente la entrada y muestra lo común a todos (la cabecera con su nombre y su tipo, la
+ * tarjeta de secretos con «Mostrar / Ocultar» y sus notas). Los campos propios de cada tipo los
+ * pone el archivo de ese tipo; los de la cuenta, AccountFields.kt.
  *
- * Los secretos llegan tapados. «Mostrar» los pide al puente, todos los del elemento a la vez, y
+ * Los secretos llegan tapados. «Mostrar» los pide al puente, todos los de la entrada a la vez, y
  * vuelven a taparse al pulsar «Ocultar», al girar el móvil, al cambiar de sección y al pasar la app
  * a segundo plano.
  *
@@ -85,33 +85,33 @@ private const val REVEALED_CAPTION =
  *
  * # Parámetros
  *
- * - [bridge]: la bóveda, a la que se le piden el elemento y sus secretos.
- * - [id]: el identificador del elemento que se abre.
+ * - [bridge]: la bóveda, a la que se le piden la entrada y sus secretos.
+ * - [id]: el identificador de la entrada que se abre.
  * - [onBack]: se llama al pulsar la flecha o el botón atrás del sistema.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-fun ItemDetailScreen(
+fun EntryDetailScreen(
     bridge: VaultBridge,
     id: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // El elemento, pedido al puente fuera del hilo principal al abrir la pantalla. Mientras llega
+    // La entrada, pedida al puente fuera del hilo principal al abrir la pantalla. Mientras llega
     // vale `null`. No trae secretos: el puente los da aparte, al pulsar «Mostrar».
-    val result by produceState<BridgeResult<GetItemDto>?>(
+    val result by produceState<BridgeResult<GetVaultEntryDto>?>(
         initialValue = null,
         key1 = bridge,
         key2 = id,
     ) {
-        value = callBridge { bridge.getItem(id) }
+        value = callBridge { bridge.getEntry(id) }
     }
 
     // Los secretos a la vista, o `null` mientras están tapados. Con remember, y no en un ViewModel
     // ni con rememberSaveable: se pierden al girar el móvil o al cambiar de sección, porque la
     // pantalla se crea de nuevo, y así vuelven a taparse solos. Nunca a un log: el texto que da su
     // `toString()` lleva la contraseña.
-    var secrets by remember(id) { mutableStateOf<ExposeItemTypeDto?>(null) }
+    var secrets by remember(id) { mutableStateOf<ExposeVaultEntryTypeDto?>(null) }
 
     // El texto del error, si el puente no pudo dar los secretos. Sale debajo de su tarjeta.
     var secretsError by remember(id) { mutableStateOf<String?>(null) }
@@ -155,10 +155,10 @@ fun ItemDetailScreen(
     // Se copia el resultado en `current` para que Kotlin deje leer lo que hay dentro después de
     // comprobar de qué clase es: `result` es un estado y podría cambiar a mitad del `when`.
     when (val current = result) {
-        // Mientras llega el elemento, la pantalla queda vacía: hoy tarda menos de un fotograma.
+        // Mientras llega la entrada, la pantalla queda vacía: hoy tarda menos de un fotograma.
         null -> Unit
-        is BridgeResult.Success -> ItemDetail(
-            item = current.value,
+        is BridgeResult.Success -> EntryDetail(
+            entry = current.value,
             secrets = secrets,
             secretsError = secretsError,
             onToggleSecrets = ::toggleSecrets,
@@ -178,15 +178,15 @@ fun ItemDetailScreen(
 /**
  * # Uso
  *
- * ¿Cómo se dibuja el detalle de un elemento? Así: la cabecera, la tarjeta con los datos de la
- * clase, la de los secretos y la de las notas, si las tiene.
+ * ¿Cómo se dibuja el detalle de una entrada? Así: la cabecera, la tarjeta con los datos del tipo,
+ * la de los secretos y la de las notas, si las tiene.
  *
- * Recibe el elemento y sus secretos ya leídos y no llama al puente, así que se puede ver en la
+ * Recibe la entrada y sus secretos ya leídos y no llama al puente, así que se puede ver en la
  * vista previa.
  *
  * # Parámetros
  *
- * - [item]: el elemento, tal como lo manda el puente al abrirlo.
+ * - [entry]: la entrada, tal como la manda el puente al abrirla.
  * - [secrets]: sus secretos a la vista, o `null` mientras están tapados.
  * - [secretsError]: el texto del error si el puente no pudo dar los secretos, o `null`.
  * - [onToggleSecrets]: se llama al pulsar «Mostrar» u «Ocultar».
@@ -194,9 +194,9 @@ fun ItemDetailScreen(
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-private fun ItemDetail(
-    item: GetItemDto,
-    secrets: ExposeItemTypeDto?,
+private fun EntryDetail(
+    entry: GetVaultEntryDto,
+    secrets: ExposeVaultEntryTypeDto?,
     secretsError: String?,
     onToggleSecrets: () -> Unit,
     onBack: () -> Unit,
@@ -205,14 +205,18 @@ private fun ItemDetail(
     val isRevealed = secrets != null
 
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        DetailHeader(name = item.name, itemClass = detailItemClass(item.itemType), onBack = onBack)
+        DetailHeader(
+            name = entry.name,
+            entryType = detailEntryType(entry.entryType),
+            onBack = onBack,
+        )
 
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             DetailCard {
-                ClassDataFields(itemType = item.itemType)
+                TypeDataFields(entryType = entry.entryType)
             }
 
             // La tarjeta de secretos y, debajo, la aclaración de los espacios o el error.
@@ -220,7 +224,7 @@ private fun ItemDetail(
                 DetailCard {
                     SecretsHeader(isRevealed = isRevealed, onToggle = onToggleSecrets)
                     DetailCardDivider()
-                    ClassSecretFields(itemType = item.itemType, secrets = secrets)
+                    TypeSecretFields(entryType = entry.entryType, secrets = secrets)
                 }
                 if (isRevealed) {
                     Text(
@@ -234,9 +238,9 @@ private fun ItemDetail(
             }
 
             // Las notas son opcionales: sin notas, no hay tarjeta.
-            if (item.notes.isNotBlank()) {
+            if (entry.notes.isNotBlank()) {
                 DetailCard {
-                    DetailField(label = "Notas", value = item.notes)
+                    DetailField(label = "Notas", value = entry.notes)
                 }
             }
         }
@@ -246,42 +250,42 @@ private fun ItemDetail(
 /**
  * # Uso
  *
- * ¿Qué datos de un elemento se ven sin pulsar «Mostrar»? Los que no son secretos, y cuáles son
- * depende de su clase: esta función elige los campos de la clase del elemento.
+ * ¿Qué datos de una entrada se ven sin pulsar «Mostrar»? Los que no son secretos, y cuáles son
+ * depende de su tipo: esta función elige los campos del tipo de la entrada.
  *
  * # Parámetros
  *
- * - [itemType]: la clase del elemento, con sus datos.
+ * - [entryType]: el tipo de la entrada, con sus datos.
  */
 @Composable
-private fun ClassDataFields(itemType: GetItemTypeDto) {
-    // Sin `else` a propósito: si el puente añade una clase nueva, la app no compila hasta que esa
-    // clase tenga aquí sus campos.
-    when (itemType) {
-        is GetItemTypeDto.Account -> AccountDataFields(account = itemType.v1)
+private fun TypeDataFields(entryType: GetVaultEntryTypeDto) {
+    // Sin `else` a propósito: si el puente añade un tipo nuevo, la app no compila hasta que ese
+    // tipo tenga aquí sus campos.
+    when (entryType) {
+        is GetVaultEntryTypeDto.Account -> AccountDataFields(account = entryType.v1)
     }
 }
 
 /**
  * # Uso
  *
- * ¿Qué secretos tiene un elemento, y cómo se muestran? Los de su clase: esta función elige los
- * campos secretos de la clase del elemento, tapados mientras no se pulse «Mostrar».
+ * ¿Qué secretos tiene una entrada, y cómo se muestran? Los de su tipo: esta función elige los
+ * campos secretos del tipo de la entrada, tapados mientras no se pulse «Mostrar».
  *
- * Los secretos llegan del puente aparte, así que se comprueba que sean de la misma clase que el
- * elemento; si no lo fueran, se quedan tapados.
+ * Los secretos llegan del puente aparte, así que se comprueba que sean del mismo tipo que la
+ * entrada; si no lo fueran, se quedan tapados.
  *
  * # Parámetros
  *
- * - [itemType]: la clase del elemento.
+ * - [entryType]: el tipo de la entrada.
  * - [secrets]: sus secretos a la vista, o `null` mientras están tapados.
  */
 @Composable
-private fun ClassSecretFields(itemType: GetItemTypeDto, secrets: ExposeItemTypeDto?) {
-    // Sin `else`, por lo mismo que en ClassDataFields.
-    when (itemType) {
-        is GetItemTypeDto.Account -> AccountSecretFields(
-            secrets = (secrets as? ExposeItemTypeDto.Account)?.v1,
+private fun TypeSecretFields(entryType: GetVaultEntryTypeDto, secrets: ExposeVaultEntryTypeDto?) {
+    // Sin `else`, por lo mismo que en TypeDataFields.
+    when (entryType) {
+        is GetVaultEntryTypeDto.Account -> AccountSecretFields(
+            secrets = (secrets as? ExposeVaultEntryTypeDto.Account)?.v1,
         )
     }
 }
@@ -289,17 +293,17 @@ private fun ClassSecretFields(itemType: GetItemTypeDto, secrets: ExposeItemTypeD
 /**
  * # Uso
  *
- * ¿Qué hay arriba del detalle? Esta cabecera: la flecha para volver y, debajo, el icono de la clase
- * con el nombre del elemento y, en gris, su clase («Cuenta»).
+ * ¿Qué hay arriba del detalle? Esta cabecera: la flecha para volver y, debajo, el icono del tipo
+ * con el nombre de la entrada y, en gris, su tipo («Cuenta»).
  *
  * # Parámetros
  *
- * - [name]: el nombre del elemento.
- * - [itemClass]: su clase.
+ * - [name]: el nombre de la entrada.
+ * - [entryType]: su tipo.
  * - [onBack]: se llama al pulsar la flecha.
  */
 @Composable
-private fun DetailHeader(name: String, itemClass: ItemClass, onBack: () -> Unit) {
+private fun DetailHeader(name: String, entryType: VaultEntryType, onBack: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Column {
@@ -309,7 +313,7 @@ private fun DetailHeader(name: String, itemClass: ItemClass, onBack: () -> Unit)
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ClassIcon(itemClass = itemClass, size = 56.dp)
+            EntryTypeIcon(entryType = entryType, size = 56.dp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = name,
@@ -318,7 +322,7 @@ private fun DetailHeader(name: String, itemClass: ItemClass, onBack: () -> Unit)
                     color = colors.onSurface,
                 )
                 Text(
-                    text = itemClass.singular,
+                    text = entryType.singular,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -429,14 +433,14 @@ private fun RevealButton(isRevealed: Boolean, onClick: () -> Unit) {
  */
 @Preview(heightDp = 760)
 @Composable
-private fun ItemDetailHiddenPreview() {
+private fun EntryDetailHiddenPreview() {
     PassClockTheme {
         Surface(
             color = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
-            ItemDetail(
-                item = previewItem(),
+            EntryDetail(
+                entry = previewEntry(),
                 secrets = null,
                 secretsError = null,
                 onToggleSecrets = {},
@@ -454,15 +458,17 @@ private fun ItemDetailHiddenPreview() {
  */
 @Preview(heightDp = 760)
 @Composable
-private fun ItemDetailRevealedPreview() {
+private fun EntryDetailRevealedPreview() {
     PassClockTheme {
         Surface(
             color = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
-            ItemDetail(
-                item = previewItem(),
-                secrets = ExposeItemTypeDto.Account(ExposeAccountDto(password = "Prueba#1234-Demo")),
+            EntryDetail(
+                entry = previewEntry(),
+                secrets = ExposeVaultEntryTypeDto.Account(
+                    ExposeAccountDto(password = "Prueba#1234-Demo"),
+                ),
                 secretsError = null,
                 onToggleSecrets = {},
                 onBack = {},
@@ -478,15 +484,15 @@ private fun ItemDetailRevealedPreview() {
  *
  * # Return
  *
- * La cuenta, con la forma en que la manda el puente al abrir un elemento.
+ * La cuenta, con la forma en que la manda el puente al abrir una entrada.
  */
-private fun previewItem() = GetItemDto(
+private fun previewEntry() = GetVaultEntryDto(
     id = "1",
     name = "Correo personal",
     notes = "Correo de recuperación de las demás cuentas.",
-    itemType = GetItemTypeDto.Account(
+    entryType = GetVaultEntryTypeDto.Account(
         GetAccountDto(
-            site = Site.Web(address = "correo.ejemplo"),
+            service = Service.Web(address = "correo.ejemplo"),
             username = "usuario@correo.ejemplo",
         ),
     ),

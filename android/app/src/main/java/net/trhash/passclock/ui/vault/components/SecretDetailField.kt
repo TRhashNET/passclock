@@ -24,13 +24,13 @@ private const val HIDDEN_MASK = "••••••"
 /**
  * # Uso
  *
- * ¿Cómo se muestra un secreto en el detalle de un elemento (la contraseña; mañana, el PIN o el
+ * ¿Cómo se muestra un secreto en el detalle de una entrada (la contraseña; mañana, el PIN o el
  * CVV)? Con este campo: la etiqueta en gris y, debajo, el secreto en letra monoespaciada, o seis
  * puntos mientras está tapado. A la vista, va en grupos de 4 y con un color por tipo de carácter,
  * como en el generador.
  *
  * No decide cuándo se muestra: eso lo hace el botón «Mostrar» de la tarjeta de secretos, que
- * destapa todos los del elemento a la vez.
+ * destapa todos los de la entrada a la vez.
  *
  * # Parámetros
  *

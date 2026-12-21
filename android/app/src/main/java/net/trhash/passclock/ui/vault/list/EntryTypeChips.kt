@@ -9,29 +9,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.trhash.passclock.ui.theme.PassClockTheme
-import net.trhash.passclock.ui.vault.ItemClass
+import net.trhash.passclock.ui.vault.VaultEntryType
 import net.trhash.passclock.ui.vault.components.CountChip
 
 /**
  * # Uso
  *
- * ¿Cómo se filtra la lista por clases? Con esta fila de chips: «Todo» y uno por cada clase de
- * [ItemClass], cada uno con cuántos elementos tiene. Si no caben todos, la fila se desliza de lado.
+ * ¿Cómo se filtra la lista por tipos? Con esta fila de chips: «Todo» y uno por cada tipo de
+ * entrada ([VaultEntryType]), cada uno con cuántas entradas tiene. Si no caben todos, la fila se
+ * desliza de lado.
  *
  * No guarda cuál está elegido: lo recibe y avisa cuando se toca un chip.
  *
  * # Parámetros
  *
- * - [counts]: cuántos elementos tiene cada clase. Una clase sin elementos puede faltar: cuenta 0.
- * - [selected]: la clase elegida, o `null` si es «Todo».
- * - [onSelect]: se llama con la clase del chip que se toca, o con `null` si es «Todo».
+ * - [counts]: cuántas entradas tiene cada tipo. Un tipo sin entradas puede faltar: cuenta 0.
+ * - [selected]: el tipo elegido, o `null` si es «Todo».
+ * - [onSelect]: se llama con el tipo del chip que se toca, o con `null` si es «Todo».
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-fun ItemClassChips(
-    counts: Map<ItemClass, Int>,
-    selected: ItemClass?,
-    onSelect: (ItemClass?) -> Unit,
+fun EntryTypeChips(
+    counts: Map<VaultEntryType, Int>,
+    selected: VaultEntryType?,
+    onSelect: (VaultEntryType?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -44,13 +45,13 @@ fun ItemClassChips(
             selected = selected == null,
             onClick = { onSelect(null) },
         )
-        ItemClass.entries.forEach { itemClass ->
+        VaultEntryType.entries.forEach { entryType ->
             CountChip(
-                label = itemClass.plural,
-                // Una clase sin elementos no aparece en el mapa: tiene 0.
-                count = counts[itemClass] ?: 0,
-                selected = selected == itemClass,
-                onClick = { onSelect(itemClass) },
+                label = entryType.plural,
+                // Un tipo sin entradas no aparece en el mapa: tiene 0.
+                count = counts[entryType] ?: 0,
+                selected = selected == entryType,
+                onClick = { onSelect(entryType) },
             )
         }
     }
@@ -63,8 +64,8 @@ fun ItemClassChips(
  */
 @Preview
 @Composable
-private fun ItemClassChipsPreview() {
+private fun EntryTypeChipsPreview() {
     PassClockTheme {
-        ItemClassChips(counts = mapOf(ItemClass.ACCOUNT to 4), selected = null, onSelect = {})
+        EntryTypeChips(counts = mapOf(VaultEntryType.ACCOUNT to 4), selected = null, onSelect = {})
     }
 }

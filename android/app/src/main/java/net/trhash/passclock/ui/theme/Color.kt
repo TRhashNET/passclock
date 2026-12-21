@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 // Se sigue la escala de Tailwind: cuanto más alto el número, más oscuro.
 //
 // Las pantallas no usan estos colores directamente: usan los papeles del tema (Theme.kt), que
-// reparte la paleta. La excepción son los colores de las clases, que Material no tiene.
+// reparte la paleta. La excepción son los colores de los tipos de entrada, que Material no tiene.
 
 /*
  * ----------------------------------------------------
@@ -112,16 +112,16 @@ val Red400 = Color(0xFFEE5A70)
  * # Uso
  *
  * ¿De qué color son los mensajes y los iconos informativos? De este azul acero. También es el
- * color de la clase «Cuenta».
+ * color del tipo «Cuenta».
  */
 val Blue400 = Color(0xFF7AA2C8)
 
 /*
  * ----------------------------------------------------
- * |             COLORES DE LAS CLASES                |
+ * |             COLORES DE LOS TIPOS                 |
  * ----------------------------------------------------
  *
- * Un color por clase de elemento, para reconocerla de un vistazo: en «¿Qué quieres guardar?», en
+ * Un color por tipo de entrada, para reconocerlo de un vistazo: en «¿Qué quieres guardar?», en
  * los títulos de la lista y en el detalle. Ninguno es naranja ni rojo, que ya dicen «acción» y
  * «error». La cuenta usa el azul de arriba.
  */
@@ -129,21 +129,21 @@ val Blue400 = Color(0xFF7AA2C8)
 /**
  * # Uso
  *
- * ¿De qué color es la clase «Tarjeta»? De este oro.
+ * ¿De qué color es el tipo «Tarjeta»? De este oro.
  */
 val Gold400 = Color(0xFFD9B86C)
 
 /**
  * # Uso
  *
- * ¿De qué color es la clase «Llave de acceso»? De esta menta.
+ * ¿De qué color es el tipo «Llave de acceso»? De esta menta.
  */
 val Mint300 = Color(0xFF6EE7B7)
 
 /**
  * # Uso
  *
- * ¿De qué color es la clase «Llave criptográfica»? De este violeta.
+ * ¿De qué color es el tipo «Llave criptográfica»? De este violeta.
  */
 val Violet300 = Color(0xFFC4B5FD)
 

@@ -1,12 +1,12 @@
 package net.trhash.passclock.ui.vault.create
 
 import uniffi.passclock_mobile.Platform
-import uniffi.passclock_mobile.Site
+import uniffi.passclock_mobile.Service
 
 /**
  * # Uso
  *
- * ¿El sitio de una cuenta nueva es una web o una app? Lo elige la persona en el formulario con
+ * ¿El servicio de una cuenta nueva es una web o una app? Lo elige la persona en el formulario con
  * este enum, porque el puente necesita saberlo para validarlo: validar no es adivinar, y
  * `com.mensajes.ejemplo` vale como las dos cosas.
  *
@@ -19,7 +19,7 @@ import uniffi.passclock_mobile.Site
  * - [whereToFind]: la explicación de la ventana «¿Dónde lo encuentro?», para quien no sabe qué
  *   escribir en el campo.
  */
-enum class SiteKind(val label: String, val placeholder: String, val whereToFind: String) {
+enum class ServiceKind(val label: String, val placeholder: String, val whereToFind: String) {
     /** Una web: un dominio, una dirección o una IP. */
     WEB(
         label = "Web",
@@ -39,20 +39,20 @@ enum class SiteKind(val label: String, val placeholder: String, val whereToFind:
     /**
      * # Uso
      *
-     * ¿Cómo se convierte lo que escribió la persona en el sitio que recibe el puente? Con esta
-     * función, que lo envuelve según la opción elegida sin cambiarle nada: lo valida el núcleo al
-     * guardar. Una app es siempre de Android, porque es la plataforma en la que corre esta app.
+     * ¿Cómo se convierte lo que escribió la persona en el servicio que recibe el puente? Con
+     * esta función, que lo envuelve según la opción elegida sin cambiarle nada: lo valida el núcleo
+     * al guardar. Una app es siempre de Android, porque es la plataforma en la que corre esta app.
      *
      * # Parámetros
      *
-     * - [text]: el texto del sitio, tal como lo escribió la persona.
+     * - [text]: el texto del servicio, tal como lo escribió la persona.
      *
      * # Return
      *
-     * El sitio, en la forma que recibe el puente.
+     * El servicio, en la forma que recibe el puente.
      */
-    fun toSite(text: String): Site = when (this) {
-        WEB -> Site.Web(address = text)
-        APP -> Site.App(platform = Platform.ANDROID, id = text)
+    fun toService(text: String): Service = when (this) {
+        WEB -> Service.Web(address = text)
+        APP -> Service.App(platform = Platform.ANDROID, id = text)
     }
 }

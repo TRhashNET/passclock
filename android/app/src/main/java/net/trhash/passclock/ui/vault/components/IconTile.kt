@@ -22,9 +22,9 @@ import net.trhash.passclock.ui.theme.PassClockTheme
 /**
  * # Uso
  *
- * ¿Qué es el cuadrado redondeado que va a la izquierda de un elemento? Este componente: dibuja el
- * cuadrado y pone en su centro lo que le pase quien lo usa. En la lista lleva la inicial del
- * elemento; en «¿Qué quieres guardar?» y en el detalle, el icono de la clase.
+ * ¿Qué es el cuadrado redondeado que va a la izquierda de una entrada o de un tipo? Este
+ * componente: dibuja el cuadrado y pone en su centro lo que le pase quien lo usa. En la lista lleva
+ * la inicial de la entrada; en «¿Qué quieres guardar?» y en el detalle, el icono del tipo.
  *
  * Por defecto es gris pavonado. Las esquinas crecen con el cuadrado (un tercio del lado), para que
  * se vea igual de redondeado en todos los tamaños.

@@ -12,8 +12,8 @@ import net.trhash.passclock.ui.generator.DEFAULT_PASSWORD_LENGTH
 import net.trhash.passclock.ui.generator.GenerationResult
 import net.trhash.passclock.ui.generator.tryGeneratePassword
 import uniffi.passclock_mobile.CreateAccountDto
-import uniffi.passclock_mobile.CreateItemDto
-import uniffi.passclock_mobile.CreateItemTypeDto
+import uniffi.passclock_mobile.CreateVaultEntryDto
+import uniffi.passclock_mobile.CreateVaultEntryTypeDto
 import uniffi.passclock_mobile.MobileException
 import uniffi.passclock_mobile.VaultBridge
 
@@ -40,12 +40,15 @@ class NewAccountViewModel : ViewModel() {
     var name by mutableStateOf("")
         private set
 
-    /** Si el sitio es una web o una app: decide cómo lo valida el núcleo. */
-    var siteKind by mutableStateOf(SiteKind.WEB)
+    /** Si el servicio es una web o una app: decide cómo lo valida el núcleo. */
+    var serviceKind by mutableStateOf(ServiceKind.WEB)
         private set
 
-    /** El sitio, tal como lo escribió la persona: un dominio, una dirección, una IP o un paquete. */
-    var site by mutableStateOf("")
+    /**
+     * El servicio, tal como lo escribió la persona: un dominio, una dirección, una IP o un
+     * paquete.
+     */
+    var service by mutableStateOf("")
         private set
 
     /** El usuario o el correo de la cuenta. Es opcional: puede quedar vacío. */
@@ -64,8 +67,8 @@ class NewAccountViewModel : ViewModel() {
     var nameError by mutableStateOf<String?>(null)
         private set
 
-    /** El error del sitio, o `null` si no hay. */
-    var siteError by mutableStateOf<String?>(null)
+    /** El error del servicio, o `null` si no hay. */
+    var serviceError by mutableStateOf<String?>(null)
         private set
 
     /** El error de la contraseña, o `null` si no hay. */
@@ -106,30 +109,30 @@ class NewAccountViewModel : ViewModel() {
      * # Uso
      *
      * ¿Qué pasa cuando la persona elige «Web» o «App»? Esta función guarda la elección y borra el
-     * error del sitio, que era del sitio con la otra clase y ya no vale.
+     * error del servicio, que era del servicio con la otra opción y ya no vale.
      *
      * # Parámetros
      *
-     * - [kind]: la clase de sitio elegida.
+     * - [kind]: la forma de servicio elegida, web o app.
      */
-    fun changeSiteKind(kind: SiteKind) {
-        siteKind = kind
-        siteError = null
+    fun changeServiceKind(kind: ServiceKind) {
+        serviceKind = kind
+        serviceError = null
     }
 
     /**
      * # Uso
      *
-     * ¿Qué pasa cuando la persona escribe en el campo del sitio? Esta función guarda lo escrito y
-     * borra el error del sitio, que ya no vale.
+     * ¿Qué pasa cuando la persona escribe en el campo del servicio? Esta función guarda lo
+     * escrito y borra el error del servicio, que ya no vale.
      *
      * # Parámetros
      *
      * - [value]: el texto del campo, completo.
      */
-    fun changeSite(value: String) {
-        site = value
-        siteError = null
+    fun changeService(value: String) {
+        service = value
+        serviceError = null
     }
 
     /**
@@ -215,13 +218,13 @@ class NewAccountViewModel : ViewModel() {
         isSaving = true
 
         // Se arma con lo escrito en este momento, antes de salir del hilo principal. Cuidado:
-        // `CreateItemDto` es una `data class` y lleva la contraseña. Nunca a un log.
-        val input = CreateItemDto(
+        // `CreateVaultEntryDto` es una `data class` y lleva la contraseña. Nunca a un log.
+        val input = CreateVaultEntryDto(
             name = name,
             notes = notes,
-            itemType = CreateItemTypeDto.Account(
+            entryType = CreateVaultEntryTypeDto.Account(
                 CreateAccountDto(
-                    site = siteKind.toSite(site),
+                    service = serviceKind.toService(service),
                     username = username,
                     password = password,
                 ),
@@ -230,7 +233,7 @@ class NewAccountViewModel : ViewModel() {
 
         // viewModelScope: el guardado sigue aunque la pantalla se cree de nuevo al girar el móvil.
         viewModelScope.launch {
-            when (val result = callBridge { bridge.createItem(input) }) {
+            when (val result = callBridge { bridge.createEntry(input) }) {
                 is BridgeResult.Success -> {
                     clear()
                     isSaved = true
@@ -259,13 +262,13 @@ class NewAccountViewModel : ViewModel() {
      */
     fun clear() {
         name = ""
-        siteKind = SiteKind.WEB
-        site = ""
+        serviceKind = ServiceKind.WEB
+        service = ""
         username = ""
         password = ""
         notes = ""
         nameError = null
-        siteError = null
+        serviceError = null
         passwordError = null
         formError = null
     }
@@ -283,7 +286,7 @@ class NewAccountViewModel : ViewModel() {
     private fun showError(failure: BridgeResult.Failure) {
         when (fieldOf(failure.error)) {
             FormField.NAME -> nameError = failure.message
-            FormField.SITE -> siteError = failure.message
+            FormField.SERVICE -> serviceError = failure.message
             FormField.PASSWORD -> passwordError = failure.message
             FormField.NONE -> formError = failure.message
         }
@@ -299,8 +302,8 @@ private enum class FormField {
     /** El campo del nombre. */
     NAME,
 
-    /** El campo del sitio. */
-    SITE,
+    /** El campo del servicio. */
+    SERVICE,
 
     /** El campo de la contraseña. */
     PASSWORD,
@@ -327,21 +330,27 @@ private fun fieldOf(error: MobileException): FormField =
     // Sin `else` a propósito: si el puente añade un error nuevo, la app no compila hasta decidir
     // dónde se muestra.
     when (error) {
-        is MobileException.ItemNameTooShortException -> FormField.NAME
+        is MobileException.EntryNameTooShortException -> FormField.NAME
 
-        is MobileException.InvalidSiteNameException,
+        is MobileException.InvalidServiceNameException,
         is MobileException.InvalidIpAddressException,
         is MobileException.InvalidDomainException,
         is MobileException.InvalidSchemeException,
-        is MobileException.InvalidPlatformIdentifierException -> FormField.SITE
+        is MobileException.InvalidPlatformIdentifierException -> FormField.SERVICE
 
         // En este formulario, el único secreto es la contraseña.
         is MobileException.EmptySecretException -> FormField.PASSWORD
 
         is MobileException.VaultUnavailableException,
         is MobileException.SystemException,
-        is MobileException.ItemNotFoundException,
-        is MobileException.InvalidItemIdException,
+        is MobileException.EntryNotFoundException,
+        is MobileException.InvalidEntryIdException,
         is MobileException.InvalidPasswordLengthException,
-        is MobileException.PasswordGenerationException -> FormField.NONE
+        is MobileException.PasswordGenerationException,
+        is MobileException.ControlCharacterException,
+        is MobileException.InvalidCredentialException,
+        is MobileException.InvalidVaultFileException,
+        is MobileException.IncompatibleVersionException,
+        is MobileException.VaultAlreadyExistsException,
+        is MobileException.DiskException -> FormField.NONE
     }

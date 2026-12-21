@@ -18,25 +18,30 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.trhash.passclock.R
 import net.trhash.passclock.ui.theme.PassClockTheme
-import net.trhash.passclock.ui.vault.ItemClass
-import net.trhash.passclock.ui.vault.components.ClassIcon
+import net.trhash.passclock.ui.vault.VaultEntryType
+import net.trhash.passclock.ui.vault.components.EntryTypeIcon
 
 /**
  * # Uso
  *
- * ¿Qué hay arriba de un formulario para crear un elemento? Esta cabecera: la flecha para volver sin
- * guardar y, debajo, el icono de la clase con el título («Nueva cuenta»). Sirve para el formulario
- * de cualquier clase.
+ * ¿Qué hay arriba de un formulario para crear una entrada? Esta cabecera: la flecha para volver
+ * sin guardar y, debajo, el icono del tipo con el título («Nueva cuenta»). Sirve para el formulario
+ * de cualquier tipo.
  *
  * # Parámetros
  *
  * - [title]: el título del formulario.
- * - [itemClass]: la clase del elemento que se crea; decide el icono.
+ * - [entryType]: el tipo de la entrada que se crea; decide el icono.
  * - [onBack]: se llama al pulsar la flecha.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-fun FormHeader(title: String, itemClass: ItemClass, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun FormHeader(
+    title: String,
+    entryType: VaultEntryType,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier) {
         IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
             Icon(
@@ -50,7 +55,7 @@ fun FormHeader(title: String, itemClass: ItemClass, onBack: () -> Unit, modifier
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ClassIcon(itemClass = itemClass, size = 44.dp)
+            EntryTypeIcon(entryType = entryType, size = 44.dp)
             Text(
                 text = title,
                 modifier = Modifier.semantics { heading() },
@@ -71,6 +76,6 @@ fun FormHeader(title: String, itemClass: ItemClass, onBack: () -> Unit, modifier
 @Composable
 private fun FormHeaderPreview() {
     PassClockTheme {
-        FormHeader(title = "Nueva cuenta", itemClass = ItemClass.ACCOUNT, onBack = {})
+        FormHeader(title = "Nueva cuenta", entryType = VaultEntryType.ACCOUNT, onBack = {})
     }
 }

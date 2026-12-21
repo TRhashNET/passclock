@@ -7,19 +7,20 @@ import net.trhash.passclock.ui.vault.components.DetailCard
 import net.trhash.passclock.ui.vault.components.DetailCardDivider
 import net.trhash.passclock.ui.vault.components.DetailField
 import net.trhash.passclock.ui.vault.components.SecretDetailField
-import net.trhash.passclock.ui.vault.siteText
+import net.trhash.passclock.ui.vault.serviceText
 import uniffi.passclock_mobile.ExposeAccountDto
 import uniffi.passclock_mobile.GetAccountDto
-import uniffi.passclock_mobile.Site
+import uniffi.passclock_mobile.Service
 
-// Los campos propios de la cuenta en el detalle. Lo común a todas las clases (la cabecera, el botón
-// «Mostrar», las notas) lo pone ItemDetailScreen: aquí solo va lo que tiene la cuenta y no las demás.
+// Los campos propios de la cuenta en el detalle. Lo común a todos los tipos (la cabecera, el
+// botón «Mostrar», las notas) lo pone EntryDetailScreen: aquí solo va lo que tiene la cuenta y no
+// los demás tipos.
 
 /**
  * # Uso
  *
- * ¿Qué datos de una cuenta se ven sin pulsar «Mostrar»? Su sitio y, si tiene, su usuario. Van en
- * la primera tarjeta del detalle.
+ * ¿Qué datos de una cuenta se ven sin pulsar «Mostrar»? Su servicio y, si tiene, su usuario. Van
+ * en la primera tarjeta del detalle.
  *
  * # Parámetros
  *
@@ -27,7 +28,7 @@ import uniffi.passclock_mobile.Site
  */
 @Composable
 fun AccountDataFields(account: GetAccountDto) {
-    DetailField(label = "Servicio", value = siteText(account.site))
+    DetailField(label = "Servicio", value = serviceText(account.service))
     // Una cuenta puede no tener usuario (la de un router, por ejemplo): entonces no sale su fila.
     if (account.username.isNotBlank()) {
         DetailCardDivider()
@@ -63,7 +64,7 @@ private fun AccountDataFieldsPreview() {
         DetailCard {
             AccountDataFields(
                 account = GetAccountDto(
-                    site = Site.Web(address = "correo.ejemplo"),
+                    service = Service.Web(address = "correo.ejemplo"),
                     username = "usuario@correo.ejemplo",
                 ),
             )

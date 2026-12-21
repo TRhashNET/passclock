@@ -57,7 +57,7 @@ fun <T> SegmentedPicker(
         modifier = modifier.fillMaxWidth(),
         shape = CircleShape,
         color = colors.surface,
-        // Explícito: deducido del fondo saldría rojo (ver NewItemSheet).
+        // Explícito: deducido del fondo saldría rojo (ver NewEntrySheet).
         contentColor = colors.onSurface,
         border = BorderStroke(1.dp, colors.surfaceVariant),
     ) {

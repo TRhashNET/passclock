@@ -18,18 +18,18 @@ import net.trhash.passclock.ui.vault.components.TileRow
 /**
  * # Uso
  *
- * ¿Cómo se ve un elemento en la lista? Como esta fila: su inicial en el cuadrado, su nombre, el
+ * ¿Cómo se ve una entrada en la lista? Como esta fila: su inicial en el cuadrado, su nombre, el
  * resumen en gris y la flecha que dice que se puede abrir.
  *
  * # Parámetros
  *
- * - [name]: el nombre del elemento.
- * - [summary]: la línea gris de debajo (de una cuenta, su sitio y su usuario).
+ * - [name]: el nombre de la entrada.
+ * - [summary]: la línea gris de debajo (de una cuenta, su servicio y su usuario).
  * - [onClick]: se llama al tocar la fila.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-fun ItemRow(name: String, summary: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun EntryRow(name: String, summary: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     TileRow(
         title = name,
         subtitle = summary,
@@ -64,7 +64,7 @@ fun ItemRow(name: String, summary: String, onClick: () -> Unit, modifier: Modifi
  *
  * # Parámetros
  *
- * - [name]: el nombre del elemento.
+ * - [name]: el nombre de la entrada.
  *
  * # Return
  *
@@ -80,9 +80,9 @@ private fun initial(name: String): String = name.trim().take(1).uppercase()
  */
 @Preview
 @Composable
-private fun ItemRowPreview() {
+private fun EntryRowPreview() {
     PassClockTheme {
-        ItemRow(
+        EntryRow(
             name = "Correo personal",
             summary = "correo.ejemplo · usuario@correo.ejemplo",
             onClick = {},

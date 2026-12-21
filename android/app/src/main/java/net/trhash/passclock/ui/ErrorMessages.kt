@@ -32,13 +32,13 @@ fun errorMessage(error: MobileException): String =
         is MobileException.SystemException ->
             "Error del sistema. Intenta de nuevo."
 
-        // Elementos de la bóveda
-        is MobileException.ItemNotFoundException ->
-            "Ese elemento ya no existe en la bóveda."
-        is MobileException.ItemNameTooShortException ->
+        // Entradas de la bóveda
+        is MobileException.EntryNotFoundException ->
+            "Esa entrada ya no existe en la bóveda."
+        is MobileException.EntryNameTooShortException ->
             "El nombre debe tener al menos 3 caracteres."
-        is MobileException.InvalidItemIdException ->
-            "El identificador del elemento no es válido."
+        is MobileException.InvalidEntryIdException ->
+            "El identificador de la entrada no es válido."
 
         // Generador
         is MobileException.InvalidPasswordLengthException ->
@@ -46,12 +46,15 @@ fun errorMessage(error: MobileException): String =
         is MobileException.PasswordGenerationException ->
             "El sistema no pudo generar la contraseña. Intenta de nuevo."
 
-        // Secretos. Hoy el único secreto es la contraseña de una cuenta.
+        // Secretos: la contraseña de una cuenta o la contraseña maestra.
         is MobileException.EmptySecretException ->
             "La contraseña no puede estar vacía."
+        is MobileException.ControlCharacterException ->
+            "La contraseña maestra no puede tener caracteres invisibles, como tabuladores o " +
+                "saltos de línea."
 
-        // Sitio de una cuenta
-        is MobileException.InvalidSiteNameException ->
+        // Servicio de una cuenta
+        is MobileException.InvalidServiceNameException ->
             "La dirección del servicio no es válida: revisa que no tenga espacios ni esté vacía."
         is MobileException.InvalidIpAddressException ->
             "La dirección IP está mal escrita."
@@ -61,4 +64,16 @@ fun errorMessage(error: MobileException): String =
             "Solo se aceptan direcciones web que empiecen por http o https."
         is MobileException.InvalidPlatformIdentifierException ->
             "El identificador de la app no es válido."
+
+        // Archivo de la bóveda
+        is MobileException.InvalidCredentialException ->
+            "La contraseña maestra no es correcta."
+        is MobileException.InvalidVaultFileException ->
+            "El archivo de la bóveda está dañado."
+        is MobileException.IncompatibleVersionException ->
+            "Esta bóveda es de una versión más nueva de passclock. Actualiza la app para abrirla."
+        is MobileException.VaultAlreadyExistsException ->
+            "Ya existe una bóveda en este dispositivo."
+        is MobileException.DiskException ->
+            "No se pudo leer o escribir la bóveda en el disco."
     }

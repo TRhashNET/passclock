@@ -18,7 +18,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
 /**
  * # Uso
  *
- * ¿Cómo se agrupan los campos en el detalle de un elemento? En esta tarjeta redondeada: una para
+ * ¿Cómo se agrupan los campos en el detalle de una entrada? En esta tarjeta redondeada: una para
  * sus datos, otra para sus secretos y otra para sus notas. Los campos van uno debajo de otro,
  * separados con [DetailCardDivider].
  *

@@ -16,15 +16,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.trhash.passclock.ui.theme.PassClockTheme
-import net.trhash.passclock.ui.vault.ItemClass
-import net.trhash.passclock.ui.vault.components.ClassIcon
+import net.trhash.passclock.ui.vault.VaultEntryType
+import net.trhash.passclock.ui.vault.components.EntryTypeIcon
 import net.trhash.passclock.ui.vault.components.TileRow
 
 /**
  * # Uso
  *
  * ¿Qué sale al pulsar «+» en la lista? Esta hoja, que sube desde abajo: pregunta qué se quiere
- * guardar y ofrece una opción por cada clase de [ItemClass].
+ * guardar y ofrece una opción por cada tipo de entrada ([VaultEntryType]).
  *
  * Quién la abre y la cierra lo decide la lista. `ModalBottomSheet` todavía está marcada como
  * experimental en Material 3 1.4.0 (su forma de usarse puede cambiar en otra versión): el `@OptIn`
@@ -32,12 +32,12 @@ import net.trhash.passclock.ui.vault.components.TileRow
  *
  * # Parámetros
  *
- * - [onPick]: se llama con la clase elegida.
+ * - [onPick]: se llama con el tipo elegido.
  * - [onDismiss]: se llama si se cierra sin elegir, tocando fuera o deslizándola hacia abajo.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NewItemSheet(onPick: (ItemClass) -> Unit, onDismiss: () -> Unit) {
+fun NewEntrySheet(onPick: (VaultEntryType) -> Unit, onDismiss: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     ModalBottomSheet(
@@ -53,22 +53,22 @@ fun NewItemSheet(onPick: (ItemClass) -> Unit, onDismiss: () -> Unit) {
         // El asa de arriba, más oscura y algo más ancha que la de Material, como en el boceto.
         dragHandle = { BottomSheetDefaults.DragHandle(width = 40.dp, color = colors.outlineVariant) },
     ) {
-        NewItemOptions(onPick = onPick)
+        NewEntryOptions(onPick = onPick)
     }
 }
 
 /**
  * # Uso
  *
- * ¿Qué hay dentro de la hoja? El título y una opción por clase. Va separado de la hoja para poder
+ * ¿Qué hay dentro de la hoja? El título y una opción por tipo. Va separado de la hoja para poder
  * verlo en la vista previa, donde la hoja no se dibuja.
  *
  * # Parámetros
  *
- * - [onPick]: se llama con la clase elegida.
+ * - [onPick]: se llama con el tipo elegido.
  */
 @Composable
-private fun NewItemOptions(onPick: (ItemClass) -> Unit) {
+private fun NewEntryOptions(onPick: (VaultEntryType) -> Unit) {
     Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
         Text(
             text = "¿Qué quieres guardar?",
@@ -77,12 +77,12 @@ private fun NewItemOptions(onPick: (ItemClass) -> Unit) {
                 .semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
-        ItemClass.entries.forEach { itemClass ->
+        VaultEntryType.entries.forEach { entryType ->
             TileRow(
-                title = itemClass.singular,
-                subtitle = itemClass.description,
-                onClick = { onPick(itemClass) },
-                tile = { ClassIcon(itemClass = itemClass, size = 44.dp) },
+                title = entryType.singular,
+                subtitle = entryType.description,
+                onClick = { onPick(entryType) },
+                tile = { EntryTypeIcon(entryType = entryType, size = 44.dp) },
             )
         }
     }
@@ -96,14 +96,14 @@ private fun NewItemOptions(onPick: (ItemClass) -> Unit) {
  */
 @Preview
 @Composable
-private fun NewItemOptionsPreview() {
+private fun NewEntryOptionsPreview() {
     PassClockTheme {
         // El color del texto, explícito por lo mismo que en la hoja.
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
-            NewItemOptions(onPick = {})
+            NewEntryOptions(onPick = {})
         }
     }
 }
