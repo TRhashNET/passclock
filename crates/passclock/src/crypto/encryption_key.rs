@@ -92,7 +92,7 @@ impl EncryptionKey {
     /// # Return
     ///
     /// La llave.
-    pub(crate) fn from_bytes(bytes: &[u8]) -> Result<Self, CryptoError> {
+    fn from_bytes(bytes: &[u8]) -> Result<Self, CryptoError> {
         // 1. Comprobar que miden 32 bytes, lo que mide una llave.
         if bytes.len() != 32 {
             return Err(CryptoError::InvalidKey);
