@@ -5,7 +5,7 @@
 //! Con el enum de este módulo, que es la versión del puente de la credencial del núcleo.
 
 use passclock::secret::MasterPassword;
-use passclock::vault::VaultLockCredential;
+use passclock::vault::VaultCredential;
 
 use crate::MobileError;
 
@@ -13,36 +13,47 @@ use crate::MobileError;
 ///
 /// ¿Con qué intenta abrir la bóveda la persona?
 ///
-/// Con una de las clases de credencial que existen, tal como la manda la app, todavía sin
-/// preparar. No implementa `Debug`, porque lleva un secreto.
+/// Con uno de los tipos de credencial que existen, tal como lo manda la app, todavía sin preparar.
+/// No implementa `Debug`, porque lleva un secreto. En Kotlin es la `sealed class`
+/// `VaultCredentialDto`.
 #[derive(uniffi::Enum)]
-pub enum VaultLockCredentialDto {
+pub enum VaultCredentialDto {
     /// La contraseña maestra, tal como la escribió la persona.
     MasterPassword(String),
 }
 
-impl TryFrom<VaultLockCredentialDto> for VaultLockCredential {
+impl TryFrom<VaultCredentialDto> for VaultCredential {
     type Error = MobileError;
 
     /// # Uso
     ///
     /// ¿Cómo se convierte la credencial que manda la app en la del núcleo?
     ///
-    /// Según su clase. La maestra se prepara con `MasterPassword::new` y se envuelve en su
-    /// credencial.
+    /// Según su tipo. La contraseña maestra se prepara con `MasterPassword::new` y se envuelve en
+    /// su variante del núcleo.
+    ///
+    /// # Parámetros
+    ///
+    /// - `input`: la credencial tal como la manda la app.
     ///
     /// # Errores
     ///
-    /// - [`MobileError::EmptySecretError`] si la maestra está vacía o solo tiene espacios.
-    /// - [`MobileError::ControlCharacterError`] si la maestra lleva caracteres de control.
-    fn try_from(input: VaultLockCredentialDto) -> Result<Self, Self::Error> {
+    /// - [`MobileError::EmptySecretError`] si la contraseña maestra está vacía o solo tiene
+    ///   espacios.
+    /// - [`MobileError::ControlCharacterError`] si la contraseña maestra lleva caracteres de
+    ///   control.
+    ///
+    /// # Return
+    ///
+    /// La credencial del núcleo, lista para abrir la bóveda.
+    fn try_from(input: VaultCredentialDto) -> Result<Self, Self::Error> {
         match input {
-            VaultLockCredentialDto::MasterPassword(value) => {
-                // 1. Preparar la maestra.
+            VaultCredentialDto::MasterPassword(value) => {
+                // 1. Preparar la contraseña maestra.
                 let master_password: MasterPassword = MasterPassword::new(value)?;
 
                 // 2. Envolverla en la variante del núcleo.
-                Ok(VaultLockCredential::MasterPassword(master_password))
+                Ok(VaultCredential::MasterPassword(master_password))
             }
         }
     }
