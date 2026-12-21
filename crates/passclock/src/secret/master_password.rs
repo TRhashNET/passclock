@@ -1,20 +1,29 @@
-//! La contraseña maestra: el secreto que abre la caja de la maestra. A diferencia de las
-//! contraseñas de las cuentas, se prepara antes de guardarse, para que la misma maestra escrita en
-//! dos aparatos distintos dé siempre la misma llave.
+//! # Uso
+//!
+//! ¿Qué es la contraseña maestra?
+//!
+//! Es la credencial de la bóveda que la persona sabe de memoria: con ella se abre el candado de
+//! contraseña maestra. A diferencia de las contraseñas de las cuentas, se prepara antes de
+//! guardarse, para que la misma contraseña maestra escrita en dos aparatos distintos dé siempre la
+//! misma llave.
 
 use icu_normalizer::ComposingNormalizerBorrowed;
 use zeroize::Zeroizing;
 
 use super::{Secret, SecretError};
 
-/// Los espacios que no son el espacio normal (U+0020): los que Unicode 15 pone en la categoría
-/// «separador de espacio» (Zs), menos él. Un teclado puede producir cualquiera de ellos, y en
-/// pantalla se parecen tanto al normal que la persona no los distingue. Al preparar la maestra,
-/// cada uno se cambia por el espacio normal, como pide el perfil OpaqueString del RFC 8265.
+/// # Uso
+///
+/// ¿Qué espacios se cambian por el espacio normal al preparar la contraseña maestra?
+///
+/// Los que Unicode 15 pone en la categoría «separador de espacio» (Zs), menos el espacio normal
+/// (U+0020). Un teclado puede producir cualquiera de ellos, y en pantalla se parecen tanto al
+/// normal que la persona no los distingue. Cambiarlos es lo que pide el perfil OpaqueString del
+/// RFC 8265.
 ///
 /// La lista es fija a propósito y no se le pide a una librería: Unicode a veces cambia la
-/// categoría de un carácter que ya existe, y si la lista cambiara, las maestras que lleven ese
-/// carácter darían otra llave y dejarían de abrir.
+/// categoría de un carácter que ya existe, y si la lista cambiara, las contraseñas maestras que
+/// lleven ese carácter darían otra llave y dejarían de abrir su candado.
 const NON_ASCII_SPACES: [char; 16] = [
     '\u{00A0}', // espacio de no separación
     '\u{1680}', // espacio ogam
@@ -34,8 +43,12 @@ const NON_ASCII_SPACES: [char; 16] = [
     '\u{3000}', // espacio ideográfico
 ];
 
-/// La contraseña maestra, ya preparada. Su texto va dentro de un `Secret`, que lo borra de la
-/// memoria al soltarse y lo oculta al imprimirse.
+/// # Uso
+///
+/// ¿Cómo se guarda la contraseña maestra mientras se usa?
+///
+/// Ya preparada, dentro de un `Secret`, que la borra de la memoria al soltarse y la oculta al
+/// imprimirse.
 #[derive(Debug)]
 pub struct MasterPassword {
     secret: Secret,
@@ -44,18 +57,25 @@ pub struct MasterPassword {
 impl MasterPassword {
     /// # Uso
     ///
-    /// ¿Cómo se crea una contraseña maestra? Con esta función, a partir del texto que escribió la
-    /// persona. Antes de guardarlo lo prepara con una versión reducida del perfil OpaqueString
-    /// (RFC 8265): cambia los espacios raros por el espacio normal y aplica la forma de
-    /// normalización NFC de Unicode, para que una «ñ» escrita en cualquier teclado quede siempre
-    /// igual. Es la única forma de obtener una maestra, así que ninguna puede quedar sin preparar.
+    /// ¿Cómo se crea una contraseña maestra?
     ///
-    /// No comprueba su longitud: eso se decide al crear o cambiar la maestra, no cada vez que se
-    /// escribe para abrir la bóveda.
+    /// A partir del texto que escribió la persona, que se prepara antes de guardarse con una
+    /// versión reducida del perfil OpaqueString (RFC 8265). La preparación sigue estos pasos:
+    ///
+    /// 1. Se rechazan los caracteres de control.
+    /// 2. Se cambian los espacios raros por el espacio normal.
+    /// 3. Se aplica la forma de normalización NFC de Unicode, para que una «ñ» escrita en
+    ///    cualquier teclado quede siempre igual.
+    ///
+    /// Es la única forma de obtener una `MasterPassword`, así que ninguna puede quedar sin
+    /// preparar.
+    ///
+    /// No comprueba su longitud: eso se decide al crear o cambiar la contraseña maestra, no cada
+    /// vez que se escribe para abrir la bóveda.
     ///
     /// # Parámetros
     ///
-    /// - `value`: el texto de la maestra, tal como lo escribió la persona.
+    /// - `value`: el texto de la contraseña maestra, tal como lo escribió la persona.
     ///
     /// # Errores
     ///
@@ -65,12 +85,12 @@ impl MasterPassword {
     ///
     /// # Return
     ///
-    /// La maestra preparada, lista para convertirse en llave.
+    /// La contraseña maestra preparada, lista para convertirse en llave.
     pub fn new(value: String) -> Result<Self, SecretError> {
         // 1. Envolver el texto antes de mirarlo, para que se borre de la memoria aunque se rechace.
         let original: Zeroizing<String> = Zeroizing::new(value);
 
-        // 2. Rechazar los caracteres de control, como el tabulador o el salto de linea.
+        // 2. Rechazar los caracteres de control, como el tabulador o el salto de línea.
         if original
             .chars()
             .any(|character: char| character.is_control())
@@ -80,7 +100,7 @@ impl MasterPassword {
 
         // 3. Cambiar cada espacio raro por el espacio normal. El resultado nunca es más largo que
         //    el original, porque cada espacio raro ocupa 2 o 3 bytes y el normal 1. Por eso cabe en
-        //    el espacio reservado y no deja copias de la maestra al crecer.
+        //    el espacio reservado y no deja copias de la contraseña maestra al crecer.
         let mut spaced: Zeroizing<String> = Zeroizing::new(String::with_capacity(original.len()));
         for character in original.chars() {
             if NON_ASCII_SPACES.contains(&character) {
@@ -97,24 +117,27 @@ impl MasterPassword {
             .normalize(&spaced)
             .into_owned();
 
-        // 5. Guardarla como secreto, que además rechaza la maestra si quedó vacía o solo con
-        //    espacios.
+        // 5. Guardarla como secreto, que además rechaza la contraseña maestra si quedó vacía o
+        //    solo con espacios.
         let secret: Secret = Secret::new(normalized)?;
 
+        // 6. Devolver la contraseña maestra preparada.
         Ok(Self { secret })
     }
 
     /// # Uso
     ///
-    /// ¿Cómo se obtiene el texto de la maestra ya preparada? Con esta función. Lo necesita el paso
-    /// que convierte la maestra en la llave de su caja.
+    /// ¿Cómo se lee el texto de la contraseña maestra ya preparada?
+    ///
+    /// Esta función lo presta. Lo necesita `derive_key`, que convierte la contraseña maestra en la
+    /// llave de su candado.
     ///
     /// La función se llama `expose` («exponer») a propósito: el nombre le advierte a quien la llama
     /// que tiene un secreto entre manos y que no debe mostrarlo, guardarlo ni copiarlo.
     ///
     /// # Return
     ///
-    /// El texto de la maestra ya preparada.
+    /// El texto de la contraseña maestra ya preparada, prestado.
     pub fn expose(&self) -> &str {
         self.secret.expose()
     }

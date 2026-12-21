@@ -6,7 +6,7 @@
 //! passclock y la versión del formato. Van a mano para que su sitio y su tamaño no cambien nunca,
 //! pase lo que pase con la librería que convierte el cuerpo.
 
-use crate::vault::StorageError;
+use crate::vault::FileError;
 
 /// # Uso
 ///
@@ -104,17 +104,17 @@ impl FileHeader {
     ///
     /// # Errores
     ///
-    /// - [`StorageError::InvalidFile`] si la marca no es `TRHN` o la versión es 0.
-    /// - [`StorageError::IncompatibleVersion`] si la versión es más nueva que la de esta app.
+    /// - [`FileError::InvalidFormat`] si la marca no es `TRHN` o la versión es 0.
+    /// - [`FileError::IncompatibleVersion`] si la versión es más nueva que la de esta app.
     ///
     /// # Return
     ///
     /// La cabecera leída, con una versión que esta app sabe leer.
-    pub(super) fn from_bytes(bytes: &[u8; HEADER_LEN]) -> Result<Self, StorageError> {
+    pub(super) fn from_bytes(bytes: &[u8; HEADER_LEN]) -> Result<Self, FileError> {
         // 1. La marca: los 4 primeros bytes.
         let magic: &[u8] = &bytes[0..4];
         if magic != MAGIC {
-            return Err(StorageError::InvalidFile);
+            return Err(FileError::InvalidFormat);
         }
 
         // 2. La versión: los 2 bytes siguientes.
@@ -123,12 +123,12 @@ impl FileHeader {
 
         // 3. La versión 0 no existe.
         if format_version == 0 {
-            return Err(StorageError::InvalidFile);
+            return Err(FileError::InvalidFormat);
         }
 
         // 4. Una versión más nueva que la de esta app no se sabe leer.
         if format_version > FORMAT_VERSION {
-            return Err(StorageError::IncompatibleVersion);
+            return Err(FileError::IncompatibleVersion);
         }
 
         Ok(Self { format_version })

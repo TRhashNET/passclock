@@ -13,7 +13,7 @@ use std::io::ErrorKind;
 /// Cada variante es un motivo. Ninguna lleva datos de la bóveda, para que un error nunca pueda
 /// mostrar un secreto.
 #[derive(Debug, PartialEq, Eq)]
-pub enum StorageError {
+pub enum FileError {
     /// No se pudo convertir el contenido de la bóveda a CBOR. Solo ocurre si el sistema se queda
     /// sin memoria para escribirlo.
     EncodeFailed,
@@ -34,11 +34,11 @@ pub enum StorageError {
 
     /// Ya hay un archivo en la ruta donde se iba a crear una bóveda nueva. Se rechaza para no
     /// sustituir una bóveda que ya existe por una vacía.
-    FileAlreadyExists,
+    AlreadyExists,
 
     /// El archivo no es una bóveda de passclock: es más corto que la cabecera, no empieza por la
     /// marca `TRHN` o lleva una versión que passclock no ha escrito nunca.
-    InvalidFile,
+    InvalidFormat,
 
     /// La bóveda se guardó con una versión del formato más nueva que la de esta app. Hay que
     /// actualizar passclock para abrirla.

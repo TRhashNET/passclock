@@ -1,5 +1,11 @@
-//! Los secretos: textos que no se muestran al imprimirse y que se borran de la memoria al
-//! soltarse.
+//! # Uso
+//!
+//! ¿Dónde viven los secretos de passclock?
+//!
+//! En este módulo. Un secreto es un dato que debe estar oculto para las personas no autorizadas:
+//! no se muestra al imprimirse y se borra de la memoria al soltarse. La pieza común es `Secret`,
+//! privada de este módulo. Cada tipo de secreto, como `Password` o `MasterPassword`, guarda uno
+//! dentro y añade sus propias reglas; así, solo ellos pueden crear un secreto o leer su texto.
 mod error;
 mod master_password;
 mod password;
@@ -12,10 +18,13 @@ pub use error::SecretError;
 pub use master_password::MasterPassword;
 pub use password::Password;
 
-/// La pieza común de todos los secretos: guarda el texto dentro de un [`Zeroizing`], que lo
-/// borra de la memoria al soltarlo, y lo oculta al imprimirlo.
+/// # Uso
 ///
-/// Cada clase de secreto guarda uno dentro y solo añade sus propias reglas.
+/// ¿Qué tienen en común todos los secretos?
+///
+/// Esta pieza: guarda el texto dentro de un [`Zeroizing`], que lo borra de la memoria al soltarse,
+/// y lo oculta al imprimirse. Cada tipo de secreto guarda uno dentro y solo añade sus propias
+/// reglas.
 #[derive(Serialize, Deserialize)]
 #[serde(transparent)]
 struct Secret {
@@ -25,9 +34,10 @@ struct Secret {
 impl Secret {
     /// # Uso
     ///
-    /// ¿Cómo se crea un secreto? Con esta función, que guarda el texto protegido después de
-    /// comprobar que no está vacío: un secreto sin contenido no protege nada, sea una contraseña,
-    /// un PIN o una llave.
+    /// ¿Cómo se crea un secreto?
+    ///
+    /// El texto se protege antes de mirarlo, se comprueba que no esté vacío y se guarda. Un
+    /// secreto sin contenido no protege nada, sea una contraseña, un PIN o una llave.
     ///
     /// # Parámetros
     ///
@@ -41,7 +51,8 @@ impl Secret {
     ///
     /// El secreto, con el texto tal cual, también con sus espacios.
     fn new(value: String) -> Result<Self, SecretError> {
-        // 1. Envolver el texto antes de verlo, para que no quede en la memoria si falla la validación.
+        // 1. Envolver el texto antes de verlo, para que no quede en la memoria si falla la
+        //    validación.
         let protected_value: Zeroizing<String> = Zeroizing::new(value);
 
         // 2. Validar el texto.
@@ -49,24 +60,52 @@ impl Secret {
             return Err(SecretError::Empty);
         }
 
+        // 3. Devolver el secreto.
         Ok(Self {
             value: protected_value,
         })
     }
 
-    /// Devuelve el secreto como texto.
+    /// # Uso
     ///
-    /// Se llama `expose` para que cada sitio del código que lo use sepa que está exponiendo un
-    /// secreto y que debe tener cuidado con él.
+    /// ¿Cómo se lee el texto de un secreto?
+    ///
+    /// Esta función lo presta. Se llama `expose` («exponer») a propósito: el nombre le advierte a
+    /// quien la llama que tiene un secreto entre manos y que no debe mostrarlo, guardarlo ni
+    /// copiarlo.
+    ///
+    /// # Return
+    ///
+    /// El texto del secreto, prestado.
     fn expose(&self) -> &str {
         &self.value
     }
 }
 
-/// Implementación de `Debug` para `Secret`. Muestra `***` en lugar del secreto.
+/// # Uso
+///
+/// ¿Qué se ve al imprimir un secreto?
+///
+/// Solo `***`. `Debug` se escribe a mano, y no con `derive`, para que el secreto nunca salga en
+/// un `{:?}`, un log o un mensaje de error.
 impl fmt::Debug for Secret {
-    /// Muestra `***` en lugar del secreto, para que nunca salga en un `{:?}`, un log o un
-    /// mensaje de error.
+    /// # Uso
+    ///
+    /// ¿Cómo se escribe un secreto en un `{:?}`?
+    ///
+    /// Se escribe `***` en su lugar.
+    ///
+    /// # Parámetros
+    ///
+    /// - `formatter`: el destino donde se escribe el texto.
+    ///
+    /// # Errores
+    ///
+    /// - [`fmt::Error`] si el destino no pudo recibir el texto.
+    ///
+    /// # Return
+    ///
+    /// `Ok(())` si se escribió.
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str("***")
     }

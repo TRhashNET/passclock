@@ -1,55 +1,79 @@
-//! Errores de la bóveda.
+//! # Uso
+//!
+//! ¿Qué puede salir mal al trabajar con la bóveda?
+//!
+//! Aquí viven los errores de la bóveda: los suyos propios y los que le llegan de sus partes (las
+//! entradas, la criptografía y el archivo), convertidos para que `?` los suba solo.
 
-use super::{CryptoError, ItemError, ItemId, StorageError};
+use super::{CryptoError, FileError, VaultEntryError, VaultEntryId};
 
-/// Errores que pueden ocurrir al trabajar con la bóveda.
+/// # Uso
+///
+/// ¿Qué errores puede dar la bóveda?
+///
+/// Los que ocurren al crearla, abrirla o guardarla, y al crear, cambiar o borrar sus entradas.
+/// Cuando el error viene de una de sus partes, la variante guarda el motivo original.
 #[derive(Debug, PartialEq, Eq)]
 pub enum VaultError {
-    /// El sistema operativo no pudo entregar los bytes para el identificador del item.
+    /// El sistema operativo no pudo entregar los bytes al azar para el identificador de una
+    /// entrada.
     OsError(getrandom::Error),
 
-    /// No hay ningún item con ese identificador en la bóveda. Guarda el identificador recibido.
-    ItemNotFound(ItemId),
+    /// La bóveda no tiene ninguna entrada con ese identificador. Guarda el identificador
+    /// recibido.
+    EntryNotFound(VaultEntryId),
 
-    /// Los datos del item no cumplen sus reglas. Guarda el motivo.
-    InvalidItem(ItemError),
+    /// Los datos de la entrada no cumplen sus reglas. Guarda el motivo.
+    InvalidEntry(VaultEntryError),
 
     /// Falló una operación criptográfica, como generar la llave de la bóveda o crear su
-    /// cerradura. Guarda el motivo.
+    /// candado. Guarda el motivo.
     CryptoFailed(CryptoError),
 
     /// No se pudo guardar o abrir el archivo de la bóveda. Guarda el motivo.
-    StorageFailed(StorageError),
+    FileFailed(FileError),
 }
 
-/// Convierte el error de `getrandom` en [`VaultError::OsError`], para que `?` haga la conversión
-/// solo.
+/// # Uso
+///
+/// ¿Cómo llega a la bóveda un error de `getrandom`?
+///
+/// Se convierte en [`VaultError::OsError`], para que `?` haga la conversión solo.
 impl From<getrandom::Error> for VaultError {
     fn from(error: getrandom::Error) -> Self {
         Self::OsError(error)
     }
 }
 
-/// Convierte el error del item en [`VaultError::InvalidItem`], para que `?` haga la conversión
-/// solo.
-impl From<ItemError> for VaultError {
-    fn from(error: ItemError) -> Self {
-        Self::InvalidItem(error)
+/// # Uso
+///
+/// ¿Cómo llega a la bóveda un error de una entrada?
+///
+/// Se convierte en [`VaultError::InvalidEntry`], para que `?` haga la conversión solo.
+impl From<VaultEntryError> for VaultError {
+    fn from(error: VaultEntryError) -> Self {
+        Self::InvalidEntry(error)
     }
 }
 
-/// Convierte el error de la criptografía en [`VaultError::CryptoFailed`], para que `?` haga la
-/// conversión solo.
+/// # Uso
+///
+/// ¿Cómo llega a la bóveda un error de la criptografía?
+///
+/// Se convierte en [`VaultError::CryptoFailed`], para que `?` haga la conversión solo.
 impl From<CryptoError> for VaultError {
     fn from(error: CryptoError) -> Self {
         Self::CryptoFailed(error)
     }
 }
 
-/// Convierte el error del archivo en [`VaultError::StorageFailed`], para que `?` haga la
-/// conversión solo.
-impl From<StorageError> for VaultError {
-    fn from(error: StorageError) -> Self {
-        Self::StorageFailed(error)
+/// # Uso
+///
+/// ¿Cómo llega a la bóveda un error del archivo?
+///
+/// Se convierte en [`VaultError::FileFailed`], para que `?` haga la conversión solo.
+impl From<FileError> for VaultError {
+    fn from(error: FileError) -> Self {
+        Self::FileFailed(error)
     }
 }
