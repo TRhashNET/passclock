@@ -18,7 +18,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
 /**
  * # Uso
  *
- * ¿Cómo se muestra un dato en el detalle de un elemento, como su usuario? Con este campo: la
+ * ¿Cómo se muestra un dato en el detalle de una entrada, como su usuario? Con este campo: la
  * etiqueta en gris («Usuario») y, debajo, su valor.
  *
  * El valor se muestra entero aunque ocupe varias líneas: el detalle es el sitio donde se lee

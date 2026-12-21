@@ -4,7 +4,9 @@ use std::fmt;
 
 use passclock::generator::{GeneratePasswordError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
 use passclock::secret::SecretError;
-use passclock::vault::{CryptoError, ItemError, ItemField, SiteError, StorageError, VaultError};
+use passclock::vault::{
+    CryptoError, FileError, ServiceError, VaultEntryError, VaultEntryField, VaultError,
+};
 
 /// Errores que el puente devuelve a las apps. En Kotlin llegan como `MobileException`.
 #[derive(Debug, uniffi::Error)]
@@ -19,17 +21,17 @@ pub enum MobileError {
     /// El sistema operativo no pudo entregar los bytes aleatorios que hacían falta.
     SystemError,
 
-    // -----------------------------------
-    // | ERRORES PARA ITEMS (ITEM ERRORS)|
-    // -----------------------------------
-    /// No hay ningún elemento con ese identificador en la bóveda.
-    ItemNotFoundError,
+    // -----------------------------------------
+    // | ERRORES DE ENTRADAS (ENTRY ERRORS)    |
+    // -----------------------------------------
+    /// No hay ninguna entrada con ese identificador en la bóveda.
+    EntryNotFoundError,
 
-    /// El nombre del elemento es demasiado corto.
-    ItemNameTooShortError,
+    /// El nombre de la entrada es demasiado corto.
+    EntryNameTooShortError,
 
-    /// El texto recibido no es un identificador de elemento válido.
-    InvalidItemIdError,
+    /// El texto recibido no es un identificador de entrada válido.
+    InvalidEntryIdError,
 
     // ------------------------------------------
     // | ERRORES DE CONTRASEÑA (PASSWORD ERRORS)|
@@ -41,21 +43,21 @@ pub enum MobileError {
     // Error de generacion (sistema) de contraseña
     PasswordGenerationError,
 
-    // ---------------------------------
-    // | ERRORES DE SITIO (SITE ERRORS)|
-    // ---------------------------------
+    // -----------------------------------------
+    // | ERRORES DE SERVICIO (SERVICE ERRORS)  |
+    // -----------------------------------------
     //
-    /// El sitio no es un nombre de web ni una IP: tiene espacios, caracteres prohibidos o está
+    /// El servicio no es un nombre de web ni una IP: tiene espacios, caracteres prohibidos o está
     /// vacío.
-    InvalidSiteNameError,
+    InvalidServiceNameError,
 
-    /// El sitio parece una dirección IP, pero está mal escrita.
+    /// El servicio parece una dirección IP, pero está mal escrita.
     InvalidIpAddressError,
 
-    /// El sitio no tiene dominio registrable, como `localhost`.
+    /// El servicio no tiene dominio registrable, como `localhost`.
     InvalidDomainError,
 
-    /// La dirección del sitio no empieza por `http` ni por `https`.
+    /// La dirección del servicio no empieza por `http` ni por `https`.
     InvalidSchemeError,
 
     /// El identificador de la app no cumple las reglas de su plataforma.
@@ -64,18 +66,18 @@ pub enum MobileError {
     // ---------------------------------------
     // | ERRORES DE SECRETOS (SECRET ERRORS) |
     // ---------------------------------------
-    /// Un secreto está vacío o solo tiene espacios. Hoy el único secreto es la contraseña de una
-    /// cuenta.
+    /// Un secreto está vacío o solo tiene espacios: la contraseña de una cuenta o la contraseña
+    /// maestra.
     EmptySecretError,
 
     /// La contraseña maestra lleva caracteres de control, como el tabulador o el salto de línea.
     ControlCharacterError,
 
     // ------------------------------------------
-    // | ERRORES DEL ARCHIVO (STORAGE ERRORS)   |
+    // | ERRORES DEL ARCHIVO (FILE ERRORS)      |
     // ------------------------------------------
     /// La credencial no abre la bóveda. También sale si alguien modificó el archivo: el cifrado no
-    /// puede distinguir los dos casos, y lo normal es que la maestra esté mal escrita.
+    /// puede distinguir los dos casos, y lo normal es que la contraseña maestra esté mal escrita.
     InvalidCredentialError,
 
     /// El archivo de la bóveda está dañado, o no es una bóveda de passclock.
@@ -100,14 +102,14 @@ impl fmt::Display for MobileError {
                 "La bóveda no está disponible por un error interno. Cierra la app y vuelve a abrirla."
             ),
             MobileError::SystemError => write!(f, "Error del sistema. Intenta de nuevo."),
-            MobileError::ItemNotFoundError => {
-                write!(f, "Ese elemento ya no existe en la bóveda.")
+            MobileError::EntryNotFoundError => {
+                write!(f, "Esa entrada ya no existe en la bóveda.")
             }
-            MobileError::ItemNameTooShortError => {
+            MobileError::EntryNameTooShortError => {
                 write!(f, "El nombre debe tener al menos 3 caracteres.")
             }
-            MobileError::InvalidItemIdError => {
-                write!(f, "El identificador del elemento no es válido.")
+            MobileError::InvalidEntryIdError => {
+                write!(f, "El identificador de la entrada no es válido.")
             }
             MobileError::InvalidPasswordLengthError => write!(
                 f,
@@ -118,9 +120,9 @@ impl fmt::Display for MobileError {
                 f,
                 "Error del sistema al generar la contraseña. Intenta de nuevo."
             ),
-            MobileError::InvalidSiteNameError => write!(
+            MobileError::InvalidServiceNameError => write!(
                 f,
-                "La dirección del sitio no es válida: revisa que no tenga espacios ni esté vacía."
+                "La dirección del servicio no es válida: revisa que no tenga espacios ni esté vacía."
             ),
             MobileError::InvalidIpAddressError => write!(f, "La dirección IP está mal escrita."),
             MobileError::InvalidDomainError => write!(
@@ -139,7 +141,7 @@ impl fmt::Display for MobileError {
             }
             MobileError::ControlCharacterError => write!(
                 f,
-                "La contraseña maestra no puede tener caracteres de control, como el tabulador."
+                "La contraseña maestra no puede tener caracteres invisibles, como tabuladores o saltos de línea."
             ),
             MobileError::InvalidCredentialError => {
                 write!(f, "La contraseña maestra no es correcta.")
@@ -152,7 +154,7 @@ impl fmt::Display for MobileError {
                 "Esta bóveda es de una versión más nueva de passclock. Actualiza la app para abrirla."
             ),
             MobileError::VaultAlreadyExistsError => {
-                write!(f, "Ya existe una bóveda en este aparato.")
+                write!(f, "Ya existe una bóveda en este dispositivo.")
             }
             MobileError::DiskError => {
                 write!(f, "No se pudo leer o escribir la bóveda en el disco.")
@@ -173,38 +175,50 @@ impl From<GeneratePasswordError> for MobileError {
     }
 }
 
-/// Traduce los errores del sitio a errores que el puente pueda devolver a las apps.
-impl From<SiteError> for MobileError {
-    fn from(error: SiteError) -> Self {
+/// # Uso
+///
+/// ¿Cómo llega a las apps el error de un servicio? Con esta traducción, que convierte cada
+/// [`ServiceError`] del núcleo en el error del puente que le corresponde.
+impl From<ServiceError> for MobileError {
+    fn from(error: ServiceError) -> Self {
         match error {
-            SiteError::InvalidName => MobileError::InvalidSiteNameError,
-            SiteError::InvalidIpAddress => MobileError::InvalidIpAddressError,
-            SiteError::InvalidDomain => MobileError::InvalidDomainError,
-            SiteError::InvalidScheme => MobileError::InvalidSchemeError,
-            SiteError::InvalidPlatformIdentifier => MobileError::InvalidPlatformIdentifierError,
+            ServiceError::InvalidName => MobileError::InvalidServiceNameError,
+            ServiceError::InvalidIpAddress => MobileError::InvalidIpAddressError,
+            ServiceError::InvalidDomain => MobileError::InvalidDomainError,
+            ServiceError::InvalidScheme => MobileError::InvalidSchemeError,
+            ServiceError::InvalidPlatformIdentifier => MobileError::InvalidPlatformIdentifierError,
         }
     }
 }
 
-/// Traduce los errores de un elemento (ITEM) a errores que el puente pueda devolver a las apps.
-impl From<ItemError> for MobileError {
-    fn from(error: ItemError) -> Self {
+/// # Uso
+///
+/// ¿Cómo llega a las apps el error de una entrada? Con esta traducción, que convierte cada
+/// [`VaultEntryError`] del núcleo en el error del puente que le corresponde.
+impl From<VaultEntryError> for MobileError {
+    fn from(error: VaultEntryError) -> Self {
         match error {
-            ItemError::FieldTooShort(ItemField::Name) => MobileError::ItemNameTooShortError,
-            ItemError::InvalidItemId => MobileError::InvalidItemIdError,
+            VaultEntryError::FieldTooShort(VaultEntryField::Name) => {
+                MobileError::EntryNameTooShortError
+            }
+            VaultEntryError::InvalidVaultEntryId => MobileError::InvalidEntryIdError,
         }
     }
 }
 
-/// Traduce los errores de la bóveda a errores que el puente pueda devolver a las apps.
+/// # Uso
+///
+/// ¿Cómo llega a las apps un error de la bóveda? Con esta traducción, que convierte cada
+/// [`VaultError`] del núcleo en el error del puente que le corresponde. Los que traen dentro el
+/// error de otra pieza se traducen con la traducción de esa pieza.
 impl From<VaultError> for MobileError {
     fn from(error: VaultError) -> Self {
         match error {
             VaultError::OsError(_) => MobileError::SystemError,
-            VaultError::ItemNotFound(_) => MobileError::ItemNotFoundError,
-            VaultError::InvalidItem(item_error) => MobileError::from(item_error),
+            VaultError::EntryNotFound(_) => MobileError::EntryNotFoundError,
+            VaultError::InvalidEntry(entry_error) => MobileError::from(entry_error),
             VaultError::CryptoFailed(crypto_error) => MobileError::from(crypto_error),
-            VaultError::StorageFailed(storage_error) => MobileError::from(storage_error),
+            VaultError::FileFailed(file_error) => MobileError::from(file_error),
         }
     }
 }
@@ -231,7 +245,7 @@ impl From<CryptoError> for MobileError {
     fn from(error: CryptoError) -> Self {
         match error {
             CryptoError::DecryptionFailed => MobileError::InvalidCredentialError,
-            CryptoError::InvalidVaultKey
+            CryptoError::InvalidKey
             | CryptoError::KeyDerivationFailed(_)
             | CryptoError::NoCredentialMatch
             | CryptoError::SettingsTooHigh => MobileError::InvalidVaultFileError,
@@ -243,17 +257,17 @@ impl From<CryptoError> for MobileError {
 /// # Uso
 ///
 /// ¿Cómo llega a las apps un error del archivo? Con esta traducción, que agrupa los casos de
-/// [`StorageError`] según lo que puede hacer la persona.
-impl From<StorageError> for MobileError {
-    fn from(error: StorageError) -> Self {
+/// [`FileError`] según lo que puede hacer la persona.
+impl From<FileError> for MobileError {
+    fn from(error: FileError) -> Self {
         match error {
-            StorageError::InvalidFile | StorageError::DecodeFailed => {
+            FileError::InvalidFormat | FileError::DecodeFailed => {
                 MobileError::InvalidVaultFileError
             }
-            StorageError::IncompatibleVersion => MobileError::IncompatibleVersionError,
-            StorageError::FileAlreadyExists => MobileError::VaultAlreadyExistsError,
-            StorageError::ReadFailed(_) | StorageError::WriteFailed(_) => MobileError::DiskError,
-            StorageError::EncodeFailed => MobileError::SystemError,
+            FileError::IncompatibleVersion => MobileError::IncompatibleVersionError,
+            FileError::AlreadyExists => MobileError::VaultAlreadyExistsError,
+            FileError::ReadFailed(_) | FileError::WriteFailed(_) => MobileError::DiskError,
+            FileError::EncodeFailed => MobileError::SystemError,
         }
     }
 }

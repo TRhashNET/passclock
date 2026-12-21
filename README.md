@@ -17,8 +17,8 @@
 </p>
 
 > [!WARNING]
-> passclock está en desarrollo y todavía no guarda nada. No lo uses con tus contraseñas reales
-> hasta que haya una versión publicada.
+> passclock está en desarrollo. No lo uses con tus contraseñas reales hasta que haya una versión
+> publicada.
 
 ---
 
@@ -45,7 +45,7 @@ flowchart TD
 
 | Dónde | Qué hace |
 |---|---|
-| **Núcleo** (Rust) | Generar contraseñas, cifrar, guardar y buscar, cambiar la contraseña maestra, el código de recuperación y decidir qué cuenta corresponde a cada sitio |
+| **Núcleo** (Rust) | Generar contraseñas, cifrar, guardar y buscar, cambiar la contraseña maestra, el código de recuperación y decidir qué cuenta corresponde a cada servicio |
 | **Apps** (Kotlin y Swift) | Lo que depende del teléfono: la huella, el autocompletado, el portapapeles y las notificaciones |
 
 ### Qué hay en el repositorio
@@ -64,34 +64,58 @@ passclock/
 │   │       │   └── error.rs     los errores del generador
 │   │       ├── secret.rs        los secretos: no se muestran al imprimirlos y se borran de la memoria
 │   │       ├── secret/
-│   │       │   └── password.rs  la contraseña, el primer secreto: acepta cualquier texto
-│   │       ├── vault.rs         la bóveda: crear, leer, editar y borrar elementos
+│   │       │   ├── password.rs         la contraseña de una cuenta: cualquier texto que no esté vacío
+│   │       │   ├── master_password.rs  la contraseña maestra: se normaliza y no admite caracteres invisibles
+│   │       │   └── error.rs            por qué un texto no sirve como secreto
+│   │       ├── crypto.rs        la criptografía: la llave, el cifrado y la llave que sale de la contraseña maestra
+│   │       ├── crypto/
+│   │       │   ├── encryption_key.rs   la llave: cifra y descifra sin que sus bytes salgan de este módulo
+│   │       │   ├── encrypt.rs          cifrar con XChaCha20-Poly1305
+│   │       │   ├── decrypt.rs          descifrar lo que se cifró
+│   │       │   ├── encrypted_data.rs   el bloque cifrado: el nonce, los datos cifrados y la etiqueta
+│   │       │   ├── derive.rs           sacar una llave de la contraseña maestra con Argon2id
+│   │       │   └── error.rs            los errores de la criptografía
+│   │       ├── vault.rs         la bóveda: crearla, abrirla y crear, leer, editar y borrar sus entradas
 │   │       └── vault/
 │   │           ├── error.rs     los errores de la bóveda
-│   │           ├── item.rs      un elemento: nombre, notas y los datos de su clase (hoy, una cuenta)
-│   │           ├── item/
-│   │           │   ├── id.rs          el identificador al azar de cada elemento
-│   │           │   ├── dto.rs         los formularios para crear y editar un elemento
-│   │           │   └── error.rs       por qué un formulario de elemento no es válido
-│   │           ├── account.rs   una cuenta: sitio, usuario y contraseña
-│   │           ├── account/
-│   │           │   └── dto.rs         los formularios para crear y editar una cuenta
-│   │           ├── site.rs      el sitio de una cuenta: la etiqueta del dueño de una web, una IP o una app
-│   │           └── site/
-│   │               ├── error.rs       por qué un texto no es un sitio válido
-│   │               └── platform.rs    Android o iOS, cada una con sus reglas para identificar una app
+│   │           ├── content.rs   lo que guarda la persona, sus entradas: es lo que se cifra
+│   │           ├── entry.rs     una entrada: nombre, notas y los datos de su tipo (hoy, una cuenta)
+│   │           ├── entry/
+│   │           │   ├── id.rs          el identificador al azar de cada entrada
+│   │           │   ├── dto.rs         los formularios para crear y editar una entrada
+│   │           │   ├── error.rs       por qué un formulario de entrada no es válido
+│   │           │   ├── account.rs     una cuenta: servicio, usuario y contraseña
+│   │           │   └── account/
+│   │           │       ├── dto.rs           los formularios para crear y editar una cuenta
+│   │           │       ├── service.rs       el servicio: la etiqueta del dueño de una web, una IP o una app
+│   │           │       └── service/
+│   │           │           ├── error.rs     por qué un texto no es un servicio válido
+│   │           │           └── platform.rs  Android o iOS, cada una con sus reglas para identificar una app
+│   │           ├── meta.rs      lo que sirve para gestionar la bóveda: su archivo, su llave y sus candados
+│   │           ├── meta/
+│   │           │   ├── vault_lock.rs  el candado: la llave de la bóveda cifrada, y la credencial que lo abre
+│   │           │   └── vault_lock/
+│   │           │       └── master_password.rs  el candado de contraseña maestra
+│   │           ├── file.rs      el archivo .trhn: guardar la bóveda en el disco y abrirla
+│   │           └── file/
+│   │               ├── header.rs      la cabecera: la marca de passclock y la versión del formato
+│   │               ├── body.rs        el cuerpo: los candados y el contenido cifrado
+│   │               └── error.rs       por qué no se pudo guardar o abrir el archivo
 │   ├── passclock-mobile/        la frontera con Kotlin y Swift
 │   │   └── src/
 │   │       ├── lib.rs           el índice del puente
 │   │       ├── error.rs         los errores que ven las apps
 │   │       ├── generator_bridge.rs  el puente hacia el generador
-│   │       ├── vault_bridge.rs  el puente hacia la bóveda: crear, listar, ver, editar, borrar y revelar los secretos
+│   │       ├── vault_bridge.rs  el puente hacia la bóveda: crearla, abrirla y trabajar con sus entradas
 │   │       └── vault_bridge/    lo que cruza entre las apps y la bóveda, por tema, con sus traducciones
-│   │           ├── item.rs            un elemento y su clase
-│   │           ├── account.rs         una cuenta; su contraseña solo sale cuando se revelan los secretos
-│   │           ├── site.rs            el sitio de una cuenta: una web o una app
-│   │           └── site/
-│   │               └── platform.rs    Android o iOS
+│   │           ├── credential.rs      con qué se abre la bóveda: hoy, la contraseña maestra
+│   │           ├── entry.rs           una entrada y su tipo
+│   │           └── entry/
+│   │               ├── account.rs     una cuenta; su contraseña solo sale cuando se revelan los secretos
+│   │               └── account/
+│   │                   ├── service.rs       el servicio de una cuenta: una web o una app
+│   │                   └── service/
+│   │                       └── platform.rs  Android o iOS
 │   └── uniffi-bindgen/          la herramienta que genera el Kotlin del puente
 ├── android/                     la app de Android, un proyecto de Android Studio
 └── docs/
@@ -117,8 +141,9 @@ passclock/
 | Módulo | Qué hace | Estado |
 |---|---|---|
 | `generator` | Genera contraseñas con bytes aleatorios del sistema operativo, sin sesgo entre caracteres | En construcción |
-| `secret` | Los secretos, hoy la contraseña: no se muestran al imprimirlos, se borran de la memoria al soltarlos y solo se entregan cuando se piden a propósito | En construcción |
-| `vault` | Guarda elementos de varias clases (hoy, cuentas) y los borra de la memoria al soltarlos. El sitio de cada cuenta se guarda como la etiqueta del dueño de la web o la app, para no rellenar nunca en una página falsa | En construcción |
+| `secret` | Los secretos: la contraseña de cada cuenta y la contraseña maestra. No se muestran al imprimirlos, se borran de la memoria al soltarlos y solo se entregan cuando se piden a propósito | En construcción |
+| `crypto` | Cifra con XChaCha20-Poly1305 y saca una llave de la contraseña maestra con Argon2id. Los bytes de las llaves no salen de este módulo | En construcción |
+| `vault` | Guarda entradas de varios tipos (hoy, cuentas) en un archivo cifrado, protegido por candados que se abren con la contraseña maestra, y las borra de la memoria al soltarlas. El servicio de cada cuenta se guarda como la etiqueta del dueño de la web o la app, para no rellenar nunca en una página falsa | En construcción |
 
 Por qué se organizó así, y qué alternativas se descartaron, está en
 [`docs/decisiones/0002-estructura-de-modulos.md`](docs/decisiones/0002-estructura-de-modulos.md).
@@ -126,10 +151,14 @@ Por qué las apps son nativas, en
 [`docs/decisiones/0004-apps-nativas-con-uniffi.md`](docs/decisiones/0004-apps-nativas-con-uniffi.md),
 y cómo llega el núcleo a la app de Android, en
 [`docs/decisiones/0005-el-nucleo-en-la-app-de-android.md`](docs/decisiones/0005-el-nucleo-en-la-app-de-android.md).
-Cómo se reconoce el sitio de cada cuenta, en
+Cómo se reconoce el servicio de cada cuenta, en
 [`docs/decisiones/0007-el-sitio-de-una-cuenta.md`](docs/decisiones/0007-el-sitio-de-una-cuenta.md),
-y cómo se organizan los elementos de la bóveda y sus secretos, en
+y cómo se organizan las entradas de la bóveda y sus secretos, en
 [`docs/decisiones/0008-los-elementos-y-sus-secretos.md`](docs/decisiones/0008-los-elementos-y-sus-secretos.md).
+Cómo se cifra la bóveda, en
+[`docs/decisiones/0009-el-cifrado-de-la-boveda.md`](docs/decisiones/0009-el-cifrado-de-la-boveda.md),
+y cómo es su archivo, en
+[`docs/decisiones/0010-el-archivo-de-la-boveda.md`](docs/decisiones/0010-el-archivo-de-la-boveda.md).
 
 ## Probar la app de Android
 

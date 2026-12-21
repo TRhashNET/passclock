@@ -1,7 +1,9 @@
 //! # Uso
 //!
-//! ¿Cómo se descifra un bloque que salió de `encrypt`? Con la función de este módulo, que separa
-//! el nonce, comprueba el sello y devuelve los datos en claro.
+//! ¿Cómo se descifra un bloque que salió de `encrypt`?
+//!
+//! Con la función de este módulo, que comprueba la etiqueta y devuelve los datos en claro. Igual
+//! que `encrypt`, solo la llama `EncryptionKey`.
 
 use chacha20poly1305::{AeadInOut, KeyInit, Tag, XChaCha20Poly1305, XNonce};
 use zeroize::Zeroizing;
@@ -11,10 +13,11 @@ use super::error::CryptoError;
 
 /// # Uso
 ///
-/// ¿Cómo se recuperan unos datos cifrados con `encrypt`? Con esta función: separa el nonce que va
-/// delante del bloque, comprueba con la etiqueta que nada se haya tocado y, solo si cuadra,
-/// devuelve los datos en claro. Si algo no cuadra, falla sin decir qué, para no dar pistas a quien
-/// prueba llaves o modifica el archivo.
+/// ¿Cómo se recuperan unos datos cifrados con `encrypt`?
+///
+/// Se comprueba con la etiqueta que nada se haya tocado y, solo si cuadra, se devuelven los datos
+/// en claro. Si algo no cuadra, falla sin decir qué, para no dar pistas a quien prueba llaves o
+/// modifica el archivo.
 ///
 /// # Parámetros
 ///

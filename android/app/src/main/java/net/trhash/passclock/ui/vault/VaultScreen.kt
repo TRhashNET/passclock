@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.trhash.passclock.ui.components.InfoNotice
 import net.trhash.passclock.ui.vault.create.NewAccountScreen
-import net.trhash.passclock.ui.vault.detail.ItemDetailScreen
-import net.trhash.passclock.ui.vault.list.ItemListScreen
+import net.trhash.passclock.ui.vault.detail.EntryDetailScreen
+import net.trhash.passclock.ui.vault.list.EntryListScreen
 import uniffi.passclock_mobile.VaultBridge
 
 /**
@@ -32,8 +32,8 @@ private const val ACCOUNT_SAVED_NOTICE = "Cuenta guardada"
 /**
  * # Uso
  *
- * ¿Qué pantallas hay dentro de la sección Bóveda? Las de este enum: la lista, el detalle de un
- * elemento y el formulario de una cuenta nueva.
+ * ¿Qué pantallas hay dentro de la sección Bóveda? Las de este enum: la lista, el detalle de una
+ * entrada y el formulario de una cuenta nueva.
  */
 private enum class VaultPage { LIST, DETAIL, NEW_ACCOUNT }
 
@@ -44,9 +44,9 @@ private enum class VaultPage { LIST, DETAIL, NEW_ACCOUNT }
  * (la lista, el detalle o el formulario), las cambia cuando una de ellas avisa, y muestra abajo los
  * avisos de la sección.
  *
- * Qué pantalla se ve, y qué elemento está abierto en el detalle, se guarda con `rememberSaveable`:
+ * Qué pantalla se ve, y qué entrada está abierta en el detalle, se guarda con `rememberSaveable`:
  * sigue igual al girar el móvil y al volver de otra sección. No son secretos (el identificador de
- * un elemento es un número al azar), así que pueden guardarse fuera de la app.
+ * una entrada es un número al azar), así que pueden guardarse fuera de la app.
  *
  * # Parámetros
  *
@@ -58,9 +58,9 @@ private enum class VaultPage { LIST, DETAIL, NEW_ACCOUNT }
 fun VaultScreen(bridge: VaultBridge, modifier: Modifier = Modifier) {
     var page by rememberSaveable { mutableStateOf(VaultPage.LIST) }
 
-    // El elemento abierto en el detalle. Se elige a la vez que la página DETAIL, así que con esa
-    // página nunca está vacío.
-    var openItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    // El identificador de la entrada abierta en el detalle. Se elige a la vez que la página
+    // DETAIL, así que con esa página nunca está vacío.
+    var openEntryId by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Los avisos de abajo, como en el generador. `scope` permite lanzarlos desde un botón.
     val notices = remember { SnackbarHostState() }
@@ -68,22 +68,22 @@ fun VaultScreen(bridge: VaultBridge, modifier: Modifier = Modifier) {
 
     Box(modifier = modifier.fillMaxSize()) {
         when (page) {
-            VaultPage.LIST -> ItemListScreen(
+            VaultPage.LIST -> EntryListScreen(
                 bridge = bridge,
-                onOpenItem = { id ->
-                    openItemId = id
+                onOpenEntry = { id ->
+                    openEntryId = id
                     page = VaultPage.DETAIL
                 },
-                onCreate = { itemClass -> page = formFor(itemClass) },
+                onCreate = { entryType -> page = formFor(entryType) },
             )
             VaultPage.DETAIL -> {
-                val id = openItemId
+                val id = openEntryId
                 if (id != null) {
-                    ItemDetailScreen(
+                    EntryDetailScreen(
                         bridge = bridge,
                         id = id,
                         onBack = {
-                            openItemId = null
+                            openEntryId = null
                             page = VaultPage.LIST
                         },
                     )
@@ -114,19 +114,19 @@ fun VaultScreen(bridge: VaultBridge, modifier: Modifier = Modifier) {
 /**
  * # Uso
  *
- * ¿Qué formulario se abre al elegir una clase en «¿Qué quieres guardar?»? El que devuelve esta
- * función: el de cada clase.
+ * ¿Qué formulario se abre al elegir un tipo en «¿Qué quieres guardar?»? El que devuelve esta
+ * función: el de cada tipo.
  *
  * # Parámetros
  *
- * - [itemClass]: la clase elegida.
+ * - [entryType]: el tipo elegido.
  *
  * # Return
  *
- * La pantalla del formulario de esa clase.
+ * La pantalla del formulario de ese tipo.
  */
-private fun formFor(itemClass: ItemClass): VaultPage =
-    // Sin `else` a propósito: una clase nueva no compila hasta tener su formulario.
-    when (itemClass) {
-        ItemClass.ACCOUNT -> VaultPage.NEW_ACCOUNT
+private fun formFor(entryType: VaultEntryType): VaultPage =
+    // Sin `else` a propósito: un tipo nuevo no compila hasta tener su formulario.
+    when (entryType) {
+        VaultEntryType.ACCOUNT -> VaultPage.NEW_ACCOUNT
     }

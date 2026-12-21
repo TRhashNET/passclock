@@ -62,7 +62,7 @@ sealed interface BridgeResult<out T> {
  *
  * # Parámetros
  *
- * - [call]: la llamada al puente, por ejemplo `{ bridge.listItems() }`.
+ * - [call]: la llamada al puente, por ejemplo `{ bridge.listEntries() }`.
  *
  * # Errores
  *

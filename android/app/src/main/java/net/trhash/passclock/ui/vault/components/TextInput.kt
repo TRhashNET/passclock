@@ -83,7 +83,7 @@ fun TextInput(
         minLines = minLines,
         shape = RoundedCornerShape(14.dp),
         // Todos los colores, explícitos: el campo de Material es transparente y morado, y el color
-        // de su texto no se puede dejar a que Material lo deduzca del fondo (ver NewItemSheet).
+        // de su texto no se puede dejar a que Material lo deduzca del fondo (ver NewEntrySheet).
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = colors.onSurface,
             unfocusedTextColor = colors.onSurface,

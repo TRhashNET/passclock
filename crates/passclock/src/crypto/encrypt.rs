@@ -1,7 +1,10 @@
 //! # Uso
 //!
-//! ¿Cómo se cifran unos datos? Con la función de este módulo, que los cifra con
-//! XChaCha20-Poly1305 y devuelve, por separado, todo lo que hace falta para descifrarlos.
+//! ¿Cómo se cifran unos datos?
+//!
+//! Con XChaCha20-Poly1305, en la función de este módulo, que devuelve por separado todo lo que
+//! hace falta para descifrarlos. Solo la llama `EncryptionKey`, para que nadie cifre con unos
+//! bytes sueltos.
 
 use chacha20poly1305::aead::Generate;
 use chacha20poly1305::{AeadInOut, KeyInit, Tag, XChaCha20Poly1305, XNonce};
@@ -11,10 +14,12 @@ use super::error::CryptoError;
 
 /// # Uso
 ///
-/// ¿Cómo se cifran unos datos para guardarlos? Con esta función: los cifra con la llave y con un
-/// nonce nuevo, elegido al azar en cada llamada, y devuelve un bloque con todo lo necesario para
-/// descifrarlos después: el nonce, los datos cifrados y la etiqueta. El nonce se genera aquí
-/// dentro, y no lo pasa quien llama, para que nunca se repita con la misma llave por un descuido.
+/// ¿Cómo se cifran unos datos para guardarlos?
+///
+/// Se cifran con la llave y con un nonce nuevo, elegido al azar en cada llamada, y se devuelve un
+/// bloque con todo lo necesario para descifrarlos después: el nonce, los datos cifrados y la
+/// etiqueta. El nonce se genera aquí dentro, y no lo pasa quien llama, para que nunca se repita
+/// con la misma llave por un descuido.
 ///
 /// El bloque tiene esta forma:
 ///

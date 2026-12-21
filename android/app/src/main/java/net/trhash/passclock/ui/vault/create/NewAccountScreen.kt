@@ -32,7 +32,7 @@ import net.trhash.passclock.ui.components.ButtonIcon
 import net.trhash.passclock.ui.components.ErrorCard
 import net.trhash.passclock.ui.components.GlowingOutlinedButton
 import net.trhash.passclock.ui.components.HelpTip
-import net.trhash.passclock.ui.vault.ItemClass
+import net.trhash.passclock.ui.vault.VaultEntryType
 import net.trhash.passclock.ui.vault.components.FieldLabel
 import net.trhash.passclock.ui.vault.components.LabeledTextField
 import net.trhash.passclock.ui.vault.components.SecretTextField
@@ -100,7 +100,7 @@ fun NewAccountScreen(
     // imePadding: con el teclado abierto, la pantalla se encoge hasta su borde, y el campo en el
     // que se escribe sube a la vista en vez de quedar debajo del teclado.
     Column(modifier = modifier.fillMaxSize().imePadding()) {
-        FormHeader(title = "Nueva cuenta", itemClass = ItemClass.ACCOUNT, onBack = discard)
+        FormHeader(title = "Nueva cuenta", entryType = VaultEntryType.ACCOUNT, onBack = discard)
 
         Column(
             modifier = Modifier
@@ -118,12 +118,12 @@ fun NewAccountScreen(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
 
-            SiteField(
-                kind = draft.siteKind,
-                site = draft.site,
-                error = draft.siteError,
-                onKindChange = draft::changeSiteKind,
-                onSiteChange = draft::changeSite,
+            ServiceField(
+                kind = draft.serviceKind,
+                service = draft.service,
+                error = draft.serviceError,
+                onKindChange = draft::changeServiceKind,
+                onServiceChange = draft::changeService,
             )
 
             LabeledTextField(
@@ -181,36 +181,36 @@ fun NewAccountScreen(
 /**
  * # Uso
  *
- * ¿Cómo se escribe el sitio de la cuenta? En este campo: el selector «Web | App» y, debajo, el
+ * ¿Cómo se escribe el servicio de la cuenta? En este campo: el selector «Web | App» y, debajo, el
  * texto, con el ejemplo de lo elegido y el «¿Dónde lo encuentro?» que explica de dónde sacarlo.
  *
  * # Parámetros
  *
- * - [kind]: si el sitio es una web o una app.
- * - [site]: el texto del sitio, tal como está escrito.
- * - [error]: el error del sitio, o `null` si no hay.
+ * - [kind]: si el servicio es una web o una app.
+ * - [service]: el texto del servicio, tal como está escrito.
+ * - [error]: el error del servicio, o `null` si no hay.
  * - [onKindChange]: se llama al elegir «Web» o «App».
- * - [onSiteChange]: se llama con el texto nuevo cada vez que la persona escribe.
+ * - [onServiceChange]: se llama con el texto nuevo cada vez que la persona escribe.
  */
 @Composable
-private fun SiteField(
-    kind: SiteKind,
-    site: String,
+private fun ServiceField(
+    kind: ServiceKind,
+    service: String,
     error: String?,
-    onKindChange: (SiteKind) -> Unit,
-    onSiteChange: (String) -> Unit,
+    onKindChange: (ServiceKind) -> Unit,
+    onServiceChange: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FieldLabel(text = "Servicio")
         SegmentedPicker(
-            options = SiteKind.entries,
+            options = ServiceKind.entries,
             selected = kind,
             label = { option -> option.label },
             onSelect = onKindChange,
         )
         TextInput(
-            value = site,
-            onValueChange = onSiteChange,
+            value = service,
+            onValueChange = onServiceChange,
             modifier = Modifier.padding(top = 2.dp),
             placeholder = kind.placeholder,
             error = error,

@@ -1,18 +1,21 @@
 //! # Uso
 //!
-//! ¿Dónde vive todo lo criptográfico de passclock? En este módulo: hoy, cifrar y descifrar datos
-//! con una llave; más adelante, convertir la contraseña maestra en llave y crear la llave al azar
-//! de la bóveda. Es privado del núcleo, porque la llave nunca sale hacia las apps.
+//! ¿Dónde vive todo lo criptográfico de passclock?
+//!
+//! En este módulo, que guarda solo las herramientas: la llave (`EncryptionKey`), el cifrado y el
+//! descifrado con XChaCha20-Poly1305, el bloque cifrado que resulta (`EncryptedData`) y la
+//! derivación de una llave a partir de la contraseña maestra con Argon2id. Qué se cifra con ellas
+//! lo deciden la bóveda y sus candados. Es privado del núcleo, porque las llaves nunca salen hacia
+//! las apps.
 mod decrypt;
 mod derive;
 mod encrypt;
 mod encrypted_data;
+mod encryption_key;
 mod error;
-mod vault_key;
-mod vault_lock;
 
+pub(crate) use derive::{Argon2idSettings, derive_key};
 pub(crate) use encrypted_data::EncryptedData;
+pub(crate) use encryption_key::EncryptionKey;
+
 pub use error::CryptoError;
-pub(crate) use vault_key::VaultKey;
-pub(crate) use vault_lock::VaultLock;
-pub use vault_lock::VaultLockCredential;

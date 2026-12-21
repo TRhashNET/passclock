@@ -1,15 +1,17 @@
 //! # Uso
 //!
-//! ¿Cómo se distinguen los bytes cifrados de los que están en claro? Con el tipo de este módulo:
-//! es lo que devuelve `encrypt` y lo único que acepta `decrypt`. Así, pasar datos en claro donde
-//! se esperan cifrados, o al revés, no compila.
+//! ¿Cómo se distinguen los bytes cifrados de los que están en claro?
+//!
+//! Con el tipo de este módulo, que es lo que devuelve `encrypt` y lo único que acepta `decrypt`.
+//! Así, pasar datos en claro donde se esperan cifrados, o al revés, no compila.
 
 use serde::{Deserialize, Serialize};
 
 /// # Uso
 ///
-/// ¿Qué es un bloque de datos cifrados? Lo que devuelve `encrypt`: el nonce, los datos cifrados y
-/// la etiqueta, cada uno en su campo. Envolverlos en un tipo propio impide confundirlos con
+/// ¿Qué es un bloque de datos cifrados?
+///
+/// Lo que devuelve `encrypt`: el nonce, los datos cifrados y la etiqueta, cada uno en su campo. Envolverlos en un tipo propio impide confundirlos con
 /// bytes en claro. Puede imprimirse con `Debug`: lo cifrado no es secreto.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(crate) struct EncryptedData {
@@ -29,8 +31,10 @@ pub(crate) struct EncryptedData {
 impl EncryptedData {
     /// # Uso
     ///
-    /// ¿Cómo se arma un bloque cifrado? Con esta función, que junta sus tres partes. Solo debe
-    /// recibir las que salieron de `encrypt` o las que se leyeron del archivo de la bóveda.
+    /// ¿Cómo se arma un bloque cifrado?
+    ///
+    /// Se juntan sus tres partes. Solo la llama `encrypt`, con las que acaba de calcular; el
+    /// bloque que se lee del archivo de la bóveda lo arma serde.
     ///
     /// # Parámetros
     ///
@@ -51,7 +55,9 @@ impl EncryptedData {
 
     /// # Uso
     ///
-    /// ¿Con qué nonce se cifraron los datos? Esta función lo presta, para descifrarlos.
+    /// ¿Con qué nonce se cifraron los datos?
+    ///
+    /// Esta función lo presta, para descifrarlos.
     ///
     /// # Return
     ///
@@ -62,7 +68,9 @@ impl EncryptedData {
 
     /// # Uso
     ///
-    /// ¿Cuáles son los datos cifrados? Esta función los presta sin copiarlos.
+    /// ¿Cuáles son los datos cifrados?
+    ///
+    /// Esta función los presta sin copiarlos.
     ///
     /// # Return
     ///
@@ -73,7 +81,9 @@ impl EncryptedData {
 
     /// # Uso
     ///
-    /// ¿Con qué etiqueta se comprueba que nadie tocó los datos? Esta función la presta.
+    /// ¿Con qué etiqueta se comprueba que nadie tocó los datos?
+    ///
+    /// Esta función la presta, para descifrarlos.
     ///
     /// # Return
     ///
