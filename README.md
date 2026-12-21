@@ -121,7 +121,7 @@ passclock/
 └── docs/
     ├── CONTRIBUTING.md          ramas, commits y versiones
     ├── decisiones/              qué se eligió y por qué, con las alternativas descartadas
-    └── assets/                  el logo
+    └── assets/                  el logo y el diagrama ER
 ```
 
 ### Cómo se organiza el código
@@ -159,6 +159,8 @@ Cómo se cifra la bóveda, en
 [`docs/decisiones/0009-el-cifrado-de-la-boveda.md`](docs/decisiones/0009-el-cifrado-de-la-boveda.md),
 y cómo es su archivo, en
 [`docs/decisiones/0010-el-archivo-de-la-boveda.md`](docs/decisiones/0010-el-archivo-de-la-boveda.md).
+Qué es cada pieza de la bóveda, cómo se relaciona con las demás y por qué se llama así, en
+[`docs/decisiones/0011-las-entidades-y-sus-nombres.md`](docs/decisiones/0011-las-entidades-y-sus-nombres.md).
 
 ## Probar la app de Android
 
