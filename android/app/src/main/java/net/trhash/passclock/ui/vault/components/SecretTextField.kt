@@ -35,6 +35,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [onToggleVisibility]: se llama al pulsar el ojo.
  * - [modifier]: ajustes de tamaño y posición que pone quien lo usa.
  * - [placeholder]: el ejemplo en gris que se ve mientras está vacío.
+ * - [helper]: la línea de ayuda de debajo, que se ve mientras no hay error.
  * - [error]: el texto del error, si el núcleo rechazó el secreto.
  */
 @Composable
@@ -46,6 +47,7 @@ fun SecretTextField(
     onToggleVisibility: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
+    helper: String? = null,
     error: String? = null,
 ) {
     LabeledTextField(
@@ -54,6 +56,7 @@ fun SecretTextField(
         onValueChange = onValueChange,
         modifier = modifier,
         placeholder = placeholder,
+        helper = helper,
         error = error,
         textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, letterSpacing = 0.04.em),
         visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
