@@ -59,13 +59,19 @@ passclock/
 │   │   └── src/
 │   │       ├── lib.rs           raíz del núcleo: aquí se declaran los módulos que ven las apps
 │   │       ├── random.rs        pide bytes al azar al sistema operativo, para el generador y la bóveda
-│   │       ├── generator.rs     generador de contraseñas: convierte los bytes en caracteres sin sesgo
+│   │       ├── generator.rs     el generador: los secretos que passclock crea al azar
 │   │       ├── generator/
-│   │       │   └── error.rs     los errores del generador
+│   │       │   ├── random_text.rs    un texto al azar: convierte los bytes en caracteres sin sesgo
+│   │       │   ├── password.rs       una contraseña, con la longitud que se pida
+│   │       │   ├── recovery_code.rs  un código de recuperación
+│   │       │   └── error.rs          los errores del generador
 │   │       ├── secret.rs        los secretos: no se muestran al imprimirlos y se borran de la memoria
 │   │       ├── secret/
 │   │       │   ├── password.rs         la contraseña de una cuenta: cualquier texto que no esté vacío
-│   │       │   ├── master_password.rs  la contraseña maestra: se normaliza y no admite caracteres invisibles
+│   │       │   ├── master_password.rs  la contraseña maestra: se normaliza y tiene al menos 8 caracteres
+│   │       │   ├── recovery_code.rs    el código de recuperación: para volver a entrar si se olvida
+│   │       │   ├── recovery_code/
+│   │       │   │   └── file.rs         su forma de archivo: escribir y leer el texto de passclock.txt
 │   │       │   └── error.rs            por qué un texto no sirve como secreto
 │   │       ├── crypto.rs        la criptografía: la llave, el cifrado y la llave que sale de la contraseña maestra
 │   │       ├── crypto/
@@ -78,6 +84,7 @@ passclock/
 │   │       ├── vault.rs         la bóveda: crearla, abrirla y crear, leer, editar y borrar sus entradas
 │   │       └── vault/
 │   │           ├── error.rs     los errores de la bóveda
+│   │           ├── recovery.rs  recuperar el acceso: qué candados cambian cuando se olvida la contraseña maestra
 │   │           ├── content.rs   lo que guarda la persona, sus entradas: es lo que se cifra
 │   │           ├── entry.rs     una entrada: nombre, notas y los datos de su tipo (hoy, una cuenta)
 │   │           ├── entry/
@@ -95,7 +102,8 @@ passclock/
 │   │           ├── meta/
 │   │           │   ├── vault_lock.rs  el candado: la llave de la bóveda cifrada, y la credencial que lo abre
 │   │           │   └── vault_lock/
-│   │           │       └── master_password.rs  el candado de contraseña maestra
+│   │           │       ├── master_password.rs  el candado de contraseña maestra
+│   │           │       └── recovery_code.rs    el candado de recuperación
 │   │           ├── file.rs      el archivo .trhn: guardar la bóveda en el disco y abrirla
 │   │           └── file/
 │   │               ├── header.rs      la cabecera: la marca de passclock y la versión del formato
@@ -140,10 +148,10 @@ passclock/
 
 | Módulo | Qué hace | Estado |
 |---|---|---|
-| `generator` | Genera contraseñas con bytes aleatorios del sistema operativo, sin sesgo entre caracteres | En construcción |
-| `secret` | Los secretos: la contraseña de cada cuenta y la contraseña maestra. No se muestran al imprimirlos, se borran de la memoria al soltarlos y solo se entregan cuando se piden a propósito | En construcción |
+| `generator` | Genera contraseñas y códigos de recuperación con bytes aleatorios del sistema operativo, sin sesgo entre caracteres | En construcción |
+| `secret` | Los secretos: la contraseña de cada cuenta, la contraseña maestra y el código de recuperación. No se muestran al imprimirlos, se borran de la memoria al soltarlos y solo se entregan cuando se piden a propósito | En construcción |
 | `crypto` | Cifra con XChaCha20-Poly1305 y saca una llave de la contraseña maestra con Argon2id. Los bytes de las llaves no salen de este módulo | En construcción |
-| `vault` | Guarda entradas de varios tipos (hoy, cuentas) en un archivo cifrado, protegido por candados que se abren con la contraseña maestra, y las borra de la memoria al soltarlas. El servicio de cada cuenta se guarda como la etiqueta del dueño de la web o la app, para no rellenar nunca en una página falsa | En construcción |
+| `vault` | Guarda entradas de varios tipos (hoy, cuentas) en un archivo cifrado, protegido por candados que se abren con la contraseña maestra o con el código de recuperación, y las borra de la memoria al soltarlas. El servicio de cada cuenta se guarda como la etiqueta del dueño de la web o la app, para no rellenar nunca en una página falsa | En construcción |
 
 Por qué se organizó así, y qué alternativas se descartaron, está en
 [`docs/decisiones/0002-estructura-de-modulos.md`](docs/decisiones/0002-estructura-de-modulos.md).
@@ -161,6 +169,8 @@ y cómo es su archivo, en
 [`docs/decisiones/0010-el-archivo-de-la-boveda.md`](docs/decisiones/0010-el-archivo-de-la-boveda.md).
 Qué es cada pieza de la bóveda, cómo se relaciona con las demás y por qué se llama así, en
 [`docs/decisiones/0011-las-entidades-y-sus-nombres.md`](docs/decisiones/0011-las-entidades-y-sus-nombres.md).
+Cómo se recupera el acceso y cómo protegen la bóveda el chip del móvil y la huella, en
+[`docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md`](docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md).
 
 ## Probar la app de Android
 
