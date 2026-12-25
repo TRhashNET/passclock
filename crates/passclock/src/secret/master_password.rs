@@ -45,6 +45,18 @@ const NON_ASCII_SPACES: [char; 16] = [
 
 /// # Uso
 ///
+/// ¿Cuántos caracteres tiene, como mínimo, una contraseña maestra?
+///
+/// Ocho. Según la decisión 0012, el chip impide probar contraseñas fuera del móvil, y este mínimo
+/// frena a quien las prueba en él.
+///
+/// También se comprueba al abrir la bóveda. Si algún día sube, quien tenga una contraseña maestra
+/// más corta dejará de poder entrar con ella, así que antes habrá que separar los dos momentos:
+/// elegirla y escribirla para abrir.
+pub const MIN_MASTER_PASSWORD_LENGTH: usize = 8;
+
+/// # Uso
+///
 /// ¿Cómo se guarda la contraseña maestra mientras se usa?
 ///
 /// Ya preparada, dentro de un `Secret`, que la borra de la memoria al soltarse y la oculta al
@@ -66,12 +78,11 @@ impl MasterPassword {
     /// 2. Se cambian los espacios raros por el espacio normal.
     /// 3. Se aplica la forma de normalización NFC de Unicode, para que una «ñ» escrita en
     ///    cualquier teclado quede siempre igual.
+    /// 4. Se comprueba que, ya preparada, tenga al menos [`MIN_MASTER_PASSWORD_LENGTH`] caracteres.
     ///
-    /// Es la única forma de obtener una `MasterPassword`, así que ninguna puede quedar sin
-    /// preparar.
+    /// Es la única forma de obtener una `MasterPassword`, así que ninguna puede quedar sin preparar
+    /// ni ser más corta que el mínimo.
     ///
-    /// No comprueba su longitud: eso se decide al crear o cambiar la contraseña maestra, no cada
-    /// vez que se escribe para abrir la bóveda.
     ///
     /// # Parámetros
     ///
@@ -82,6 +93,7 @@ impl MasterPassword {
     /// - [`SecretError::ControlCharacter`] si el texto lleva caracteres de control, como el
     ///   tabulador o el salto de línea.
     /// - [`SecretError::Empty`] si, ya preparado, el texto está vacío o solo tiene espacios.
+    /// - [`SecretError::TooShort`] si, ya preparado, el texto no llega a [`MIN_MASTER_PASSWORD_LENGTH`] caracteres.
     ///
     /// # Return
     ///
@@ -121,7 +133,13 @@ impl MasterPassword {
         //    solo con espacios.
         let secret: Secret = Secret::new(normalized)?;
 
-        // 6. Devolver la contraseña maestra preparada.
+        // 6. Comprobar que cumple con la longitud mínima. Se cuentan caracteres y no bytes.
+        let character_count: usize = secret.expose().chars().count();
+        if character_count < MIN_MASTER_PASSWORD_LENGTH {
+            return Err(SecretError::TooShort);
+        }
+
+        // 7. Devolver la contraseña maestra preparada.
         Ok(Self { secret })
     }
 

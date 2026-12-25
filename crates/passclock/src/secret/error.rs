@@ -18,4 +18,17 @@ pub enum SecretError {
     /// El secreto lleva caracteres de control, como el tabulador o el salto de línea. Solo se
     /// comprueba en la contraseña maestra.
     ControlCharacter,
+
+    /// El código de recuperación está mal escrito: no tiene 64 caracteres, o alguno no es
+    /// hexadecimal.
+    InvalidRecoveryCode,
+
+    /// El secreto tiene menos caracteres de los permitidos.
+    TooShort,
+
+    /// El archivo que se cargó no es un archivo de recuperación de PassClock.
+    InvalidRecoveryFile,
+
+    /// El archivo de recuperación tiene una versión que esta app no sabe leer.
+    IncompatibleVersionRecoveryFile,
 }

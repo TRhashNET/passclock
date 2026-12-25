@@ -35,8 +35,8 @@ impl EncryptionKey {
     /// ¿Cómo se convierte en llave un bloque de 32 bytes que ya está protegido?
     ///
     /// Se guarda tal cual, sin copiarlo: los bytes ya vienen dentro de un `Zeroizing`, así que
-    /// siguen borrándose de la memoria al soltarse. La usa `derive_key`, que calcula los bytes con
-    /// Argon2id.
+    /// siguen borrándose de la memoria al soltarse. /// La usan `derive_key` y los
+    /// candados que consiguen sus 32 bytes por otro camino.
     ///
     /// # Parámetros
     ///
@@ -45,7 +45,7 @@ impl EncryptionKey {
     /// # Return
     ///
     /// La llave.
-    pub(super) fn new(bytes: Zeroizing<[u8; 32]>) -> Self {
+    pub(crate) fn new(bytes: Zeroizing<[u8; 32]>) -> Self {
         Self { bytes }
     }
 

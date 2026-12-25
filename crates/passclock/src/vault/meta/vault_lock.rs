@@ -6,11 +6,12 @@
 //! Aquí viven el candado, sus tipos y la credencial que presenta la persona para abrirlo.
 
 mod master_password;
+mod recovery_code;
 
 use serde::{Deserialize, Serialize};
 
 use crate::crypto::{Argon2idSettings, CryptoError, EncryptedData, EncryptionKey};
-use crate::secret::MasterPassword;
+use crate::secret::{MasterPassword, RecoveryCode};
 
 /// # Uso
 ///
@@ -46,6 +47,9 @@ enum VaultLockType {
         /// Los ajustes de Argon2id con los que se creó el candado.
         settings: Argon2idSettings,
     },
+
+    /// Candado de código de recuperación: su llave sale al leer el código de recuperacion.
+    RecoveryCode,
 }
 
 /// # Uso
@@ -60,6 +64,8 @@ enum VaultLockType {
 pub enum VaultCredential {
     /// La contraseña maestra que escribió la persona, ya preparada.
     MasterPassword(MasterPassword),
+    /// El código de recuperación que escribió la persona, ya preparado.
+    RecoveryCode(RecoveryCode),
 }
 
 impl VaultLock {
@@ -101,6 +107,9 @@ impl VaultLock {
             VaultCredential::MasterPassword(master_password) => {
                 master_password::create_lock_key(&master_password)?
             }
+            VaultCredential::RecoveryCode(recovery_code) => {
+                recovery_code::create_lock_key(&recovery_code)
+            }
         };
 
         // 2. Cifrar la llave de la bóveda con la llave del candado (key wrapping).
@@ -140,6 +149,8 @@ impl VaultLock {
     ///   el candado.
     /// - [`CryptoError::InvalidKey`] si lo descifrado no mide 32 bytes. No debería ocurrir
     ///   nunca: es un fallo del programa.
+    /// - [`CryptoError::NoCredentialMatch`] si la credencial no es del tipo que abre este candado.
+    ///   Quien llama lo comprueba antes con `matches_credential`, así que no debería ocurrir.
     ///
     /// # Return
     ///
@@ -148,12 +159,21 @@ impl VaultLock {
         &self,
         credential: VaultCredential,
     ) -> Result<EncryptionKey, CryptoError> {
-        // 1. Calcular otra vez la llave del candado, según su tipo.
-        let lock_key: EncryptionKey = match (&self.vault_lock_type, credential) {
-            (
-                VaultLockType::MasterPassword { salt, settings },
-                VaultCredential::MasterPassword(master_password),
-            ) => master_password::calculate_lock_key(&master_password, salt, settings)?,
+        // 1. Calcular otra vez la llave del candado, según su tipo. Cada rama pide la credencial
+        //    que le corresponde y rechaza cualquier otra.
+        let lock_key: EncryptionKey = match &self.vault_lock_type {
+            VaultLockType::MasterPassword { salt, settings } => {
+                let VaultCredential::MasterPassword(master_password) = credential else {
+                    return Err(CryptoError::NoCredentialMatch);
+                };
+                master_password::calculate_lock_key(&master_password, salt, settings)?
+            }
+            VaultLockType::RecoveryCode => {
+                let VaultCredential::RecoveryCode(recovery_code) = credential else {
+                    return Err(CryptoError::NoCredentialMatch);
+                };
+                recovery_code::calculate_lock_key(&recovery_code)
+            }
         };
 
         // 2. Descifrar la llave de la bóveda con la llave del candado.
@@ -182,6 +202,9 @@ impl VaultLock {
         match &self.vault_lock_type {
             VaultLockType::MasterPassword { .. } => {
                 matches!(credential, VaultCredential::MasterPassword(_))
+            }
+            VaultLockType::RecoveryCode => {
+                matches!(credential, VaultCredential::RecoveryCode(_))
             }
         }
     }
