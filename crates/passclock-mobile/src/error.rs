@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use passclock::generator::{GeneratePasswordError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
+use passclock::generator::{GeneratorError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
 use passclock::secret::SecretError;
 use passclock::vault::{
     CryptoError, FileError, ServiceError, VaultEntryError, VaultEntryField, VaultError,
@@ -163,14 +163,14 @@ impl fmt::Display for MobileError {
     }
 }
 
-/// Implementación de `From<GeneratePasswordError>` para `MobileError`, para traducir los errores
+/// Implementación de `From<GeneratorError>` para `MobileError`, para traducir los errores
 /// del generador de contraseñas a errores que el puente pueda devolver a las apps.
-impl From<GeneratePasswordError> for MobileError {
-    fn from(error: GeneratePasswordError) -> Self {
+impl From<GeneratorError> for MobileError {
+    fn from(error: GeneratorError) -> Self {
         match error {
-            GeneratePasswordError::InvalidLength(_) => MobileError::InvalidPasswordLengthError,
-            GeneratePasswordError::OsError(_) => MobileError::PasswordGenerationError,
-            GeneratePasswordError::TooManyRejections => MobileError::PasswordGenerationError,
+            GeneratorError::InvalidLength(_) => MobileError::InvalidPasswordLengthError,
+            GeneratorError::OsError(_) => MobileError::PasswordGenerationError,
+            GeneratorError::TooManyRejections => MobileError::PasswordGenerationError,
         }
     }
 }
