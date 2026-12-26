@@ -86,6 +86,10 @@ que en la introducción.
   resultado, así que la llave del candado no se guarda: se calcula otra vez al abrir. Además,
   devuelve justo los 32 bytes que hacen falta. No es un cifrado ni tiene camino de vuelta, y no lo
   necesita, porque crear y abrir repiten el mismo cálculo.
+- **El núcleo no sabe qué chip hay detrás.** Entrega 32 bytes y recibe otros 32. Cada app usa el
+  chip de su sistema y cumple dos reglas: los mismos bytes de entrada dan siempre los mismos de
+  salida, y la llave no sale del chip. HMAC-SHA256 es la forma de hacerlo en Android; en otro
+  sistema puede ser otra operación, que se decide y se comprueba al hacer esa app.
 - **La llave del chip no llega nunca a la app.** Android la guarda cifrada, y solo se descifra
   dentro de la zona segura del procesador, o en un chip aparte si el móvil lo tiene.
 - **La llave de la contraseña maestra no exige la huella**, así que cambiar las huellas o el bloqueo
@@ -104,6 +108,10 @@ que en la introducción.
 - **El candado guarda un número al azar, y su llave es el HMAC de ese número con la llave del
   chip.** El número va a la vista, como la sal: sin el chip y sin la huella no sirve de nada. Es la
   misma operación que en la contraseña maestra, con otra llave.
+- **Hasta dónde llega el núcleo.** Garantiza que, sin la llave exacta, el candado de la huella no se
+  abre. No puede saber de dónde salió esa llave: que el chip exija la huella lo garantiza cada app
+  al crearla, y se prueba en un aparato real pidiendo el cálculo sin poner el dedo. El chip tiene
+  que negarse.
 - **Si se añade una huella nueva al móvil, el candado de la huella deja de servir.** Android
   inutiliza la llave del chip, para que quien conozca el PIN no pueda añadir su dedo y entrar. La
   app quita ese candado, explica por qué, pide la contraseña maestra y ofrece activar la huella otra
