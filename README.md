@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo-passclock.svg" width="104" alt="Logo de passclock">
+  <img src="docs/assets/logo/logo-passclock.svg" width="104" alt="Logo de passclock">
 </p>
 
 <h1 align="center">passclock</h1>
@@ -128,8 +128,12 @@ passclock/
 ├── android/                     la app de Android, un proyecto de Android Studio
 └── docs/
     ├── CONTRIBUTING.md          ramas, commits y versiones
+    ├── el-puente.md             qué puede pedir la app y qué pasa por dentro, con sus mapas
     ├── decisiones/              qué se eligió y por qué, con las alternativas descartadas
-    └── assets/                  el logo y el diagrama ER
+    └── assets/                  las imágenes de la documentación
+        ├── logo/                el logo de passclock
+        ├── boveda/              las entidades de la bóveda: el diagrama ER
+        └── puente/              el mapa del puente y sus cinco recorridos
 ```
 
 ### Cómo se organiza el código
@@ -171,6 +175,9 @@ Qué es cada pieza de la bóveda, cómo se relaciona con las demás y por qué s
 [`docs/decisiones/0011-las-entidades-y-sus-nombres.md`](docs/decisiones/0011-las-entidades-y-sus-nombres.md).
 Cómo se recupera el acceso y cómo protegen la bóveda el chip del móvil y la huella, en
 [`docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md`](docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md).
+
+Todo lo que la app puede pedirle al núcleo, y lo que pasa por dentro en cada caso, función por
+función, está dibujado en [`docs/el-puente.md`](docs/el-puente.md).
 
 ## Probar la app de Android
 

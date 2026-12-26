@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1890" height="2422" viewBox="0 0 1890 2422" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">PassClock · Mapa del puente</title>
+<desc id="descripcion">Las funciones del puente, qué recibe y devuelve cada una, a qué función del núcleo llama y cuáles usan el chip o el archivo de la bóveda.</desc>
+<defs><marker id="a7C8891" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.8 L 9.5 5 L 0 9.2 z" fill="#7C8891"/></marker><marker id="aEE72B8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.8 L 9.5 5 L 0 9.2 z" fill="#EE72B8"/></marker><marker id="a3CC7D6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.8 L 9.5 5 L 0 9.2 z" fill="#3CC7D6"/></marker><marker id="aFF6161" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.8 L 9.5 5 L 0 9.2 z" fill="#FF6161"/></marker></defs>
+<rect width="1890" height="2422" fill="#0E1316"/>
+<text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="34" font-weight="700" fill="#EEF2F4" text-anchor="start">Mapa del puente</text>
+<text x="40" y="98" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Todo lo que la app puede pedirle a PassClock pasa por una función del puente, como los endpoints de una API.</text>
+<text x="40" y="122" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Cada una recibe datos de Kotlin, los traduce y llama a una sola función del núcleo.</text>
+<path d="M 40 168 L 82 168" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<text x="98" y="173" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Quién llama a quién</text>
+<path d="M 270 168 L 312 168" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aEE72B8)"/>
+<text x="328" y="173" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Usa el chip del móvil</text>
+<path d="M 510 168 L 552 168" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a3CC7D6)"/>
+<text x="568" y="173" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Usa el archivo de la bóveda</text>
+<rect x="790" y="157" width="42" height="22" rx="5" fill="none" stroke="#7C8891" stroke-width="1.6" stroke-dasharray="2 5"/>
+<text x="848" y="173" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Todavía por hacer</text>
+<path d="M 1010 168 L 1052 168" fill="none" stroke="#FF6161" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 7"/>
+<text x="1068" y="173" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Límite de confianza: lo de fuera no lo controla PassClock</text>
+<rect x="226" y="236" width="1394" height="2146" rx="18" fill="none" stroke="#FF6161" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="252" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="700" fill="#FF6161" text-anchor="start">PassClock</text>
+<text x="356" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="400" fill="#A9B4BC" text-anchor="start">Las tres partes van juntas en la misma app instalada.</text>
+<rect x="248" y="298" width="228" height="2058" rx="14" fill="#12181C" stroke="#5AA2F7" stroke-width="1.2"/>
+<text x="266" y="332" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700" fill="#5AA2F7" text-anchor="start">App</text>
+<text x="266" y="355" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Kotlin</text>
+<rect x="512" y="298" width="518" height="2058" rx="14" fill="#12181C" stroke="#F5B84A" stroke-width="1.2"/>
+<text x="530" y="332" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700" fill="#F5B84A" text-anchor="start">Puente</text>
+<text x="530" y="355" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Rust · passclock-mobile</text>
+<rect x="1066" y="298" width="448" height="2058" rx="14" fill="#12181C" stroke="#63C982" stroke-width="1.2"/>
+<text x="1084" y="332" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="700" fill="#63C982" text-anchor="start">Núcleo</text>
+<text x="1084" y="355" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Rust · passclock</text>
+<path d="M 1536 476 L 1536 2278.0 L 1503 2278.0" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aEE72B8)"/>
+<path d="M 1500 476 L 1536 476" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1536" cy="476" r="4.5" fill="#EE72B8"/>
+<path d="M 1500 572 L 1536 572" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1536" cy="572" r="4.5" fill="#EE72B8"/>
+<path d="M 1500 712 L 1536 712" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1536" cy="712" r="4.5" fill="#EE72B8"/>
+<path d="M 1500 904 L 1536 904" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1536" cy="904" r="4.5" fill="#EE72B8"/>
+<path d="M 1576 442 L 1576 1394" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1500 442 L 1576 442" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 442 L 1576 442" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="442" r="4.5" fill="#3CC7D6"/>
+<path d="M 1500 538 L 1576 538" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 538 L 1576 538" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="538" r="4.5" fill="#3CC7D6"/>
+<path d="M 1500 678 L 1576 678" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 678 L 1576 678" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="678" r="4.5" fill="#3CC7D6"/>
+<path d="M 1500 774 L 1576 774" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 774 L 1576 774" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="774" r="4.5" fill="#3CC7D6"/>
+<path d="M 1500 870 L 1576 870" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 870 L 1576 870" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="870" r="4.5" fill="#3CC7D6"/>
+<path d="M 1500 1010 L 1576 1010" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 1010 L 1576 1010" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="1010" r="4.5" fill="#3CC7D6"/>
+<path d="M 1500 1298 L 1576 1298" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 1298 L 1576 1298" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="1298" r="4.5" fill="#3CC7D6"/>
+<path d="M 1500 1394 L 1576 1394" fill="none" stroke="#0E1316" stroke-width="9"/>
+<path d="M 1500 1394 L 1576 1394" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1576" cy="1394" r="4.5" fill="#3CC7D6"/>
+<path d="M 1576 918.0 L 1686 918.0" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a3CC7D6)"/>
+<text x="528" y="400" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#F5B84A" text-anchor="start">La bóveda</text>
+<text x="528" y="636" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#F5B84A" text-anchor="start">Los candados</text>
+<text x="528" y="968" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#F5B84A" text-anchor="start">Las entradas</text>
+<text x="528" y="1588" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#F5B84A" text-anchor="start">Los generadores</text>
+<text x="528" y="1824" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#F5B84A" text-anchor="start">El código de recuperación</text>
+<rect x="262" y="418" width="200" height="1698" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6"/>
+<text x="362.0" y="1245.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="700" fill="#EEF2F4" text-anchor="middle">Pantallas</text>
+<text x="362.0" y="1273.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="middle">Llaman a las funciones</text>
+<text x="362.0" y="1294.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="middle">del puente como si</text>
+<text x="362.0" y="1315.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="middle">fueran de Kotlin.</text>
+<path d="M 462 459.0 L 522 459.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 459.0 L 1076 459.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="418" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="445" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">VaultBridge::new</text>
+<text x="542" y="467" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="467" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">master_password, recovery_code, path, mobile_device_chip</text>
+<text x="542" y="487" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="487" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">la bóveda, abierta</text>
+<rect x="1080" y="418" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="448" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::new</text>
+<text x="1096" y="476" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Crea la bóveda con sus dos candados.</text>
+<text x="1486" y="447" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">guarda</text>
+<text x="1486" y="481" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#EE72B8" text-anchor="end">chip</text>
+<path d="M 462 555.0 L 522 555.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 555.0 L 1076 555.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="514" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="541" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">VaultBridge::open</text>
+<text x="542" y="563" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="563" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">credential, path, mobile_device_chip</text>
+<text x="542" y="583" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="583" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">la bóveda, abierta</text>
+<rect x="1080" y="514" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="544" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::open</text>
+<text x="1096" y="572" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Abre un candado y descifra las entradas.</text>
+<text x="1486" y="543" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">lee</text>
+<text x="1486" y="577" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#EE72B8" text-anchor="end">chip</text>
+<path d="M 462 695.0 L 522 695.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 695.0 L 1076 695.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="654" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="681" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">add_vault_lock</text>
+<text x="542" y="703" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="703" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">credential, mobile_device_chip</text>
+<text x="542" y="723" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="723" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">nada</text>
+<rect x="1080" y="654" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="684" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::add_vault_lock</text>
+<text x="1096" y="712" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Añade un candado opcional, como la huella.</text>
+<text x="1486" y="683" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">guarda</text>
+<text x="1486" y="717" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#EE72B8" text-anchor="end">chip</text>
+<path d="M 462 791.0 L 522 791.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 791.0 L 1076 791.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="750" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="777" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">remove_vault_lock</text>
+<text x="542" y="799" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="799" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">credential</text>
+<text x="542" y="819" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="819" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">nada</text>
+<rect x="1080" y="750" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="780" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::remove_vault_lock</text>
+<text x="1096" y="808" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Quita un candado opcional.</text>
+<text x="1486" y="779" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">guarda</text>
+<path d="M 462 887.0 L 522 887.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 887.0 L 1076 887.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="846" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="873" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">recover_access</text>
+<text x="542" y="895" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="895" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">recovery, mobile_device_chip</text>
+<text x="542" y="915" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="915" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">nada</text>
+<rect x="1080" y="846" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="876" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::recover_access</text>
+<text x="1096" y="904" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Cambia la contraseña maestra y el código.</text>
+<text x="1486" y="875" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">guarda</text>
+<text x="1486" y="909" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#EE72B8" text-anchor="end">chip</text>
+<path d="M 462 1027.0 L 522 1027.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1027.0 L 1076 1027.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="986" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1013" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">create_entry</text>
+<text x="542" y="1035" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1035" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">CreateVaultEntryDto</text>
+<text x="542" y="1055" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1055" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">el id de la entrada</text>
+<rect x="1080" y="986" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1016" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::create_entry</text>
+<text x="1096" y="1044" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Comprueba la entrada y la añade.</text>
+<text x="1486" y="1015" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">guarda</text>
+<path d="M 462 1123.0 L 522 1123.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1123.0 L 1076 1123.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1082" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1109" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">list_entries</text>
+<text x="542" y="1131" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1131" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">nada</text>
+<text x="542" y="1151" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1151" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">lista de ListVaultEntryDto</text>
+<rect x="1080" y="1082" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1112" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::list_entries</text>
+<text x="1096" y="1140" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Da todas las entradas.</text>
+<path d="M 462 1219.0 L 522 1219.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1219.0 L 1076 1219.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1178" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1205" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">get_entry</text>
+<text x="542" y="1227" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1227" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">id</text>
+<text x="542" y="1247" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1247" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">GetVaultEntryDto, sin contraseña</text>
+<rect x="1080" y="1178" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1208" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::get_entry</text>
+<text x="1096" y="1236" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Busca una entrada por su id.</text>
+<path d="M 462 1315.0 L 522 1315.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1315.0 L 1076 1315.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1274" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1301" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">update_entry</text>
+<text x="542" y="1323" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1323" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">id, UpdateVaultEntryDto</text>
+<text x="542" y="1343" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1343" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">nada</text>
+<rect x="1080" y="1274" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1304" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::update_entry</text>
+<text x="1096" y="1332" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Cambia solo los datos que llegan.</text>
+<text x="1486" y="1303" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">guarda</text>
+<path d="M 462 1411.0 L 522 1411.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1411.0 L 1076 1411.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1370" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1397" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">delete_entry</text>
+<text x="542" y="1419" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1419" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">id</text>
+<text x="542" y="1439" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1439" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">nada</text>
+<rect x="1080" y="1370" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1400" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::delete_entry</text>
+<text x="1096" y="1428" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Quita la entrada.</text>
+<text x="1486" y="1399" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#3CC7D6" text-anchor="end">guarda</text>
+<path d="M 462 1507.0 L 522 1507.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1507.0 L 1076 1507.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1466" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1493" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">expose_secrets</text>
+<text x="542" y="1515" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1515" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">id</text>
+<text x="542" y="1535" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1535" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">los secretos, en claro</text>
+<rect x="1080" y="1466" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1496" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::get_entry</text>
+<text x="1096" y="1524" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Busca la entrada; el puente saca sus secretos.</text>
+<path d="M 462 1647.0 L 522 1647.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1647.0 L 1076 1647.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1606" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1633" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">generate_password</text>
+<text x="542" y="1655" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1655" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">length</text>
+<text x="542" y="1675" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1675" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">la contraseña</text>
+<rect x="1080" y="1606" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1636" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">generator::generate_password</text>
+<text x="1096" y="1664" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Genera una contraseña al azar.</text>
+<path d="M 462 1743.0 L 522 1743.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1743.0 L 1076 1743.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1702" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1729" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">generate_recovery_code</text>
+<text x="542" y="1751" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1751" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">nada</text>
+<text x="542" y="1771" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1771" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">el código de recuperación</text>
+<rect x="1080" y="1702" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1732" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">generator::generate_recovery_code</text>
+<text x="1096" y="1760" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Genera un código de recuperación al azar.</text>
+<path d="M 462 1883.0 L 522 1883.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1883.0 L 1076 1883.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1842" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1869" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">recovery_code_to_file_text</text>
+<text x="542" y="1891" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1891" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">recovery_code</text>
+<text x="542" y="1911" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="1911" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">el texto de passclock.txt</text>
+<rect x="1080" y="1842" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1872" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">RecoveryCode::to_file_text</text>
+<text x="1096" y="1900" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Escribe el código en el texto de su archivo.</text>
+<path d="M 462 1979.0 L 522 1979.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 1979.0 L 1076 1979.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="1938" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="1965" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">recovery_code_from_file_text</text>
+<text x="542" y="1987" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="1987" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">file_text</text>
+<text x="542" y="2007" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="2007" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">el código de recuperación</text>
+<rect x="1080" y="1938" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="1968" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">RecoveryCode::from_file_text</text>
+<text x="1096" y="1996" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Saca el código del texto de su archivo.</text>
+<path d="M 462 2075.0 L 522 2075.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<path d="M 1016 2075.0 L 1076 2075.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="526" y="2034" width="490" height="82" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="2061" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="start">confirm_recovery_code_saved</text>
+<text x="542" y="2083" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">recibe</text>
+<text x="608" y="2083" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">recovery_code, typed</text>
+<text x="542" y="2103" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#F5B84A" text-anchor="start">devuelve</text>
+<text x="608" y="2103" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">si coincide o no</text>
+<rect x="1080" y="2034" width="420" height="82" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="2064" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">RecoveryCode::confirm_saved</text>
+<text x="1096" y="2092" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Compara los 8 últimos caracteres.</text>
+<text x="528" y="2178" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#EE72B8" text-anchor="start">El camino al revés: el núcleo llama a la app</text>
+<text x="528" y="2202" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Solo ocurre con el chip: Kotlin sabe hablar con él, y Rust no.</text>
+<rect x="1080" y="2226" width="420" height="104" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
+<text x="1096" y="2256" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">DeviceChip</text>
+<text x="1096" y="2282" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Pide un cálculo: entrega 32 bytes y recibe</text>
+<text x="1096" y="2303" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">otros 32, la llave del candado.</text>
+<rect x="526" y="2226" width="490" height="104" rx="10" fill="#292213" stroke="#F5B84A" stroke-width="1.6"/>
+<text x="542" y="2256" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="16.5" font-weight="700" fill="#EEF2F4" text-anchor="start">DeviceChipBridge</text>
+<text x="542" y="2282" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Traduce la petición para Kotlin, y comprueba que</text>
+<text x="542" y="2303" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="start">vuelven 32 bytes.</text>
+<rect x="262" y="2226" width="200" height="104" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6" stroke-dasharray="2 5"/>
+<text x="278" y="2256" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">MobileDeviceChip</text>
+<text x="278" y="2282" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Habla con el chip.</text>
+<text x="278" y="2303" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Por hacer.</text>
+<path d="M 1080 2278.0 L 1020 2278.0" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aEE72B8)"/>
+<path d="M 526 2278.0 L 466 2278.0" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aEE72B8)"/>
+<path d="M 262 2278.0 L 188 2278.0" fill="none" stroke="#EE72B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aEE72B8)"/>
+<rect x="40" y="1215.0" width="144" height="104" rx="6" fill="#1A2126" stroke="#7C8891" stroke-width="1.6"/>
+<text x="112.0" y="1259.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700" fill="#EEF2F4" text-anchor="middle">Persona</text>
+<text x="112.0" y="1285.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400" fill="#A9B4BC" text-anchor="middle">Usa la app</text>
+<path d="M 184 1267.0 L 258 1267.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
+<rect x="40" y="2226" width="144" height="104" rx="6" fill="#2C1524" stroke="#EE72B8" stroke-width="1.6"/>
+<text x="112.0" y="2258" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700" fill="#EEF2F4" text-anchor="middle">Chip</text>
+<text x="112.0" y="2284" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="middle">Calcula con una</text>
+<text x="112.0" y="2304" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="middle">llave que no sale.</text>
+<rect x="1690" y="856.0" width="160" height="124.0" fill="#10282C"/>
+<path d="M 1690 856.0 L 1850 856.0" fill="none" stroke="#3CC7D6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1690 980.0 L 1850 980.0" fill="none" stroke="#3CC7D6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1770.0" y="894.0" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="middle">vault.trhn</text>
+<text x="1770.0" y="920.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="middle">El archivo de la</text>
+<text x="1770.0" y="940.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="middle">bóveda, cifrado,</text>
+<text x="1770.0" y="960.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="middle">en el móvil.</text>
+</svg>

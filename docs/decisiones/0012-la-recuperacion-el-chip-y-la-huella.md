@@ -62,6 +62,10 @@ móvil toma la forma de un archivo, el archivo de recuperación, o de un papel.
   últimos grupos. Android no dice si un envío terminó bien, y así se descubre en el momento, no el
   día que haga falta. Funciona igual con el archivo y con el papel.
 
+  Lo que escribe se compara con el crate `ctutils`, de RustCrypto, que mira siempre todos los
+  caracteres. Así, lo que tarda la comparación no dice cuántos coinciden. PassClock ya lo llevaba
+  dentro, porque lo usan los crates de cifrado.
+
 ### Recuperar el acceso
 
 La persona dice que olvidó la contraseña maestra, carga el archivo o escribe el código, y elige una
