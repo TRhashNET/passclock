@@ -5,7 +5,7 @@
 //! Abre la bóveda con otra credencial, como el código de recuperación, y elige una contraseña
 //! maestra nueva. Aquí viven las formas de recuperar el acceso y la función que cambia los candados.
 
-use super::{Vault, VaultCredential, VaultError};
+use super::{DeviceChip, Vault, VaultCredential, VaultError};
 use crate::secret::{MasterPassword, RecoveryCode};
 
 /// # Uso
@@ -44,15 +44,22 @@ impl Vault {
     ///
     /// - `recovery`: la forma de recuperar el acceso, con sus credenciales nuevas, ver
     ///   [`RecoveryAccess`].
+    /// - `device_chip`: el chip del aparato, que entrega la app. El candado nuevo de la contraseña
+    ///   maestra queda atado a él.
     ///
     /// # Errores
     ///
-    /// - [`VaultError::CryptoFailed`] si no se pudo crear un candado o cifrar la bóveda.
+    /// - [`VaultError::CryptoFailed`] si no se pudo crear un candado, por ejemplo porque falló el
+    ///   chip, o si no se pudo cifrar la bóveda.
     /// - [`VaultError::FileFailed`] si no se pudo guardar la bóveda en el disco.
     ///
     /// En los dos casos, la bóveda se queda con los candados de antes, y el código con el que la
     /// persona entró sigue sirviendo.
-    pub fn recover_access(&mut self, recovery: RecoveryAccess) -> Result<(), VaultError> {
+    pub fn recover_access(
+        &mut self,
+        recovery: RecoveryAccess,
+        device_chip: &dyn DeviceChip,
+    ) -> Result<(), VaultError> {
         // 1. Preparar las credenciales nuevas segun la forma de recuperar el acceso.
         let credentials: Vec<VaultCredential> = match recovery {
             RecoveryAccess::RecoveryCode {
@@ -67,6 +74,6 @@ impl Vault {
         };
 
         // 2. Cambiar los candados de la bóveda por los de esas credenciales nuevas.
-        self.replace_vault_locks(credentials)
+        self.replace_vault_locks(credentials, device_chip)
     }
 }

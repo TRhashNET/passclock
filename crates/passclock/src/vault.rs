@@ -22,7 +22,7 @@ use crate::secret::{MasterPassword, RecoveryCode};
 use content::VaultContent;
 use meta::{VaultLock, VaultMeta};
 
-pub use crate::crypto::CryptoError;
+pub use crate::crypto::{CryptoError, DeviceChip, DeviceChipKey};
 pub use entry::{
     Account, CreateAccountDto, CreateVaultEntryDto, CreateVaultEntryTypeDto, Platform, Service,
     ServiceError, UpdateAccountDto, UpdateVaultEntryDto, UpdateVaultEntryTypeDto, VaultEntry,
@@ -76,6 +76,8 @@ impl Vault {
     ///   y se borra de la memoria en cuanto se crea su candado.
     /// - `path`: la ruta completa del archivo `.trhn` donde se guardará la bóveda. No puede haber
     ///   ya ningún archivo en ella.
+    /// - `device_chip`: el chip del aparato, que entrega la app. El candado de la contraseña maestra
+    ///   queda atado a él; el de recuperación, no.
     ///
     /// # Errores
     ///
@@ -84,7 +86,9 @@ impl Vault {
     /// - [`VaultError::CryptoFailed`] con [`CryptoError::OsError`] si el sistema operativo no pudo
     ///   entregar bytes al azar para la llave, la sal o el nonce.
     /// - [`VaultError::CryptoFailed`] con [`CryptoError::KeyDerivationFailed`] si Argon2id no pudo
-    ///   sacar la llave del candado. Con los ajustes fijos de passclock no debería ocurrir nunca.
+    ///   derivar la contraseña maestra. Con los ajustes fijos de passclock no debería ocurrir nunca.
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::ChipKeyLost`] o
+    ///   [`CryptoError::ChipFailed`] si el chip del aparato no pudo hacer su cálculo.
     /// - [`VaultError::FileFailed`] con otro [`FileError`] si no se pudo comprobar la ruta,
     ///   convertir la bóveda a CBOR o escribirla en el disco.
     ///
@@ -95,6 +99,7 @@ impl Vault {
         master_password: MasterPassword,
         recovery_code: RecoveryCode,
         path: PathBuf,
+        device_chip: &dyn DeviceChip,
     ) -> Result<Self, VaultError> {
         // 1. Comprobar que no hay ya un archivo en la ruta, para no sustituir una bóveda existente.
         file::check_path(&path)?;
@@ -106,13 +111,13 @@ impl Vault {
         let master_password_credential: VaultCredential =
             VaultCredential::MasterPassword(master_password);
         let master_password_lock: VaultLock =
-            VaultLock::create_vault_lock(&vault_key, master_password_credential)?;
+            VaultLock::create_vault_lock(&vault_key, master_password_credential, device_chip)?;
 
         // 4. Crear el candado del código de recuperación.
         let recovery_code_credential: VaultCredential =
             VaultCredential::RecoveryCode(recovery_code);
         let recovery_code_lock: VaultLock =
-            VaultLock::create_vault_lock(&vault_key, recovery_code_credential)?;
+            VaultLock::create_vault_lock(&vault_key, recovery_code_credential, device_chip)?;
 
         // 5. Armar la bóveda con los dos candados.
         let vault: Vault = Self {
@@ -133,73 +138,117 @@ impl Vault {
 
     /// # Uso
     ///
-    /// ¿Cómo se cambian uno o varios candados de la bóveda?
+    /// ¿Cómo se añade un candado a una bóveda abierta?
     ///
-    /// Se cambian de acuerdo con los siguientes pasos:
+    /// Se añade de acuerdo con los siguientes pasos:
     ///
-    /// 1. Se copia la lista de candados de la bóveda, para no tocar la original hasta que todos los
-    ///    nuevos estén listos.
-    /// 2. Por cada credencial, se busca en la copia el candado de su mismo tipo, se crea uno nuevo
-    ///    con ella y se pone en su lugar.
-    /// 3. Se pone en la bóveda la lista nueva, y se aparta la de antes.
-    /// 4. Se guarda la bóveda en el disco, una sola vez. Si no se puede, se vuelve a poner la lista
-    ///    de antes. Sin ese paso, los candados nuevos seguirían en la memoria y llegarían al disco
-    ///    con el siguiente guardado, sin que la persona lo supiera.
+    /// 1. Se comprueba que la bóveda no tiene ya un candado de ese tipo.
+    /// 2. Se crea el candado con la credencial, y guarda una copia cifrada de la llave de la bóveda.
+    /// 3. Se añade a una copia de la lista de candados.
+    /// 4. Se pone en la bóveda la lista nueva y se guarda en el disco.
     ///
-    /// Así cambian todos o ninguno. La llave de la bóveda es la misma, y las entradas no se tocan.
+    /// Sirve para los candados opcionales, como el de biometría. Los de la contraseña maestra y el
+    /// código de recuperación existen desde que nace la bóveda, así que nunca se añaden.
     ///
-    /// Solo cambia candados que ya existen: no sirve para añadir uno de un tipo que la bóveda no
-    /// tiene.
+    /// Hace falta que la bóveda esté abierta porque el candado guarda su llave, y esa llave solo
+    /// está sin cifrar en la memoria. Quien tenga solo el archivo no puede añadirle un candado suyo.
     ///
     /// # Parámetros
     ///
-    /// - `credentials`: las credenciales nuevas. El tipo de cada una dice qué candado se cambia. Se
-    ///   entregan por valor, y cada una se borra de la memoria en cuanto se crea su candado.
+    /// - `credential`: lo que abrirá el candado nuevo. Su tipo dice qué candado se crea. Se entrega
+    ///   por valor, y se borra de la memoria en cuanto se crea el candado.
+    /// - `device_chip`: el chip del aparato, que entrega la app, para los candados que dependen de
+    ///   él.
     ///
     /// # Errores
     ///
-    /// - [`VaultError::CryptoFailed`] con [`CryptoError::NoCredentialMatch`] si la bóveda no tiene
-    ///   ningún candado del tipo de alguna de las credenciales.
-    /// - [`VaultError::CryptoFailed`] con otro [`CryptoError`] si no se pudo crear un candado o
+    /// - [`VaultError::LockAlreadyExists`] si la bóveda ya tiene un candado de ese tipo.
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::ChipKeyLost`] o
+    ///   [`CryptoError::ChipFailed`] si el chip del aparato no pudo hacer su cálculo.
+    /// - [`VaultError::CryptoFailed`] con otro [`CryptoError`] si no se pudo crear el candado o
     ///   cifrar la bóveda.
     /// - [`VaultError::FileFailed`] si no se pudo guardar la bóveda en el disco.
     ///
     /// En todos los casos, la bóveda se queda con los candados de antes.
-    fn replace_vault_locks(&mut self, credentials: Vec<VaultCredential>) -> Result<(), VaultError> {
-        // 1. Copiar la lista de candados de la bóveda.
+    pub fn add_vault_lock(
+        &mut self,
+        credential: VaultCredential,
+        device_chip: &dyn DeviceChip,
+    ) -> Result<(), VaultError> {
+        // 1. Comprobar que la bóveda no tiene ya un candado de ese tipo.
+        let already_exists: bool = self
+            .meta
+            .vault_locks
+            .iter()
+            .any(|vault_lock| vault_lock.matches_credential(&credential));
+
+        if already_exists {
+            return Err(VaultError::LockAlreadyExists);
+        }
+
+        // 2. Crear el candado nuevo con la credencial.
+        let new_vault_lock: VaultLock =
+            VaultLock::create_vault_lock(&self.meta.vault_key, credential, device_chip)?;
+
+        // 3. Añadirlo a una copia de la lista de candados.
         let mut vault_locks: Vec<VaultLock> = self.meta.vault_locks.clone();
+        vault_locks.push(new_vault_lock);
 
-        // 2. Cambiar en la copia el candado de cada credencial.
-        // el error `CryptoError::NoCredentialMatch` como un `VaultError::CryptoFailed`
-        for credential in credentials {
-            // 2.1. Buscar el candado que coincide con la credencial, si lo hay.
-            let found: Option<usize> = vault_locks
-                .iter()
-                .position(|vault_lock| vault_lock.matches_credential(&credential));
+        // 4. Poner la lista nueva en la bóveda y guardarla.
+        self.save_vault_locks(vault_locks)
+    }
 
-            // 2.2. Quedarse con su posición. Si no hay ninguno de ese tipo, devolver un error.
-            let position: usize = match found {
-                Some(position) => position,
-                None => return Err(CryptoError::NoCredentialMatch.into()),
-            };
-            // 2.3. Crear el candado nuevo con la credencial.
-            let new_vault_lock: VaultLock =
-                VaultLock::create_vault_lock(&self.meta.vault_key, credential)?;
+    /// # Uso
+    ///
+    /// ¿Cómo se quita un candado de una bóveda abierta?
+    ///
+    /// Se quita de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se busca, en una copia de la lista de candados, el que se abre con ese tipo de credencial.
+    /// 2. Se comprueba que no es obligatorio, porque la bóveda no puede quedarse sin él.
+    /// 3. Se quita de la copia.
+    /// 4. Se pone en la bóveda la lista nueva y se guarda en el disco.
+    ///
+    /// Solo se pierde esa forma de abrir la bóveda: su llave, sus entradas y los demás candados
+    /// siguen igual. Quitar un candado no calcula ninguna llave, así que no hace falta el chip.
+    ///
+    /// # Parámetros
+    ///
+    /// - `credential`: su tipo dice qué candado se quita. No se comprueba que sea la correcta,
+    ///   porque la bóveda ya está abierta.
+    ///
+    /// # Errores
+    ///
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::NoCredentialMatch`] si la bóveda no tiene
+    ///   ningún candado de ese tipo.
+    /// - [`VaultError::LockRequired`] si el candado es obligatorio: el de la contraseña maestra o el
+    ///   del código de recuperación.
+    /// - [`VaultError::CryptoFailed`] con otro [`CryptoError`] si no se pudo cifrar la bóveda.
+    /// - [`VaultError::FileFailed`] si no se pudo guardar la bóveda en el disco.
+    ///
+    /// En todos los casos, la bóveda se queda con los candados de antes.
+    pub fn remove_vault_lock(&mut self, credential: VaultCredential) -> Result<(), VaultError> {
+        // 1. Buscar en una copia de la lista el candado de ese tipo.
+        let mut vault_locks: Vec<VaultLock> = self.meta.vault_locks.clone();
+        let found: Option<usize> = vault_locks
+            .iter()
+            .position(|vault_lock| vault_lock.matches_credential(&credential));
 
-            // 2.4. Sustituir el candado viejo por el nuevo en la copia.
-            vault_locks[position] = new_vault_lock;
+        let position: usize = match found {
+            Some(position) => position,
+            None => return Err(CryptoError::NoCredentialMatch.into()),
+        };
+
+        // 2. Comprobar que no es obligatorio: la bóveda no puede quedarse sin él.
+        if vault_locks[position].is_required() {
+            return Err(VaultError::LockRequired);
         }
 
-        // 3. Poner la lista nueva en la bóveda y quedarse con la de antes, por si falla el guardado.
-        let previous_locks: Vec<VaultLock> = mem::replace(&mut self.meta.vault_locks, vault_locks);
+        // 3. Quitarlo de la copia.
+        vault_locks.remove(position);
 
-        // 4. Guardar la bóveda en el disco. Si falla, volver a poner los candados de antes.
-        if let Err(error) = self.save() {
-            self.meta.vault_locks = previous_locks;
-            return Err(error);
-        }
-
-        Ok(())
+        // 4. Poner la lista nueva en la bóveda y guardarla.
+        self.save_vault_locks(vault_locks)
     }
 
     /// # Uso
@@ -361,6 +410,108 @@ impl Vault {
 
         // 2. Guardar la bóveda en el disco.
         self.save()?;
+
+        Ok(())
+    }
+
+    /// # Uso
+    ///
+    /// ¿Cómo se cambian uno o varios candados de la bóveda?
+    ///
+    /// Se cambian de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se copia la lista de candados de la bóveda, para no tocar la original hasta que todos los
+    ///    nuevos estén listos.
+    /// 2. Por cada credencial, se busca en la copia el candado de su mismo tipo, se crea uno nuevo
+    ///    con ella y se pone en su lugar.
+    /// 3. Se pone en la bóveda la lista nueva y se guarda en el disco, una sola vez.
+    ///
+    /// Así cambian todos o ninguno. La llave de la bóveda es la misma, y las entradas no se tocan.
+    ///
+    /// Solo cambia candados que ya existen. Para añadir uno de un tipo que la bóveda no tiene está
+    /// `add_vault_lock`.
+    ///
+    /// # Parámetros
+    ///
+    /// - `credentials`: las credenciales nuevas. El tipo de cada una dice qué candado se cambia. Se
+    ///   entregan por valor, y cada una se borra de la memoria en cuanto se crea su candado.
+    /// - `device_chip`: el chip del aparato, que entrega la app, para los candados que dependen de
+    ///   él.
+    ///
+    /// # Errores
+    ///
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::NoCredentialMatch`] si la bóveda no tiene
+    ///   ningún candado del tipo de alguna de las credenciales.
+    /// - [`VaultError::CryptoFailed`] con otro [`CryptoError`] si no se pudo crear un candado o
+    ///   cifrar la bóveda.
+    /// - [`VaultError::FileFailed`] si no se pudo guardar la bóveda en el disco.
+    ///
+    /// En todos los casos, la bóveda se queda con los candados de antes.
+    fn replace_vault_locks(
+        &mut self,
+        credentials: Vec<VaultCredential>,
+        device_chip: &dyn DeviceChip,
+    ) -> Result<(), VaultError> {
+        // 1. Copiar la lista de candados de la bóveda.
+        let mut vault_locks: Vec<VaultLock> = self.meta.vault_locks.clone();
+
+        // 2. Cambiar en la copia el candado de cada credencial.
+        for credential in credentials {
+            // 2.1. Buscar el candado que coincide con la credencial, si lo hay.
+            let found: Option<usize> = vault_locks
+                .iter()
+                .position(|vault_lock| vault_lock.matches_credential(&credential));
+
+            // 2.2. Quedarse con su posición. Si no hay ninguno de ese tipo, devolver un error.
+            let position: usize = match found {
+                Some(position) => position,
+                None => return Err(CryptoError::NoCredentialMatch.into()),
+            };
+            // 2.3. Crear el candado nuevo con la credencial.
+            let new_vault_lock: VaultLock =
+                VaultLock::create_vault_lock(&self.meta.vault_key, credential, device_chip)?;
+
+            // 2.4. Sustituir el candado viejo por el nuevo en la copia.
+            vault_locks[position] = new_vault_lock;
+        }
+
+        // 3. Poner la lista nueva en la bóveda y guardarla.
+        self.save_vault_locks(vault_locks)
+    }
+
+    /// # Uso
+    ///
+    /// ¿Cómo se guarda una lista nueva de candados sin arriesgar la que ya había?
+    ///
+    /// Se guarda de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se pone en la bóveda la lista nueva, y se aparta la de antes.
+    /// 2. Se guarda la bóveda en el disco. Si no se puede, se vuelve a poner la lista de antes. Sin
+    ///    ese paso, los candados nuevos seguirían en la memoria y llegarían al disco con el
+    ///    siguiente guardado, sin que la persona lo supiera.
+    ///
+    /// Es el final común de las funciones que cambian los candados de la bóveda.
+    ///
+    /// # Parámetros
+    ///
+    /// - `vault_locks`: la lista completa de candados con la que se queda la bóveda, no solo los
+    ///   que cambian.
+    ///
+    /// # Errores
+    ///
+    /// - [`VaultError::CryptoFailed`] si no se pudo cifrar la bóveda.
+    /// - [`VaultError::FileFailed`] si no se pudo guardar la bóveda en el disco.
+    ///
+    /// En los dos casos, la bóveda se queda con los candados de antes.
+    fn save_vault_locks(&mut self, vault_locks: Vec<VaultLock>) -> Result<(), VaultError> {
+        // 1. Poner la lista nueva en la bóveda y quedarse con la de antes, por si falla el guardado.
+        let previous_locks: Vec<VaultLock> = mem::replace(&mut self.meta.vault_locks, vault_locks);
+
+        // 2. Guardar la bóveda en el disco. Si falla, volver a poner los candados de antes.
+        if let Err(error) = self.save() {
+            self.meta.vault_locks = previous_locks;
+            return Err(error);
+        }
 
         Ok(())
     }

@@ -3,9 +3,8 @@
 //! ¿Cómo se saca una llave de la contraseña maestra?
 //!
 //! Se deriva con Argon2id, con la sal y los ajustes que guarda su candado. Es lenta a propósito,
-//! para que cada intento de adivinar la contraseña maestra salga caro. Hoy la llave que sale abre
-//! el candado directamente; según la decisión 0009, más adelante pasará antes por el chip del
-//! aparato.
+//! para que cada intento de adivinar la contraseña maestra salga caro. La llave que sale todavía no
+//! abre el candado: antes tiene que pasar por el chip del aparato, en `device_chip`.
 
 use argon2::{Algorithm, Argon2, Block, Params, Version};
 use serde::{Deserialize, Serialize};
@@ -76,8 +75,8 @@ const LANES: u32 = 4;
 /// ¿Cuánto mide la llave que sale?
 ///
 /// 32 bytes, lo que mide la llave de XChaCha20-Poly1305 y lo que guarda una `EncryptionKey`. Si
-/// este número cambiara, `derive_key` dejaría de compilar, porque `EncryptionKey::new` solo acepta
-/// 32 bytes.
+/// este número cambiara, `derive_argon_key` dejaría de compilar, porque `EncryptionKey::new` solo
+/// acepta 32 bytes.
 const KEY_LEN: usize = 32;
 
 /// # Uso
@@ -145,8 +144,9 @@ impl Default for Argon2idSettings {
 ///
 /// # Return
 ///
-/// La llave derivada, que se borra de la memoria al soltarse.
-pub(crate) fn derive_key(
+/// La llave derivada, que se borra de la memoria al soltarse. No es la del candado: esa sale de
+/// pasar esta por el chip, con `derive_chip_key`.
+pub(crate) fn derive_argon_key(
     master_password: &MasterPassword,
     salt: &[u8; 16],
     settings: &Argon2idSettings,

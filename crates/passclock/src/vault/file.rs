@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use zeroize::Zeroizing;
 
-use crate::crypto::{CryptoError, EncryptedData, EncryptionKey};
+use crate::crypto::{CryptoError, DeviceChip, EncryptedData, EncryptionKey};
 
 use super::{Vault, VaultContent, VaultCredential, VaultError, VaultLock, VaultMeta};
 
@@ -24,6 +24,116 @@ pub use error::FileError;
 use header::{FileHeader, HEADER_LEN};
 
 impl Vault {
+    /// # Uso
+    ///
+    /// ¿Cómo se abre una bóveda guardada?
+    ///
+    /// Se abre con la credencial que presenta la persona, de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se lee el archivo entero.
+    /// 2. Se comprueba la cabecera: la marca, y que la versión no sea más nueva que la de esta app.
+    /// 3. Se convierte el cuerpo de CBOR en sus candados y su contenido cifrado.
+    /// 4. Se busca el candado que se abre con el tipo de la credencial.
+    /// 5. Se abre con la credencial, y entrega la llave de la bóveda.
+    /// 6. Se descifra el contenido con esa llave. Antes, su etiqueta comprueba que nadie lo
+    ///    modificó.
+    /// 7. Se convierte el contenido de CBOR en sus entradas, sin volver a comprobar sus reglas.
+    /// 8. Se arma la bóveda.
+    ///
+    /// La bóveda queda abierta en la RAM, igual que al crearla con `new`.
+    ///
+    /// # Parámetros
+    ///
+    /// - `credential`: lo que presenta la persona para abrir la bóveda: la contraseña maestra, el
+    ///   código de recuperación o la biometría. Se entrega por valor, y se borra de la memoria en
+    ///   cuanto se abre su candado.
+    /// - `path`: la ruta completa del archivo `.trhn`.
+    /// - `device_chip`: el chip del aparato, que entrega la app. Con el candado de recuperación no
+    ///   se usa.
+    ///
+    /// # Errores
+    ///
+    /// - [`VaultError::FileFailed`] con [`FileError::ReadFailed`] si no se pudo leer el archivo:
+    ///   por ejemplo, porque no existe o porque falta permiso.
+    /// - [`VaultError::FileFailed`] con [`FileError::InvalidFormat`] si el archivo no es una
+    ///   bóveda de passclock.
+    /// - [`VaultError::FileFailed`] con [`FileError::IncompatibleVersion`] si la bóveda es de una
+    ///   versión de passclock más nueva que esta.
+    /// - [`VaultError::FileFailed`] con [`FileError::DecodeFailed`] si el cuerpo o el contenido
+    ///   del archivo están dañados.
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::NoCredentialMatch`] si la bóveda no
+    ///   tiene ningún candado que se abra con ese tipo de credencial.
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::ChipKeyLost`] si la llave del chip ya no
+    ///   existe o quedó inutilizada. Hay que abrir la bóveda con otra credencial.
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::ChipFailed`] si el chip no pudo hacer el
+    ///   cálculo esta vez. Se puede volver a intentar.
+    /// - [`VaultError::CryptoFailed`] con [`CryptoError::DecryptionFailed`] si la credencial no
+    ///   es la correcta, si la bóveda se copió de otro aparato y se abre con un candado atado a su
+    ///   chip, o si alguien modificó el archivo.
+    /// - [`VaultError::CryptoFailed`] con otro [`CryptoError`] si el candado está dañado.
+    ///
+    /// # Return
+    ///
+    /// La bóveda abierta.
+    pub fn open(
+        credential: VaultCredential,
+        path: PathBuf,
+        device_chip: &dyn DeviceChip,
+    ) -> Result<Self, VaultError> {
+        // 1. Leer el archivo entero.
+        let file_bytes: Vec<u8> = match fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(error) => return Err(FileError::ReadFailed(error.kind()).into()),
+        };
+
+        // 2. La cabecera: la marca y la versión del formato.
+        let (header_bytes, body_bytes): (&[u8; HEADER_LEN], &[u8]) =
+            match file_bytes.split_first_chunk::<HEADER_LEN>() {
+                Some(parts) => parts,
+                None => return Err(FileError::InvalidFormat.into()),
+            };
+        FileHeader::from_bytes(header_bytes)?;
+
+        // 3. El cuerpo: los candados y el contenido cifrado.
+        let body: FileBody = match cbor4ii::serde::from_slice(body_bytes) {
+            Ok(body) => body,
+            Err(_) => return Err(FileError::DecodeFailed.into()),
+        };
+
+        // 4. Buscar el candado que se abre con el tipo de la credencial.
+        let found: Option<&VaultLock> = body
+            .vault_locks
+            .iter()
+            .find(|vault_lock| vault_lock.matches_credential(&credential));
+
+        let vault_lock: &VaultLock = match found {
+            Some(vault_lock) => vault_lock,
+            None => return Err(CryptoError::NoCredentialMatch.into()),
+        };
+
+        // 5. Abrir el candado con la credencial.
+        let vault_key: EncryptionKey = vault_lock.open_vault_lock(credential, device_chip)?;
+
+        // 6. Descifrar el contenido con la llave de la bóveda.
+        let content_bytes: Zeroizing<Vec<u8>> = vault_key.decrypt_data(&body.data)?;
+
+        // 7. Convertir el contenido de CBOR en sus entradas.
+        let content: VaultContent = match cbor4ii::serde::from_slice(&content_bytes) {
+            Ok(content) => content,
+            Err(_) => return Err(FileError::DecodeFailed.into()),
+        };
+
+        // 8. Armar la bóveda, abierta.
+        Ok(Self {
+            meta: VaultMeta {
+                path,
+                vault_key,
+                vault_locks: body.vault_locks,
+            },
+            content,
+        })
+    }
+
     /// # Uso
     ///
     /// ¿Cómo se guarda la bóveda en el archivo `.trhn`?
@@ -82,104 +192,6 @@ impl Vault {
         }
 
         Ok(())
-    }
-
-    /// # Uso
-    ///
-    /// ¿Cómo se abre una bóveda guardada?
-    ///
-    /// Se abre con la credencial que presenta la persona, de acuerdo con los siguientes pasos:
-    ///
-    /// 1. Se lee el archivo entero.
-    /// 2. Se comprueba la cabecera: la marca, y que la versión no sea más nueva que la de esta app.
-    /// 3. Se convierte el cuerpo de CBOR en sus candados y su contenido cifrado.
-    /// 4. Se busca el candado que se abre con el tipo de la credencial.
-    /// 5. Se abre con la credencial, y entrega la llave de la bóveda.
-    /// 6. Se descifra el contenido con esa llave. Antes, su etiqueta comprueba que nadie lo
-    ///    modificó.
-    /// 7. Se convierte el contenido de CBOR en sus entradas, sin volver a comprobar sus reglas.
-    /// 8. Se arma la bóveda.
-    ///
-    /// La bóveda queda abierta en la RAM, igual que al crearla con `new`.
-    ///
-    /// # Parámetros
-    ///
-    /// - `credential`: lo que presenta la persona para abrir la bóveda; hoy, la contraseña
-    ///   maestra. Se entrega por valor, y se borra de la memoria en cuanto se abre su candado.
-    /// - `path`: la ruta completa del archivo `.trhn`.
-    ///
-    /// # Errores
-    ///
-    /// - [`VaultError::FileFailed`] con [`FileError::ReadFailed`] si no se pudo leer el archivo:
-    ///   por ejemplo, porque no existe o porque falta permiso.
-    /// - [`VaultError::FileFailed`] con [`FileError::InvalidFormat`] si el archivo no es una
-    ///   bóveda de passclock.
-    /// - [`VaultError::FileFailed`] con [`FileError::IncompatibleVersion`] si la bóveda es de una
-    ///   versión de passclock más nueva que esta.
-    /// - [`VaultError::FileFailed`] con [`FileError::DecodeFailed`] si el cuerpo o el contenido
-    ///   del archivo están dañados.
-    /// - [`VaultError::CryptoFailed`] con [`CryptoError::NoCredentialMatch`] si la bóveda no
-    ///   tiene ningún candado que se abra con ese tipo de credencial.
-    /// - [`VaultError::CryptoFailed`] con [`CryptoError::DecryptionFailed`] si la credencial no
-    ///   es la correcta, o si alguien modificó el archivo.
-    /// - [`VaultError::CryptoFailed`] con otro [`CryptoError`] si el candado está dañado.
-    ///
-    /// # Return
-    ///
-    /// La bóveda abierta.
-    pub fn open(credential: VaultCredential, path: PathBuf) -> Result<Self, VaultError> {
-        // 1. Leer el archivo entero.
-        let file_bytes: Vec<u8> = match fs::read(&path) {
-            Ok(bytes) => bytes,
-            Err(error) => return Err(FileError::ReadFailed(error.kind()).into()),
-        };
-
-        // 2. La cabecera: la marca y la versión del formato.
-        let (header_bytes, body_bytes): (&[u8; HEADER_LEN], &[u8]) =
-            match file_bytes.split_first_chunk::<HEADER_LEN>() {
-                Some(parts) => parts,
-                None => return Err(FileError::InvalidFormat.into()),
-            };
-        FileHeader::from_bytes(header_bytes)?;
-
-        // 3. El cuerpo: los candados y el contenido cifrado.
-        let body: FileBody = match cbor4ii::serde::from_slice(body_bytes) {
-            Ok(body) => body,
-            Err(_) => return Err(FileError::DecodeFailed.into()),
-        };
-
-        // 4. Buscar el candado que se abre con el tipo de la credencial.
-        let found: Option<&VaultLock> = body
-            .vault_locks
-            .iter()
-            .find(|vault_lock| vault_lock.matches_credential(&credential));
-
-        let vault_lock: &VaultLock = match found {
-            Some(vault_lock) => vault_lock,
-            None => return Err(CryptoError::NoCredentialMatch.into()),
-        };
-
-        // 5. Abrir el candado con la credencial.
-        let vault_key: EncryptionKey = vault_lock.open_vault_lock(credential)?;
-
-        // 6. Descifrar el contenido con la llave de la bóveda.
-        let content_bytes: Zeroizing<Vec<u8>> = vault_key.decrypt_data(&body.data)?;
-
-        // 7. Convertir el contenido de CBOR en sus entradas.
-        let content: VaultContent = match cbor4ii::serde::from_slice(&content_bytes) {
-            Ok(content) => content,
-            Err(_) => return Err(FileError::DecodeFailed.into()),
-        };
-
-        // 8. Armar la bóveda, abierta.
-        Ok(Self {
-            meta: VaultMeta {
-                path,
-                vault_key,
-                vault_locks: body.vault_locks,
-            },
-            content,
-        })
     }
 }
 

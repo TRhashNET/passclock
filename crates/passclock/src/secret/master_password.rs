@@ -147,8 +147,8 @@ impl MasterPassword {
     ///
     /// ¿Cómo se lee el texto de la contraseña maestra ya preparada?
     ///
-    /// Esta función lo presta. Lo necesita `derive_key`, que convierte la contraseña maestra en la
-    /// llave de su candado.
+    /// Esta función lo presta. Lo necesita `derive_argon_key`, que da el primer paso para sacar de
+    /// la contraseña maestra la llave de su candado.
     ///
     /// La función se llama `expose` («exponer») a propósito: el nombre le advierte a quien la llama
     /// que tiene un secreto entre manos y que no debe mostrarlo, guardarlo ni copiarlo.

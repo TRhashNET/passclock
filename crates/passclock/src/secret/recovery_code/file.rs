@@ -44,6 +44,66 @@ const FILE_VERSION: &str = "1";
 impl RecoveryCode {
     /// # Uso
     ///
+    /// ¿Cómo se saca el código de recuperación del texto de su archivo?
+    ///
+    /// El texto se lee de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se protege el texto que llega, para que se borre de la memoria al terminar.
+    /// 2. Se separa la primera línea del resto.
+    /// 3. Se comprueba que la primera línea empieza por el nombre de la app.
+    /// 4. Se mira la versión del formato, y el resto se lee como corresponde a esa versión.
+    ///
+    /// La primera línea tiene que ser igual en todas las versiones: el nombre de la app, un espacio
+    /// y el número. Es lo que permite saber cómo leer lo demás. Una versión nueva añade su caso, y
+    /// los anteriores no se quitan nunca, porque un archivo guardado hace años tiene que servir.
+    ///
+    /// Solo sirve para el texto de un archivo. Si la persona escribe el código a mano, porque lo
+    /// tiene en un papel, no hay primera línea que comprobar, y se usa [`RecoveryCode::new`].
+    ///
+    /// # Parámetros
+    ///
+    /// - `value`: el texto completo del archivo. Se entrega por valor.
+    ///
+    /// # Errores
+    ///
+    /// - [`SecretError::InvalidRecoveryFile`] si la primera línea no es la de un archivo de
+    ///   recuperación.
+    /// - [`SecretError::IncompatibleVersionRecoveryFile`] si esta app no conoce la versión del
+    ///   archivo.
+    /// - [`SecretError::Empty`] si debajo de la primera línea no hay nada.
+    /// - [`SecretError::InvalidRecoveryCode`] si el código está incompleto o mal escrito.
+    ///
+    /// # Return
+    ///
+    /// El código de recuperación, bien escrito. Si es el de esta bóveda solo se sabe al intentar
+    /// abrir con él su candado.
+    pub fn from_file_text(value: String) -> Result<Self, SecretError> {
+        // 1. Envolver el texto que llega, para que se borre de la memoria al terminar.
+        let text: Zeroizing<String> = Zeroizing::new(value);
+
+        // 2. Separar la primera linea del resto.
+        let Some((first_line, payload)) = text.split_once('\n') else {
+            return Err(SecretError::InvalidRecoveryFile);
+        };
+
+        // 3. Separar el nombre y la version para comprobar que el archivo es de PassClock.
+        let Some((name, version)) = first_line.trim().split_once(' ') else {
+            return Err(SecretError::InvalidRecoveryFile);
+        };
+        if name != APP_NAME {
+            return Err(SecretError::InvalidRecoveryFile);
+        }
+
+        // 4. Leer el código según la versión del formato. Las versiones viejas no se quitan nunca:
+        //    quien guardó un archivo hace años tiene que poder usarlo.
+        match version {
+            "1" => RecoveryCode::new(payload.to_string()),
+            _ => Err(SecretError::IncompatibleVersionRecoveryFile),
+        }
+    }
+
+    /// # Uso
+    ///
     /// ¿Cómo se convierte el código de recuperación en el texto de su archivo?
     ///
     /// El texto se escribe de acuerdo con los siguientes pasos:
@@ -105,65 +165,5 @@ impl RecoveryCode {
 
         // 4. Devolver el texto completo.
         text
-    }
-
-    /// # Uso
-    ///
-    /// ¿Cómo se saca el código de recuperación del texto de su archivo?
-    ///
-    /// El texto se lee de acuerdo con los siguientes pasos:
-    ///
-    /// 1. Se protege el texto que llega, para que se borre de la memoria al terminar.
-    /// 2. Se separa la primera línea del resto.
-    /// 3. Se comprueba que la primera línea empieza por el nombre de la app.
-    /// 4. Se mira la versión del formato, y el resto se lee como corresponde a esa versión.
-    ///
-    /// La primera línea tiene que ser igual en todas las versiones: el nombre de la app, un espacio
-    /// y el número. Es lo que permite saber cómo leer lo demás. Una versión nueva añade su caso, y
-    /// los anteriores no se quitan nunca, porque un archivo guardado hace años tiene que servir.
-    ///
-    /// Solo sirve para el texto de un archivo. Si la persona escribe el código a mano, porque lo
-    /// tiene en un papel, no hay primera línea que comprobar, y se usa [`RecoveryCode::new`].
-    ///
-    /// # Parámetros
-    ///
-    /// - `value`: el texto completo del archivo. Se entrega por valor.
-    ///
-    /// # Errores
-    ///
-    /// - [`SecretError::InvalidRecoveryFile`] si la primera línea no es la de un archivo de
-    ///   recuperación.
-    /// - [`SecretError::IncompatibleVersionRecoveryFile`] si esta app no conoce la versión del
-    ///   archivo.
-    /// - [`SecretError::Empty`] si debajo de la primera línea no hay nada.
-    /// - [`SecretError::InvalidRecoveryCode`] si el código está incompleto o mal escrito.
-    ///
-    /// # Return
-    ///
-    /// El código de recuperación, bien escrito. Si es el de esta bóveda solo se sabe al intentar
-    /// abrir con él su candado.
-    pub fn from_file_text(value: String) -> Result<Self, SecretError> {
-        // 1. Envolver el texto que llega, para que se borre de la memoria al terminar.
-        let text: Zeroizing<String> = Zeroizing::new(value);
-
-        // 2. Separar la primera linea del resto.
-        let Some((first_line, payload)) = text.split_once('\n') else {
-            return Err(SecretError::InvalidRecoveryFile);
-        };
-
-        // 3. Separar el nombre y la version para comprobar que el archivo es de PassClock.
-        let Some((name, version)) = first_line.trim().split_once(' ') else {
-            return Err(SecretError::InvalidRecoveryFile);
-        };
-        if name != APP_NAME {
-            return Err(SecretError::InvalidRecoveryFile);
-        }
-
-        // 4. Leer el código según la versión del formato. Las versiones viejas no se quitan nunca:
-        //    quien guardó un archivo hace años tiene que poder usarlo.
-        match version {
-            "1" => RecoveryCode::new(payload.to_string()),
-            _ => Err(SecretError::IncompatibleVersionRecoveryFile),
-        }
     }
 }

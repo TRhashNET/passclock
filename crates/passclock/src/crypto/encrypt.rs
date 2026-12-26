@@ -29,9 +29,9 @@ use super::error::CryptoError;
 ///
 /// # Parámetros
 ///
+/// - `data`: los datos que se van a cifrar, de cualquier tamaño.
 /// - `key`: la llave de 32 bytes. Se presta para no dejar copias del secreto en la memoria;
 ///   borrarla al terminar es trabajo de su dueño.
-/// - `data`: los datos que se van a cifrar, de cualquier tamaño.
 ///
 /// # Errores
 ///
@@ -43,7 +43,7 @@ use super::error::CryptoError;
 /// # Return
 ///
 /// El bloque cifrado: el nonce, los datos cifrados y la etiqueta que delata cualquier cambio.
-pub(super) fn encrypt(key: &[u8; 32], data: &[u8]) -> Result<EncryptedData, CryptoError> {
+pub(super) fn encrypt(data: &[u8], key: &[u8; 32]) -> Result<EncryptedData, CryptoError> {
     // 1. Crear el cifrador. Guarda su propia copia de la llave y la borra al terminar.
     let cipher: XChaCha20Poly1305 = XChaCha20Poly1305::new(key.into());
 
