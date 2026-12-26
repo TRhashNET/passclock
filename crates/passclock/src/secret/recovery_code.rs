@@ -15,6 +15,7 @@
 
 mod file;
 
+use ctutils::CtEq;
 use zeroize::Zeroizing;
 
 use super::{Secret, SecretError};
@@ -115,7 +116,8 @@ impl RecoveryCode {
     ///
     /// 1. Se protege lo que escribió y se pasa a mayúsculas, como está escrito el código.
     /// 2. Se toman los 8 últimos caracteres del código.
-    /// 3. Se comparan.
+    /// 3. Se comparan en tiempo constante: se miran siempre todos los caracteres, para que lo que
+    ///    tarda no diga cuántos coinciden.
     ///
     /// Se usa antes de crear la bóveda y antes de cambiar sus candados, para no dejar a nadie con un
     /// código que no tiene.
@@ -137,8 +139,8 @@ impl RecoveryCode {
         let confirmation_start: usize = RECOVERY_CODE_LENGTH - CONFIRMATION_LENGTH;
         let expected: &str = &self.expose()[confirmation_start..];
 
-        // 3. Compararlos.
-        typed.as_str() == expected
+        // 3. Compararlos en tiempo constante, como todo secreto.
+        typed.as_bytes().ct_eq(expected.as_bytes()).to_bool()
     }
 
     /// # Uso

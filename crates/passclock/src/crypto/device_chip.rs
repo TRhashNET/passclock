@@ -52,7 +52,7 @@ pub trait DeviceChip {
     ///
     /// # Parámetros
     ///
-    /// - `input`: los 32 bytes que se entregan al chip. Se tratan siempre como un secreto: no se
+    /// - `bytes`: los 32 bytes que se entregan al chip. Se tratan siempre como un secreto: no se
     ///   deben guardar ni mostrar.
     /// - `device_chip_key`: con cuál de las llaves del chip se calcula.
     ///
@@ -67,7 +67,7 @@ pub trait DeviceChip {
     /// al soltarse.
     fn derive_key(
         &self,
-        input: &[u8; 32],
+        bytes: &[u8; 32],
         device_chip_key: DeviceChipKey,
     ) -> Result<Zeroizing<[u8; 32]>, CryptoError>;
 }
