@@ -11,3 +11,4 @@ crate-type = ["cdylib"]
 [dependencies]
 passclock.workspace = true
 uniffi.workspace = true
+zeroize.workspace = true
