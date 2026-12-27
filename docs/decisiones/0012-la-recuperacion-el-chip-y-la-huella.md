@@ -103,6 +103,14 @@ que en la introducción.
   Android, y quien controlara el sistema podría sacarla. La app lo comprueba antes de la
   introducción, para que nadie guarde sus cuentas y se entere después. Se descartó dejarla
   funcionar con un aviso: un móvil tan antiguo ya es peligroso por sí mismo.
+- **El mínimo es Android 12.** La zona segura no basta: un móvil de hace muchos años puede tenerla y
+  llevar otros tantos sin recibir parches. Con una versión anterior, Android no deja instalar
+  passclock. Además, desde Android 12 el sistema dice exactamente dónde vive cada llave, y todo lo
+  que hace falta para la huella existe ya en la versión 11. No se exige el chip aparte, porque es
+  opcional para los fabricantes y dejaría fuera móviles actuales que sí son seguros.
+- **El emulador de Android Studio cuenta como un móvil sin zona segura.** Se comprobó con el de
+  Android 17: la app se detiene en el aviso, que es lo que debe hacer. Todo lo que viene después se
+  prueba en un móvil real.
 
 ### La huella
 
@@ -162,8 +170,6 @@ motivo que en la decisión 0011: todavía no existe ninguna bóveda de verdad.
   recuperación y dividido en dos QR. Así se puede cambiar uno sin tocar el otro. Las dos partes
   juntas valen lo mismo que el archivo de recuperación. Falta elegir cómo se divide el código.
 - **Si cada aparato tiene su propio archivo de recuperación**: se decide con la transferencia.
-- **Si el emulador de Android Studio cuenta como un móvil sin zona segura**, y cómo probar ahí.
-- **Cómo se comporta la huella en las versiones de Android más antiguas** que admite la app.
 
 ## Fuentes
 
@@ -171,6 +177,8 @@ motivo que en la decisión 0011: todavía no existe ninguna bóveda de verdad.
   entra en la app, dónde se guarda y cómo saberlo.
 - [Las operaciones del Keystore](https://developer.android.com/reference/android/security/keystore/KeyProperties):
   HMAC-SHA256 desde Android 6.
+- [La versión mínima de Android](https://developer.android.com/studio/publish/versioning): el sistema
+  impide instalar la app en una versión anterior.
 - [Cuándo se inutiliza una llave](https://developer.android.com/reference/android/security/keystore/KeyPermanentlyInvalidatedException).
 - [El Keystore por dentro](https://source.android.com/docs/security/features/keystore), en la
   documentación del propio sistema.
