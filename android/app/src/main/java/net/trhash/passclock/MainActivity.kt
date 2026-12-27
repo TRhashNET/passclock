@@ -1,22 +1,21 @@
 package net.trhash.passclock
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import net.trhash.passclock.ui.PassClockApp
+import net.trhash.passclock.ui.AccessScreen
 import net.trhash.passclock.ui.theme.PassClockTheme
-import net.trhash.passclock.ui.vault.MasterPasswordScreen
 import net.trhash.passclock.ui.vault.VaultViewModel
-import uniffi.passclock_mobile.VaultBridge
 
 /**
  * # Uso
  *
  * ¿Por dónde entra Android a la app? Por esta actividad: es la ventana que abre al tocar el icono
- * de PassClock. Aplica el tema y muestra la pantalla de la contraseña maestra o, con la bóveda ya
- * abierta, la app con su menú de secciones.
+ * de PassClock. Aplica el tema y muestra la pantalla que toca en cada momento.
  */
 class MainActivity : ComponentActivity() {
 
@@ -32,15 +31,9 @@ class MainActivity : ComponentActivity() {
      *
      * ¿Qué hace la actividad al abrirse, o al crearse otra vez tras girar el móvil?
      *
-     * Dibuja de borde a borde de la pantalla, con el tema de PassClock, de acuerdo con los
-     * siguientes pasos:
-     *
-     * 1. Mientras la bóveda no esté abierta, muestra la pantalla de la contraseña maestra, que la
-     *    crea o la abre.
-     * 2. Con la bóveda abierta, muestra la app y le entrega la bóveda.
-     *
-     * Toda la app queda detrás de la contraseña maestra, también el generador: es lo mínimo para
-     * probar en el móvil, y se revisa con el primer arranque completo.
+     * Dibuja de borde a borde de la pantalla, con el tema de PassClock, la pantalla que corresponde
+     * al estado de [vault], y conecta cada botón con lo que tiene que hacer. «Salir» cierra la app
+     * del todo y la quita de las apps recientes.
      *
      * # Parámetros
      *
@@ -49,26 +42,24 @@ class MainActivity : ComponentActivity() {
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
+        // PassClock siempre es oscura, también con el móvil en tema claro. `dark` pinta en claro la
+        // hora, la batería y los botones del sistema; sin decirlo, seguirían el tema del móvil y
+        // saldrían en negro sobre el fondo oscuro.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
+
         setContent {
             PassClockTheme {
-                // En una variable, porque Kotlin no deja comprobar null directamente sobre una
-                // propiedad que puede cambiar entre la comprobación y el uso.
-                val bridge: VaultBridge? = vault.bridge
-
-                if (bridge == null) {
-                    // 1. Sin bóveda abierta: la pantalla de la contraseña maestra.
-                    MasterPasswordScreen(
-                        vaultExists = vault.vaultExists,
-                        isWorking = vault.isWorking,
-                        error = vault.error,
-                        onCreate = vault::createVault,
-                        onOpen = vault::openVault,
-                    )
-                } else {
-                    // 2. Con la bóveda abierta: la app.
-                    PassClockApp(vaultBridge = bridge)
-                }
+                AccessScreen(
+                    state = vault.state,
+                    onCheckDevice = vault::checkDevice,
+                    onCreate = vault::createVault,
+                    onOpen = vault::openVault,
+                    onExit = ::finishAndRemoveTask,
+                )
             }
         }
     }

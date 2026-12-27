@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un escudo con una cruz: el móvil no cumple los requisitos de seguridad. Trazo de 1,8 en una
+     cuadrícula de 24, como el escudo del boceto. El color blanco es solo el de partida: Compose lo
+     pinta con el color del tema. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- El escudo. -->
+    <path
+        android:pathData="M12,3 l7,3 v5 c0,4.6 -3,8.3 -7,10 c-4,-1.7 -7,-5.4 -7,-10 V6 l7,-3 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- La cruz, en dos trazos. -->
+    <path
+        android:pathData="M9.7,9.7 L14.3,14.3 M14.3,9.7 L9.7,14.3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+</vector>

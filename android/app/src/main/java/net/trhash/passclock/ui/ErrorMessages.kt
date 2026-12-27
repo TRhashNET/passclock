@@ -2,6 +2,7 @@ package net.trhash.passclock.ui
 
 import net.trhash.passclock.ui.generator.MAX_PASSWORD_LENGTH
 import net.trhash.passclock.ui.generator.MIN_PASSWORD_LENGTH
+import net.trhash.passclock.ui.vault.MIN_MASTER_PASSWORD_LENGTH
 import uniffi.passclock_mobile.MobileException
 
 /**
@@ -52,6 +53,26 @@ fun errorMessage(error: MobileException): String =
         is MobileException.ControlCharacterException ->
             "La contraseña maestra no puede tener caracteres invisibles, como tabuladores o " +
                 "saltos de línea."
+        is MobileException.SecretTooShortException ->
+            "La contraseña maestra debe tener al menos $MIN_MASTER_PASSWORD_LENGTH caracteres."
+        is MobileException.InvalidRecoveryCodeException ->
+            "El código de recuperación está mal escrito."
+        is MobileException.InvalidRecoveryFileException ->
+            "El archivo no es un archivo de recuperación."
+        is MobileException.IncompatibleRecoveryFileException ->
+            "Esta app no sabe leer esa versión del archivo de recuperación."
+
+        // Candados de la bóveda
+        is MobileException.LockNotFoundException ->
+            "La bóveda no se abre con ese tipo de credencial."
+        is MobileException.LockAlreadyExistsException ->
+            "La bóveda ya tiene un candado de ese tipo."
+        is MobileException.LockRequiredException ->
+            "Ese candado no se puede quitar."
+        is MobileException.ChipKeyLostException ->
+            "La llave de seguridad de este dispositivo se ha dañado o ya no existe."
+        is MobileException.ChipFailedException ->
+            "No fue posible abrir la bóveda, no es tu culpa."
 
         // Servicio de una cuenta
         is MobileException.InvalidServiceNameException ->
