@@ -5,16 +5,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,11 +31,11 @@ import net.trhash.passclock.ui.theme.PassClockTheme
 /**
  * # Uso
  *
- * ¿Cómo se le dice a la persona que algo no se pudo hacer, cuando no hay nada más que enseñarle?
+ * ¿Cómo se le dice algo importante a la persona, cuando no hay nada más que enseñarle?
  *
  * Con esta pantalla, que ocupa el móvil entero: un icono dentro de un círculo, qué ha pasado, qué
  * puede hacer y un solo botón abajo. La usan los fallos del primer arranque, por ejemplo cuando el
- * móvil no cumple los requisitos de seguridad.
+ * móvil no cumple los requisitos de seguridad, y el final de la recuperación.
  *
  * Si el error es de una pantalla que sigue sirviendo, como un formulario, va en un [ErrorCard] dentro
  * de ella y no aquí.
@@ -50,12 +43,15 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * # Parámetros
  *
  * - [icon]: el icono, uno de los de `res/drawable`.
- * - [iconColor]: su color. Rojo si algo falló, gris si solo no se pudo averiguar.
+ * - [iconColor]: su color. Rojo si algo falló, gris si solo no se pudo averiguar y azul si
+ *   salió bien.
  * - [message]: qué ha pasado, en una frase.
  * - [buttonLabel]: lo que dice el botón, como «Salir» o «Intentar de nuevo».
  * - [onButtonClick]: se llama al pulsar el botón.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  * - [detail]: qué puede hacer la persona. Sin él, solo se ve [message].
+ * - [notice]: lo que la persona no se puede perder. Va en su propio párrafo y resalta más que
+ *   [detail].
  */
 @Composable
 fun MessageScreen(
@@ -66,78 +62,65 @@ fun MessageScreen(
     onButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    notice: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
 
-    // El fondo de la app, con el color del texto explícito (ver «Interfaz de Android» en CLAUDE.md).
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = colors.background,
-        contentColor = colors.onBackground,
+    ActionScreen(
+        buttonLabel = buttonLabel,
+        onButtonClick = onButtonClick,
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
     ) {
-        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            // En el centro del espacio que deja el botón. Se puede deslizar, por si la persona usa
-            // la letra muy grande y el texto no cabe.
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Surface(
-                    modifier = Modifier.size(112.dp),
-                    shape = CircleShape,
-                    color = colors.surface,
-                    contentColor = iconColor,
-                    border = BorderStroke(1.dp, colors.surfaceVariant),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            painter = painterResource(icon),
-                            // Decorativo: el lector de pantalla ya lee el mensaje.
-                            contentDescription = null,
-                            modifier = Modifier.size(52.dp),
-                        )
-                    }
-                }
-
-                // El lector de pantalla lee los dos textos en cuanto aparecen.
-                Column(
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = message,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                        // Heading reparte las palabras entre las líneas, para que la última no se
-                        // quede con una sola.
-                        style = MaterialTheme.typography.titleLarge.copy(lineBreak = LineBreak.Heading),
-                    )
-                    if (detail != null) {
-                        Text(
-                            text = detail,
-                            color = colors.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                }
+        Surface(
+            modifier = Modifier.size(112.dp).align(Alignment.CenterHorizontally),
+            shape = CircleShape,
+            color = colors.surface,
+            contentColor = iconColor,
+            border = BorderStroke(1.dp, colors.surfaceVariant),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(icon),
+                    // Decorativo: el lector de pantalla ya lee el mensaje.
+                    contentDescription = null,
+                    modifier = Modifier.size(52.dp),
+                )
             }
+        }
 
-            // Abajo, fijo: el botón, en el mismo sitio que en la pantalla de la contraseña maestra.
-            Button(
-                onClick = onButtonClick,
-                modifier = Modifier
-                    .padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 20.dp)
-                    .fillMaxWidth()
-                    .height(56.dp),
-            ) {
-                Text(text = buttonLabel, style = MaterialTheme.typography.titleMedium)
+        // El lector de pantalla lee los textos en cuanto aparecen.
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = message,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                // Heading reparte las palabras entre las líneas, para que la última no se quede con
+                // una sola.
+                style = MaterialTheme.typography.titleLarge.copy(lineBreak = LineBreak.Heading),
+            )
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            if (notice != null) {
+                Text(
+                    text = notice,
+                    modifier = Modifier.padding(top = 10.dp),
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             }
         }
     }
@@ -154,7 +137,7 @@ fun MessageScreen(
 private fun MessageScreenPreview() {
     PassClockTheme {
         MessageScreen(
-            icon = R.drawable.ic_shield_cross,
+            icon = R.drawable.icon_shield_cross,
             iconColor = MaterialTheme.colorScheme.error,
             message = "Este dispositivo no cuenta con los requisitos de seguridad necesarios para " +
                 "usar la aplicación.",
@@ -175,7 +158,7 @@ private fun MessageScreenPreview() {
 private fun MessageScreenDetailPreview() {
     PassClockTheme {
         MessageScreen(
-            icon = R.drawable.ic_shield_alert,
+            icon = R.drawable.icon_shield_alert,
             iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             message = "No fue posible verificar si el dispositivo cumple con los requisitos de " +
                 "seguridad.",
@@ -183,6 +166,28 @@ private fun MessageScreenDetailPreview() {
             onButtonClick = {},
             detail = "Por favor, inténtalo de nuevo. Si el problema persiste, por favor, reinicia " +
                 "el móvil.",
+        )
+    }
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la pantalla con un aviso que no se puede pasar por alto? Esta vista previa la dibuja
+ * en Android Studio con el fallo al recuperar el acceso.
+ */
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun MessageScreenNoticePreview() {
+    PassClockTheme {
+        MessageScreen(
+            icon = R.drawable.icon_shield_alert,
+            iconColor = MaterialTheme.colorScheme.error,
+            message = "No fue posible cambiar tu contraseña maestra, no es tu culpa.",
+            buttonLabel = "Intentar de nuevo",
+            onButtonClick = {},
+            detail = "Por favor, inténtalo de nuevo.",
+            notice = "¡Hasta que funcione, conserva tu código anterior, es el que abre tu bóveda!",
         )
     }
 }

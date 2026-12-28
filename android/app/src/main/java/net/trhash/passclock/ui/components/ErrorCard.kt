@@ -23,10 +23,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.trhash.passclock.R
@@ -51,9 +47,15 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [message]: qué ha pasado.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  * - [detail]: qué puede hacer la persona, en un párrafo justificado. Sin él, solo se ve [message].
+ * - [action]: el botón que lo soluciona, si lo hay. Va debajo de los textos.
  */
 @Composable
-fun ErrorCard(message: String, modifier: Modifier = Modifier, detail: String? = null) {
+fun ErrorCard(
+    message: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    action: (@Composable () -> Unit)? = null,
+) {
     val colors = MaterialTheme.colorScheme
 
     // El rojo de los errores, y el mismo rojo casi transparente para el borde y el círculo.
@@ -84,7 +86,7 @@ fun ErrorCard(message: String, modifier: Modifier = Modifier, detail: String? = 
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_error),
+                            painter = painterResource(R.drawable.icon_error),
                             // Decorativo: el lector de pantalla ya lee el mensaje.
                             contentDescription = null,
                             modifier = Modifier.size(22.dp),
@@ -93,10 +95,11 @@ fun ErrorCard(message: String, modifier: Modifier = Modifier, detail: String? = 
                 }
                 Text(
                     text = message,
+                    // Todo el ancho que deja el símbolo, para que el justificado llegue hasta el
+                    // borde.
+                    modifier = Modifier.weight(1f),
                     fontWeight = FontWeight.SemiBold,
-                    // Heading reparte las palabras entre las líneas, para que la última no se quede
-                    // con una sola.
-                    style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
+                    style = justifiedText(MaterialTheme.typography.bodyLarge),
                 )
             }
 
@@ -104,16 +107,11 @@ fun ErrorCard(message: String, modifier: Modifier = Modifier, detail: String? = 
                 Text(
                     text = detail,
                     color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Justify,
-                    // Al justificar, partir las palabras al final de la línea evita huecos grandes.
-                    // Se parten con las reglas del castellano, aunque el móvil esté en otro idioma.
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        localeList = LocaleList("es"),
-                        lineBreak = LineBreak.Paragraph,
-                        hyphens = Hyphens.Auto,
-                    ),
+                    style = justifiedText(MaterialTheme.typography.bodyMedium),
                 )
             }
+
+            action?.invoke()
         }
     }
 }

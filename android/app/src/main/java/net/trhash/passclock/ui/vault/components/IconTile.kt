@@ -83,7 +83,7 @@ private fun IconTileInitialPreview() {
 private fun IconTileIconPreview() {
     PassClockTheme {
         IconTile(size = 44.dp) {
-            Icon(painter = painterResource(R.drawable.ic_account), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.icon_account), contentDescription = null)
         }
     }
 }

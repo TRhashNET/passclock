@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -42,6 +41,7 @@ import kotlinx.coroutines.launch
 import net.trhash.passclock.R
 import net.trhash.passclock.ui.BridgeResult
 import net.trhash.passclock.ui.callBridge
+import net.trhash.passclock.ui.components.BackButton
 import net.trhash.passclock.ui.components.ButtonIcon
 import net.trhash.passclock.ui.components.ErrorCard
 import net.trhash.passclock.ui.theme.PassClockTheme
@@ -166,7 +166,7 @@ fun EntryDetailScreen(
             modifier = modifier,
         )
         is BridgeResult.Failure -> Column(modifier = modifier.fillMaxSize()) {
-            BackButton(onBack = onBack)
+            BackButton(description = "Volver a la bóveda", onClick = onBack)
             ErrorCard(
                 message = current.message,
                 modifier = Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp),
@@ -307,7 +307,7 @@ private fun DetailHeader(name: String, entryType: VaultEntryType, onBack: () -> 
     val colors = MaterialTheme.colorScheme
 
     Column {
-        BackButton(onBack = onBack)
+        BackButton(description = "Volver a la bóveda", onClick = onBack)
         Row(
             modifier = Modifier.padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -328,26 +328,6 @@ private fun DetailHeader(name: String, entryType: VaultEntryType, onBack: () -> 
                 )
             }
         }
-    }
-}
-
-/**
- * # Uso
- *
- * ¿Cómo se vuelve del detalle a la lista? Con esta flecha.
- *
- * # Parámetros
- *
- * - [onBack]: se llama al pulsarla.
- */
-@Composable
-private fun BackButton(onBack: () -> Unit) {
-    IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
-        Icon(
-            painter = painterResource(R.drawable.ic_arrow_back),
-            contentDescription = "Volver a la bóveda",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -375,7 +355,7 @@ private fun SecretsHeader(isRevealed: Boolean, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(if (isRevealed) R.drawable.ic_lock_open else R.drawable.ic_lock),
+            painter = painterResource(if (isRevealed) R.drawable.icon_lock_open else R.drawable.icon_lock),
             // Decorativo: el botón de al lado ya dice si están a la vista.
             contentDescription = null,
             modifier = Modifier.size(16.dp),
@@ -414,12 +394,12 @@ private fun RevealButton(isRevealed: Boolean, onClick: () -> Unit) {
             border = BorderStroke(1.dp, colors.outlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.onSurface),
         ) {
-            ButtonIcon(icon = R.drawable.ic_visibility_off)
+            ButtonIcon(icon = R.drawable.icon_visibility_off)
             Text(text = "Ocultar")
         }
     } else {
         Button(onClick = onClick, modifier = Modifier.height(44.dp)) {
-            ButtonIcon(icon = R.drawable.ic_visibility)
+            ButtonIcon(icon = R.drawable.icon_visibility)
             Text(text = "Mostrar")
         }
     }

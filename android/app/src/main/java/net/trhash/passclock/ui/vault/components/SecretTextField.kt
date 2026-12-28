@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.em
 import net.trhash.passclock.R
+import net.trhash.passclock.ui.components.BlockScreenCapture
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
@@ -50,6 +51,10 @@ fun SecretTextField(
     helper: String? = null,
     error: String? = null,
 ) {
+    if (isVisible) {
+        BlockScreenCapture()
+    }
+
     LabeledTextField(
         label = label,
         value = value,
@@ -65,7 +70,7 @@ fun SecretTextField(
             IconButton(onClick = onToggleVisibility) {
                 Icon(
                     painter = painterResource(
-                        if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
+                        if (isVisible) R.drawable.icon_visibility_off else R.drawable.icon_visibility,
                     ),
                     // «Mostrar contraseña», como el ojo del generador.
                     contentDescription = if (isVisible) {

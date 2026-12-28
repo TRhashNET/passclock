@@ -6,13 +6,13 @@ import uniffi.passclock_mobile.MobileException
 /**
  * # Uso
  *
- * ¿Dónde se muestra un error al crear o al abrir la bóveda?
+ * ¿Dónde se muestra un error al crear la bóveda, al abrirla o al recuperar el acceso?
  *
  * Depende de quién tenga la culpa. Si es de lo que escribió la persona, va debajo del campo
- * ([OnField]). Si no, va en una tarjeta aparte ([OnCard]): debajo del campo parecería que la
- * contraseña maestra está mal cuando no lo está.
+ * ([OnField]). Si no, va en una tarjeta aparte ([OnCard]): debajo del campo parecería que lo
+ * escrito está mal cuando no lo está.
  */
-sealed interface MasterPasswordError {
+sealed interface CredentialError {
 
     /**
      * # Uso
@@ -23,19 +23,25 @@ sealed interface MasterPasswordError {
      *
      * - [message]: qué hay que corregir.
      */
-    class OnField(val message: String) : MasterPasswordError
+    class OnField(val message: String) : CredentialError
 
     /**
      * # Uso
      *
-     * ¿Cómo llega un error que no es de la contraseña maestra? Dentro de esta clase.
+     * ¿Cómo llega un error que no es de lo que escribió la persona? Dentro de esta clase.
      *
      * # Parámetros
      *
      * - [message]: qué ha pasado.
      * - [detail]: qué puede hacer la persona, o `null` si el mensaje ya lo dice todo.
+     * - [offersRecovery]: si la salida es entrar con el código de recuperación. La tarjeta lleva
+     *   entonces un botón para hacerlo.
      */
-    class OnCard(val message: String, val detail: String? = null) : MasterPasswordError
+    class OnCard(
+        val message: String,
+        val detail: String? = null,
+        val offersRecovery: Boolean = false,
+    ) : CredentialError
 }
 
 /**
@@ -52,7 +58,7 @@ sealed interface MasterPasswordError {
  *
  * El error con su texto, listo para mostrarse en su sitio.
  */
-fun masterPasswordError(error: MobileException): MasterPasswordError =
+fun masterPasswordError(error: MobileException): CredentialError =
     // Sin `else` a propósito: si el puente añade un error nuevo, la app no compila hasta decidir
     // dónde se muestra.
     when (error) {
@@ -61,15 +67,16 @@ fun masterPasswordError(error: MobileException): MasterPasswordError =
         is MobileException.ControlCharacterException,
         is MobileException.SecretTooShortException,
         is MobileException.InvalidCredentialException ->
-            MasterPasswordError.OnField(errorMessage(error))
+            CredentialError.OnField(errorMessage(error))
 
         // El chip del móvil
-        is MobileException.ChipKeyLostException -> MasterPasswordError.OnCard(
+        is MobileException.ChipKeyLostException -> CredentialError.OnCard(
             message = errorMessage(error),
             detail = "Tus cuentas siguen a salvo: por favor, usa tu código de recuperación para " +
                 "abrir la bóveda.",
+            offersRecovery = true,
         )
-        is MobileException.ChipFailedException -> MasterPasswordError.OnCard(
+        is MobileException.ChipFailedException -> CredentialError.OnCard(
             message = errorMessage(error),
             detail = "Por favor, inténtalo nuevamente. Si el problema persiste, por favor, reinicia " +
                 "el móvil.",
@@ -98,5 +105,5 @@ fun masterPasswordError(error: MobileException): MasterPasswordError =
         is MobileException.IncompatibleVersionException,
         is MobileException.VaultAlreadyExistsException,
         is MobileException.DiskException ->
-            MasterPasswordError.OnCard(errorMessage(error))
+            CredentialError.OnCard(errorMessage(error))
     }

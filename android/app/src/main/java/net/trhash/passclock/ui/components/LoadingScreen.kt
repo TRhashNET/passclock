@@ -35,6 +35,14 @@ private const val PHRASE_FADE_MILLIS = 500
 /**
  * # Uso
  *
+ * ¿Cuánto se ve, como mínimo, cada frase de una transición, como «Construyendo tu bóveda…»? 2,5
+ * segundos, para que dé tiempo a leerla.
+ */
+const val PHRASE_MILLIS = 2500L
+
+/**
+ * # Uso
+ *
  * ¿Qué ve la persona mientras PassClock hace algo que tarda?
  *
  * Esta pantalla: los dos aros en el centro y, debajo, una sola frase que dice qué está pasando, como

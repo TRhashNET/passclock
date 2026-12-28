@@ -32,7 +32,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * un título, una línea gris debajo y, si hace falta, algo a la derecha. La usan las filas de la
  * lista y las opciones de «¿Qué quieres guardar?».
  *
- * El título y la línea gris se cortan con «…» si no caben en una línea. El cuadrado es decorativo
+ * El título y la línea gris se cortan con «…» si no caben. El cuadrado es decorativo
  * para el lector de pantalla, que lee el título y la línea gris: ya dicen qué es la fila.
  *
  * # Parámetros
@@ -43,6 +43,8 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [tile]: el cuadrado de la izquierda.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  * - [trailing]: lo que va a la derecha, como la flecha de la lista; sin él, nada.
+ * - [maxSubtitleLines]: cuántas líneas puede ocupar la gris. En una lista, una; en una fila suelta
+ *   puede ocupar más, para que no se corte.
  */
 @Composable
 fun TileRow(
@@ -52,6 +54,7 @@ fun TileRow(
     tile: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
+    maxSubtitleLines: Int = 1,
 ) {
     Row(
         modifier = modifier
@@ -80,7 +83,7 @@ fun TileRow(
                 style = MaterialTheme.typography.bodyMedium,
                 // Acero, como el texto secundario de las filas del boceto.
                 color = MaterialTheme.colorScheme.outline,
-                maxLines = 1,
+                maxLines = maxSubtitleLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -104,11 +107,11 @@ private fun TileRowPreview() {
             onClick = {},
             tile = {
                 IconTile(size = 42.dp) {
-                    Icon(painter = painterResource(R.drawable.ic_account), contentDescription = null)
+                    Icon(painter = painterResource(R.drawable.icon_account), contentDescription = null)
                 }
             },
             trailing = {
-                Icon(painter = painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+                Icon(painter = painterResource(R.drawable.icon_chevron_right), contentDescription = null)
             },
         )
     }

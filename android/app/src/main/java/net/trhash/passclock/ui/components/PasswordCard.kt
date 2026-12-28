@@ -54,6 +54,10 @@ fun PasswordCard(
 ) {
     val colors = MaterialTheme.colorScheme
 
+    if (isVisible) {
+        BlockScreenCapture()
+    }
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -92,7 +96,7 @@ fun PasswordCard(
             IconButton(onClick = onToggleVisibility) {
                 Icon(
                     painter = painterResource(
-                        if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
+                        if (isVisible) R.drawable.icon_visibility_off else R.drawable.icon_visibility,
                     ),
                     contentDescription = if (isVisible) "Ocultar contraseña" else "Mostrar contraseña",
                     tint = colors.onSurfaceVariant,

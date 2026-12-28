@@ -23,6 +23,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Entrega a otras apps la copia temporal de passclock.txt cuando la persona la comparte. -->
+        <provider
+            android:name=".recovery.RecoveryCodeFileProvider"
+            android:authorities="net.trhash.passclock.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/recovery_code_paths" />
+        </provider>
     </application>
 
 </manifest>

@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.trhash.passclock.R
@@ -32,9 +33,16 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  *
  * - [message]: el texto del aviso.
  * - [modifier]: ajustes de tamaño y posición que pone quien lo usa.
+ * - [isJustified]: si el texto va justificado, para los avisos que son un párrafo entero.
  */
 @Composable
-fun InfoNotice(message: String, modifier: Modifier = Modifier) {
+fun InfoNotice(
+    message: String,
+    modifier: Modifier = Modifier,
+    isJustified: Boolean = false,
+) {
+    val textStyle: TextStyle = MaterialTheme.typography.bodyMedium
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -48,12 +56,17 @@ fun InfoNotice(message: String, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_info),
+                painter = painterResource(R.drawable.icon_info),
                 // Decorativo: el lector de pantalla ya lee el mensaje completo.
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.tertiary,
             )
-            Text(text = message, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = message,
+                // Todo el ancho que deja el icono, para que el justificado llegue hasta el borde.
+                modifier = Modifier.weight(1f),
+                style = if (isJustified) justifiedText(textStyle) else textStyle,
+            )
         }
     }
 }
