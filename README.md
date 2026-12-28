@@ -174,7 +174,9 @@ y cómo es su archivo, en
 Qué es cada pieza de la bóveda, cómo se relaciona con las demás y por qué se llama así, en
 [`docs/decisiones/0011-las-entidades-y-sus-nombres.md`](docs/decisiones/0011-las-entidades-y-sus-nombres.md).
 Cómo se recupera el acceso y cómo protegen la bóveda el chip del móvil y la huella, en
-[`docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md`](docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md).
+[`docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md`](docs/decisiones/0012-la-recuperacion-el-chip-y-la-huella.md),
+y cómo sale del móvil el código de recuperación, en
+[`docs/decisiones/0013-el-codigo-de-recuperacion-fuera-del-movil.md`](docs/decisiones/0013-el-codigo-de-recuperacion-fuera-del-movil.md).
 
 Todo lo que la app puede pedirle al núcleo, y lo que pasa por dentro en cada caso, función por
 función, está dibujado en [`docs/el-puente.md`](docs/el-puente.md).
