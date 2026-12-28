@@ -41,6 +41,17 @@ const APP_NAME: &str = "PassClock";
 /// saber leerlas siempre.
 const FILE_VERSION: &str = "1";
 
+/// # Uso
+///
+/// ¿Cómo sabe la persona que no debe cambiar el archivo?
+///
+/// Se lo dice esta frase, que va al final, debajo del código. No cuenta para qué sirve el archivo,
+/// para no dar pistas a quien lo encuentre.
+///
+/// Es parte de la versión 1 del formato: al leer un archivo, marca dónde termina el código. Para
+/// cambiarla hace falta una versión nueva, o los archivos ya guardados dejarían de leerse.
+const FILE_NOTICE: &str = "No modifiques este archivo.";
+
 impl RecoveryCode {
     /// # Uso
     ///
@@ -57,6 +68,10 @@ impl RecoveryCode {
     /// y el número. Es lo que permite saber cómo leer lo demás. Una versión nueva añade su caso, y
     /// los anteriores no se quitan nunca, porque un archivo guardado hace años tiene que servir.
     ///
+    /// En la versión 1, el código es lo que hay entre la primera línea y la frase final. Lo que haya
+    /// debajo de la frase no se mira, así que una nota añadida al final no estropea el archivo. Si
+    /// alguien borró la frase, el código es todo lo que hay debajo de la primera línea.
+    ///
     /// Solo sirve para el texto de un archivo. Si la persona escribe el código a mano, porque lo
     /// tiene en un papel, no hay primera línea que comprobar, y se usa [`RecoveryCode::new`].
     ///
@@ -70,7 +85,7 @@ impl RecoveryCode {
     ///   recuperación.
     /// - [`SecretError::IncompatibleVersionRecoveryFile`] si esta app no conoce la versión del
     ///   archivo.
-    /// - [`SecretError::Empty`] si debajo de la primera línea no hay nada.
+    /// - [`SecretError::Empty`] si debajo de la primera línea no hay ningún código.
     /// - [`SecretError::InvalidRecoveryCode`] si el código está incompleto o mal escrito.
     ///
     /// # Return
@@ -97,7 +112,15 @@ impl RecoveryCode {
         // 4. Leer el código según la versión del formato. Las versiones viejas no se quitan nunca:
         //    quien guardó un archivo hace años tiene que poder usarlo.
         match version {
-            "1" => RecoveryCode::new(payload.to_string()),
+            "1" => {
+                // Quedarse con lo que hay encima de la frase final.
+                let code: &str = match payload.split_once(FILE_NOTICE) {
+                    Some((code, _)) => code,
+                    None => payload,
+                };
+
+                RecoveryCode::new(code.to_string())
+            }
             _ => Err(SecretError::IncompatibleVersionRecoveryFile),
         }
     }
@@ -113,8 +136,8 @@ impl RecoveryCode {
     /// 2. Se escribe la primera línea, con el nombre de la app y la versión del formato, y se deja
     ///    otra en blanco.
     /// 3. Se escribe el código en grupos de 4 caracteres, 8 en cada línea.
+    /// 4. Se deja otra línea en blanco y se escribe la frase que pide no modificar el archivo.
     ///
-    /// El texto no dice para qué sirve, a propósito: el motivo está en la decisión 0012.
     ///
     /// # Return
     ///
@@ -128,7 +151,9 @@ impl RecoveryCode {
         //    │ ↵                                        │  1 salto
         //    │ 0000 1111 2222 3333 4444 5555 6666 7777↵ │  32 del código + 7 espacios + 1 salto
         //    │ 8888 9999 AAAA BBBB CCCC DDDD EEEE FFFF↵ │  32 del código + 7 espacios + 1 salto
-        //    └──────────────────────────────────────────┘  93 en total
+        //    │ ↵                                        │  1 salto
+        //    │ No modifiques este archivo.↵             │  27 + 1 salto
+        //    └──────────────────────────────────────────┘  122 en total
 
         // 1.1. La primera línea: el nombre de la app, un espacio y la versión.
         let header_length: usize = APP_NAME.len() + 1 + FILE_VERSION.len();
@@ -139,8 +164,12 @@ impl RecoveryCode {
         // 1.3. Los separadores del código: detrás de cada grupo va un espacio o un salto de línea.
         let separators: usize = RECOVERY_CODE_LENGTH / GROUP_LENGTH;
 
-        // 1.4. Lo que mide el texto completo.
-        let text_length: usize = header_length + header_breaks + RECOVERY_CODE_LENGTH + separators;
+        // 1.4. La frase final: el salto de la línea en blanco, la frase y el salto que la termina.
+        let notice_length: usize = 1 + FILE_NOTICE.len() + 1;
+
+        // 1.5. Lo que mide el texto completo.
+        let text_length: usize =
+            header_length + header_breaks + RECOVERY_CODE_LENGTH + separators + notice_length;
         let mut text: Zeroizing<String> = Zeroizing::new(String::with_capacity(text_length));
 
         // 2. Escribir la primera línea y dejar otra en blanco.
@@ -163,7 +192,12 @@ impl RecoveryCode {
             }
         }
 
-        // 4. Devolver el texto completo.
+        // 4. Dejar otra línea en blanco y escribir la frase final.
+        text.push('\n');
+        text.push_str(FILE_NOTICE);
+        text.push('\n');
+
+        // 5. Devolver el texto completo.
         text
     }
 }
