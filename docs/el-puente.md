@@ -16,7 +16,7 @@ La línea roja discontinua es el límite de confianza. Dentro están las tres pa
 viajan juntas en la app instalada. Fuera quedan la persona, el chip y el archivo: PassClock los usa,
 pero no los controla.
 
-Lo que tiene el borde punteado todavía está por hacer.
+Lo punteado es lo que la app todavía no usa: hoy, editar y borrar una entrada.
 
 ## El mapa general
 
@@ -37,15 +37,21 @@ después de la flecha.
 
 ### Preparar el código de recuperación
 
-El código se crea antes que la bóveda, para que nadie se quede sin él. La app lo enseña, la persona
-lo guarda fuera del móvil y después escribe sus últimos caracteres para demostrar que lo tiene. Si
-algún día olvida su contraseña maestra, la app lee ese mismo archivo y saca el código.
+El código se crea antes que la bóveda, para que nadie se quede sin él. La app lo enseña una sola vez
+y la persona lo guarda fuera del móvil: lo copia en un papel o lo comparte como archivo. Después
+escribe sus últimos caracteres para demostrar que lo tiene. Si vuelve atrás, la app genera otro.
+
+Si algún día olvida su contraseña maestra, escribe el código del papel o elige el archivo, y la app
+lo lee.
 
 Ninguna de estas funciones toca la bóveda. El orden lo pone la app en sus pantallas.
 
 ![Recorrido del código de recuperación: generarlo, guardarlo, confirmarlo y leerlo de su archivo](assets/puente/el-codigo-de-recuperacion.svg)
 
 ### Crear la bóveda
+
+Antes de enseñar el código de recuperación, la app pregunta si la contraseña maestra elegida vale.
+Así, si es demasiado corta, la persona lo sabe enseguida y no al final.
 
 La bóveda nace con una llave al azar, que cifra las entradas, y con dos candados que guardan cada uno
 una copia cifrada de esa llave. El de la contraseña maestra pasa por el chip, así que solo se abre en
@@ -55,28 +61,40 @@ ese móvil. El del código de recuperación no, para que sirva también si el m�
 
 ### Entrar en la bóveda
 
-Se entra con la contraseña maestra, con el código de recuperación o con la huella. Las tres usan la
-misma función, y solo cambia cómo se consigue la llave del candado. Si la credencial no es la
-correcta, sale una llave distinta y el candado no se abre: no hay ninguna comprobación que saltarse.
+Con la bóveda cerrada, la app puede preguntar qué candados tiene, porque esa lista no va cifrada. Así
+ofrece la biometría solo a quien la activó.
+
+Se entra con la contraseña maestra, con el código de recuperación o con la biometría. Las tres usan
+la misma función, y solo cambia cómo se consigue la llave del candado. Si la contraseña maestra o el
+código no son los correctos, sale una llave distinta y el candado no se abre. Con la biometría, el
+chip se niega a calcular la llave hasta que el móvil reconoce a la persona. En ningún caso hay una
+comprobación de la app que alguien pueda saltarse.
 
 ![Recorrido de abrir la bóveda, con un camino para cada credencial](assets/puente/entrar.svg)
 
 ### Cambiar los candados
 
-Con la bóveda abierta se puede activar la huella, quitarla o recuperar el acceso. Las cuentas no
+Con la bóveda abierta se puede activar la biometría, quitarla o recuperar el acceso. Las cuentas no
 cambian, porque los candados solo guardan la llave. Los de la contraseña maestra y el código de
 recuperación son obligatorios: se pueden cambiar, pero no quitar.
+
+La biometría se activa al crear la bóveda o después, en Ajustes. Desde Ajustes, la app pide antes la
+contraseña maestra, para que no la active alguien que encontró la bóveda abierta.
+
+Si se registra otra huella o se borran todas, Android inutiliza la llave de la biometría para
+siempre. La app lo explica y pide entrar de otra forma. Al hacerlo quita ese candado, que ya nadie
+puede abrir, y ofrece activar la biometría otra vez si el móvil todavía puede usarla.
 
 Recuperar el acceso ocupa varias pantallas, pero es una sola llamada, la última. La app reúne la
 contraseña maestra y el código nuevos, y los dos candados cambian juntos. Si la persona lo deja a
 medias, la bóveda no ha cambiado y su código de antes sigue sirviendo.
 
-![Recorrido de activar la huella, quitarla y recuperar el acceso](assets/puente/los-candados.svg)
+![Recorrido de activar la biometría, quitarla y recuperar el acceso](assets/puente/los-candados.svg)
 
 ### Trabajar con las entradas
 
 Mientras la bóveda está abierta, sus entradas están en la memoria. Verlas no toca el archivo. Crear,
 editar o borrar una lo vuelve a guardar entero. La contraseña de una cuenta solo sale hacia la app
-cuando la persona pulsa el ojo o la copia.
+cuando la persona pide verla.
 
 ![Recorrido de crear, editar, borrar y ver las entradas](assets/puente/las-entradas.svg)

@@ -4,7 +4,7 @@
 <defs><marker id="a7C8891" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.8 L 9.5 5 L 0 9.2 z" fill="#7C8891"/></marker><marker id="aEE72B8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.8 L 9.5 5 L 0 9.2 z" fill="#EE72B8"/></marker><marker id="a3CC7D6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.8 L 9.5 5 L 0 9.2 z" fill="#3CC7D6"/></marker></defs>
 <rect width="2016" height="2312" fill="#0E1316"/>
 <text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="32" font-weight="700" fill="#EEF2F4" text-anchor="start">Cambiar los candados</text>
-<text x="40" y="97" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Con la bóveda ya abierta se puede activar la huella, quitarla o recuperar el acceso. Las entradas no cambian: cada candado guarda</text>
+<text x="40" y="97" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Con la bóveda ya abierta se puede activar la biometría, quitarla o recuperar el acceso. Las entradas no cambian: cada candado guarda</text>
 <text x="40" y="121" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="400" fill="#A9B4BC" text-anchor="start">su propia copia cifrada de la misma vault_key. Los tres caminos terminan guardando la lista de candados.</text>
 <rect x="49" y="150" width="24" height="24" rx="12" fill="#7C8891" stroke="#7C8891" stroke-width="0"/>
 <text x="61" y="167" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">1</text>
@@ -19,10 +19,8 @@
 <text x="829.52" y="167" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">El chip del móvil</text>
 <path d="M 981.66 162 L 1023.66 162" fill="none" stroke="#3CC7D6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a3CC7D6)"/>
 <text x="1035.66" y="167" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">El archivo de la bóveda</text>
-<rect x="1232.32" y="151" width="42" height="22" rx="5" fill="none" stroke="#7C8891" stroke-width="1.6" stroke-dasharray="2 5"/>
-<text x="1286.32" y="167" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Todavía por hacer</text>
-<path d="M 1438.46 162 L 1480.46 162" fill="none" stroke="#FF6161" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 7"/>
-<text x="1492.46" y="167" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Límite de confianza</text>
+<path d="M 1232.32 162 L 1274.32 162" fill="none" stroke="#FF6161" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 7"/>
+<text x="1286.32" y="167" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Límite de confianza</text>
 <rect x="226" y="204" width="1540" height="2068" rx="18" fill="none" stroke="#FF6161" stroke-width="1.6" stroke-dasharray="12 8"/>
 <text x="250" y="236" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700" fill="#FF6161" text-anchor="start">PassClock</text>
 <rect x="248" y="254" width="268" height="1994" rx="14" fill="#12181C" stroke="#5AA2F7" stroke-width="1.2"/>
@@ -76,7 +74,7 @@
 <text x="1901" y="1605" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="middle">El archivo de la</text>
 <text x="1901" y="1624" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="middle">bóveda, cifrado,</text>
 <text x="1901" y="1643" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="middle">en el móvil.</text>
-<text x="262" y="344" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700" fill="#EEF2F4" text-anchor="start">Activar la huella</text>
+<text x="262" y="344" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700" fill="#EEF2F4" text-anchor="start">Activar la biometría</text>
 <text x="564" y="344" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Se añade un candado opcional.</text>
 <rect x="1018" y="406" width="640" height="64" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
 <rect x="1030" y="415" width="24" height="24" rx="12" fill="#63C982" stroke="#63C982" stroke-width="0"/>
@@ -93,13 +91,15 @@
 <text x="580" y="452" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">y toma el Mutex de la bóveda.</text>
 <text x="580" y="489" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">No devuelve nada: solo el error, si lo hay.</text>
 <path d="M 956 438.0 L 1014 438.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
-<rect x="262" y="366" width="240" height="126" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6" stroke-dasharray="2 5"/>
+<rect x="262" y="366" width="240" height="146" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6"/>
 <rect x="274" y="375" width="24" height="24" rx="12" fill="#5AA2F7" stroke="#5AA2F7" stroke-width="0"/>
 <text x="286" y="391.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">1</text>
 <text x="306" y="392" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">addVaultLock(…)</text>
-<text x="278" y="416" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Entrega la credencial</text>
-<text x="278" y="434" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Biometric y su chip.</text>
-<path d="M 502 438 L 560 438" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 6" marker-end="url(#a7C8891)"/>
+<text x="278" y="416" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Antes crea la llave del chip</text>
+<text x="278" y="434" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">y pide la biometría.</text>
+<text x="278" y="457" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Luego entrega la credencial</text>
+<text x="278" y="475" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Biometric y su chip.</text>
+<path d="M 502 438 L 560 438" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
 <rect x="1052" y="482" width="606" height="64" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
 <rect x="1064" y="491" width="24" height="24" rx="12" fill="#63C982" stroke="#63C982" stroke-width="0"/>
 <text x="1076" y="507.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">4</text>
@@ -111,7 +111,7 @@
 <text x="1076" y="583.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">5</text>
 <text x="1096" y="584" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">VaultLock::create_vault_lock</text>
 <text x="1644" y="584" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#75828B" text-anchor="end">vault/meta/vault_lock.rs</text>
-<text x="1066" y="608" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Crea el candado de la huella.</text>
+<text x="1066" y="608" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Crea el candado de la biometría.</text>
 <text x="1644" y="608" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#63C982" text-anchor="end">→ VaultLock</text>
 <rect x="1086" y="634" width="572" height="64" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
 <rect x="1098" y="643" width="24" height="24" rx="12" fill="#63C982" stroke="#63C982" stroke-width="0"/>
@@ -134,12 +134,13 @@
 <text x="608" y="742" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#75828B" text-anchor="start">vault_bridge/device_chip.rs</text>
 <text x="580" y="769" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Ida: pasa los 32 bytes a los tipos de Kotlin.</text>
 <text x="580" y="793" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Vuelta: comprueba que son 32 bytes.</text>
-<rect x="262" y="698" width="240" height="120" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6" stroke-dasharray="2 5"/>
+<rect x="262" y="698" width="240" height="120" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6"/>
 <rect x="274" y="707" width="24" height="24" rx="12" fill="#5AA2F7" stroke="#5AA2F7" stroke-width="0"/>
 <text x="286" y="723.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">9</text>
 <text x="306" y="724" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">MobileDeviceChip</text>
-<text x="278" y="748" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Con la llave de la biometría:</text>
-<text x="278" y="766" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">exige la huella o la cara.</text>
+<text x="278" y="748" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">La persona ya la puso en la</text>
+<text x="278" y="766" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">ventana de Android: el</text>
+<text x="278" y="784" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">cálculo llega desbloqueado.</text>
 <rect x="1086" y="824" width="572" height="64" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
 <rect x="1098" y="833" width="24" height="24" rx="12" fill="#63C982" stroke="#63C982" stroke-width="0"/>
 <text x="1110" y="849.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">10</text>
@@ -159,7 +160,7 @@
 <text x="1130" y="1002" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">Vault::save</text>
 <text x="1644" y="1002" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#75828B" text-anchor="end">vault/file.rs</text>
 <text x="1100" y="1026" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Cifra las entradas y escribe el archivo.</text>
-<text x="262" y="1112" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700" fill="#EEF2F4" text-anchor="start">Quitar la huella</text>
+<text x="262" y="1112" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700" fill="#EEF2F4" text-anchor="start">Quitar la biometría</text>
 <text x="564" y="1112" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">Solo se pueden quitar los candados opcionales.</text>
 <rect x="1018" y="1174" width="640" height="64" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
 <rect x="1030" y="1183" width="24" height="24" rx="12" fill="#63C982" stroke="#63C982" stroke-width="0"/>
@@ -176,14 +177,14 @@
 <text x="580" y="1220" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">bóveda.</text>
 <text x="580" y="1257" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">No devuelve nada: solo el error, si lo hay.</text>
 <path d="M 956 1206.0 L 1014 1206.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
-<rect x="262" y="1134" width="240" height="126" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6" stroke-dasharray="2 5"/>
+<rect x="262" y="1134" width="240" height="126" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6"/>
 <rect x="274" y="1143" width="24" height="24" rx="12" fill="#5AA2F7" stroke="#5AA2F7" stroke-width="0"/>
 <text x="286" y="1159.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">1</text>
 <text x="306" y="1160" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">removeVaultLock(…)</text>
 <text x="278" y="1184" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Entrega la credencial</text>
-<text x="278" y="1202" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Biometric. No hace falta el</text>
-<text x="278" y="1220" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">chip.</text>
-<path d="M 502 1206 L 560 1206" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 6" marker-end="url(#a7C8891)"/>
+<text x="278" y="1202" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Biometric. Después borra la</text>
+<text x="278" y="1220" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">llave del chip.</text>
+<path d="M 502 1206 L 560 1206" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
 <rect x="1052" y="1250" width="606" height="64" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
 <rect x="1064" y="1259" width="24" height="24" rx="12" fill="#63C982" stroke="#63C982" stroke-width="0"/>
 <text x="1076" y="1275.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">4</text>
@@ -233,14 +234,14 @@
 <text x="580" y="1861" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#A9B4BC" text-anchor="start">No devuelve nada: solo el error, si lo hay.</text>
 <path d="M 956 1708.0 L 1014 1708.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
 <path d="M 956 1810.0 L 1014 1810.0" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
-<rect x="262" y="1636" width="240" height="126" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6" stroke-dasharray="2 5"/>
+<rect x="262" y="1636" width="240" height="126" rx="10" fill="#13202F" stroke="#5AA2F7" stroke-width="1.6"/>
 <rect x="274" y="1645" width="24" height="24" rx="12" fill="#5AA2F7" stroke="#5AA2F7" stroke-width="0"/>
 <text x="286" y="1661.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">1</text>
 <text x="306" y="1662" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">recoverAccess(…)</text>
 <text x="278" y="1686" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Entrega juntos la contraseña</text>
 <text x="278" y="1704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">maestra y el código nuevos, y</text>
 <text x="278" y="1722" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">su chip.</text>
-<path d="M 502 1708 L 560 1708" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 6" marker-end="url(#a7C8891)"/>
+<path d="M 502 1708 L 560 1708" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
 <rect x="1052" y="1854" width="606" height="64" rx="10" fill="#13261A" stroke="#63C982" stroke-width="1.6"/>
 <rect x="1064" y="1863" width="24" height="24" rx="12" fill="#63C982" stroke="#63C982" stroke-width="0"/>
 <text x="1076" y="1879.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">5</text>

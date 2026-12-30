@@ -254,7 +254,8 @@
 <rect x="274" y="1961" width="24" height="24" rx="12" fill="#5AA2F7" stroke="#5AA2F7" stroke-width="0"/>
 <text x="286" y="1977.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="700" fill="#0E1316" text-anchor="middle">1</text>
 <text x="306" y="1978" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#EEF2F4" text-anchor="start">exposeSecrets(…)</text>
-<text x="278" y="2002" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Al pulsar el ojo o al copiar.</text>
+<text x="278" y="2002" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">Al pulsar «Mostrar», en el</text>
+<text x="278" y="2020" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="400" fill="#A9B4BC" text-anchor="start">detalle.</text>
 <path d="M 502 2024 L 560 2024" fill="none" stroke="#7C8891" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a7C8891)"/>
 <rect x="40" y="402" width="144" height="72" rx="6" fill="#1A2126" stroke="#7C8891" stroke-width="1.6"/>
 <text x="112" y="444" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="700" fill="#EEF2F4" text-anchor="middle">Persona</text>
