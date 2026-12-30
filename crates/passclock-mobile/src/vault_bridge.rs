@@ -7,6 +7,7 @@
 mod credential;
 mod device_chip;
 mod entry;
+mod lock_type;
 mod recovery;
 
 use std::path::PathBuf;
