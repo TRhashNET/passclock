@@ -62,7 +62,7 @@ fun HelpTip(question: String, answer: String, modifier: Modifier = Modifier) {
             color = colors.tertiary,
         )
         Icon(
-            painter = painterResource(R.drawable.ic_info),
+            painter = painterResource(R.drawable.icon_info),
             // Decorativo: el lector de pantalla ya lee la pregunta.
             contentDescription = null,
             modifier = Modifier.size(16.dp),

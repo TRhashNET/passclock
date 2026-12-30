@@ -18,6 +18,9 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * ¿Cómo se pone un campo completo en un formulario, con su nombre encima? Con este componente, que
  * junta la etiqueta ([FieldLabel]) y el campo ([TextInput]).
  *
+ * Dentro de una ventana, el nombre va dentro del campo, en gris, y no encima: el texto de la
+ * ventana ya dice qué hay que escribir.
+ *
  * # Parámetros
  *
  * - [label]: el nombre del campo, que va en la etiqueta.
@@ -25,7 +28,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [isOptional]: si el campo puede quedar vacío; la etiqueta lo dice.
  * - Los demás son los de [TextInput] y se le pasan tal cual: [value], [onValueChange],
  *   [placeholder], [helper], [error], [singleLine], [minLines], [textStyle],
- *   [visualTransformation], [keyboardOptions] y [trailingIcon].
+ *   [visualTransformation], [keyboardOptions], [trailingIcon] e [isInDialog].
  */
 @Composable
 fun LabeledTextField(
@@ -43,13 +46,16 @@ fun LabeledTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     trailingIcon: (@Composable () -> Unit)? = null,
+    isInDialog: Boolean = false,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FieldLabel(text = label, isOptional = isOptional)
+        if (!isInDialog) {
+            FieldLabel(text = label, isOptional = isOptional)
+        }
         TextInput(
             value = value,
             onValueChange = onValueChange,
-            placeholder = placeholder,
+            placeholder = if (isInDialog) label else placeholder,
             helper = helper,
             error = error,
             singleLine = singleLine,
@@ -58,6 +64,7 @@ fun LabeledTextField(
             visualTransformation = visualTransformation,
             keyboardOptions = keyboardOptions,
             trailingIcon = trailingIcon,
+            isInDialog = isInDialog,
         )
     }
 }

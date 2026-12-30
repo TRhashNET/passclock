@@ -9,14 +9,18 @@
 mod error;
 mod master_password;
 mod password;
+mod recovery_code;
 
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use zeroize::Zeroizing;
 
+pub(crate) use recovery_code::RECOVERY_CODE_LENGTH;
+
 pub use error::SecretError;
-pub use master_password::MasterPassword;
+pub use master_password::{MIN_MASTER_PASSWORD_LENGTH, MasterPassword};
 pub use password::Password;
+pub use recovery_code::RecoveryCode;
 
 /// # Uso
 ///

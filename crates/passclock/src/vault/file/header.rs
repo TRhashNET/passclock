@@ -62,30 +62,6 @@ impl FileHeader {
 
     /// # Uso
     ///
-    /// ¿Cómo se escribe la cabecera en el archivo?
-    ///
-    /// Se escribe a mano, de acuerdo con los siguientes pasos:
-    ///
-    /// 1. Se escribe la marca, `TRHN`.
-    /// 2. Se escribe la versión del formato en 2 bytes, con el byte menos significativo primero
-    ///    (little-endian).
-    ///
-    /// # Return
-    ///
-    /// Los 6 bytes de la cabecera.
-    pub(super) fn to_bytes(&self) -> Vec<u8> {
-        // 1. La marca.
-        let mut bytes: Vec<u8> = Vec::new();
-        bytes.extend_from_slice(MAGIC);
-
-        // 2. La versión del formato.
-        bytes.extend_from_slice(&self.format_version.to_le_bytes());
-
-        bytes
-    }
-
-    /// # Uso
-    ///
     /// ¿Cómo se lee la cabecera de un archivo, y cómo se sabe si esta app puede abrirlo?
     ///
     /// Se lee a mano, al revés que en `to_bytes`, de acuerdo con los siguientes pasos:
@@ -132,5 +108,29 @@ impl FileHeader {
         }
 
         Ok(Self { format_version })
+    }
+
+    /// # Uso
+    ///
+    /// ¿Cómo se escribe la cabecera en el archivo?
+    ///
+    /// Se escribe a mano, de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se escribe la marca, `TRHN`.
+    /// 2. Se escribe la versión del formato en 2 bytes, con el byte menos significativo primero
+    ///    (little-endian).
+    ///
+    /// # Return
+    ///
+    /// Los 6 bytes de la cabecera.
+    pub(super) fn to_bytes(&self) -> Vec<u8> {
+        // 1. La marca.
+        let mut bytes: Vec<u8> = Vec::new();
+        bytes.extend_from_slice(MAGIC);
+
+        // 2. La versión del formato.
+        bytes.extend_from_slice(&self.format_version.to_le_bytes());
+
+        bytes
     }
 }

@@ -1,61 +1,78 @@
 package net.trhash.passclock.ui.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import net.trhash.passclock.R
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
  * # Uso
  *
- * ¿Cómo se muestra un error que la persona tiene que ver? En esta tarjeta, con el mensaje en rojo.
- * En el generador ocupa el lugar de la contraseña cuando el núcleo no pudo generarla; en la bóveda,
- * el de la lista o el del detalle cuando el puente falla.
+ * ¿Cómo se muestra un error dentro de una pantalla que sigue sirviendo?
  *
- * Va sobre la superficie y no sobre el pavonado de las demás tarjetas: sobre el pavonado, el rojo
- * no llega al contraste mínimo de lectura.
+ * En esta tarjeta: el símbolo de error en rojo, al lado qué ha pasado y, debajo, qué puede hacer la
+ * persona. En el generador ocupa el lugar de la contraseña cuando el núcleo no pudo generarla; en la
+ * bóveda, el de la lista o el del detalle cuando el puente falla.
+ *
+ * El rojo se queda en el símbolo y en el borde. El texto va en los colores normales, porque un
+ * párrafo entero en rojo cuesta leerlo. La forma la pone [MessageCard].
+ *
+ * Si el error no deja nada más que hacer en la pantalla, se usa [MessageScreen].
  *
  * # Parámetros
  *
- * - [message]: el texto del error.
+ * - [message]: qué ha pasado.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
+ * - [detail]: qué puede hacer la persona, en un párrafo justificado. Sin él, solo se ve [message].
+ * - [action]: el botón que lo soluciona, si lo hay. Va debajo de los textos.
  */
 @Composable
-fun ErrorCard(message: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
-    ) {
-        Text(
-            text = message,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+fun ErrorCard(
+    message: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    action: (@Composable () -> Unit)? = null,
+) {
+    MessageCard(
+        icon = R.drawable.icon_error,
+        iconColor = MaterialTheme.colorScheme.error,
+        message = message,
+        modifier = modifier,
+        detail = detail,
+        action = action,
+    )
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la tarjeta con un solo texto? Esta vista previa la dibuja en Android Studio con uno de
+ * los mensajes del generador.
+ */
+@Preview(widthDp = 342)
+@Composable
+private fun ErrorCardPreview() {
+    PassClockTheme {
+        ErrorCard(message = "El sistema no pudo generar la contraseña. Intenta de nuevo.")
     }
 }
 
 /**
  * # Uso
  *
- * ¿Cómo se ve la tarjeta de error? Esta vista previa la dibuja en Android Studio con uno de los
- * mensajes del generador.
+ * ¿Cómo se ve la tarjeta cuando además dice qué hacer? Esta vista previa la dibuja en Android Studio
+ * con el mensaje de la bóveda que no se pudo abrir.
  */
-@Preview
+@Preview(widthDp = 342)
 @Composable
-private fun ErrorCardPreview() {
+private fun ErrorCardDetailPreview() {
     PassClockTheme {
-        ErrorCard(message = "El sistema no pudo generar la contraseña. Intenta de nuevo.")
+        ErrorCard(
+            message = "No fue posible abrir la bóveda, no es tu culpa.",
+            detail = "Por favor, inténtalo nuevamente. Si el problema persiste, por favor, reinicia " +
+                "el móvil.",
+        )
     }
 }

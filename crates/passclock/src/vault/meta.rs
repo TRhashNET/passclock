@@ -11,8 +11,9 @@ use std::path::PathBuf;
 
 use crate::crypto::EncryptionKey;
 
-pub use vault_lock::VaultCredential;
 pub(crate) use vault_lock::VaultLock;
+
+pub use vault_lock::{VaultCredential, VaultLockType};
 
 /// # Uso
 ///

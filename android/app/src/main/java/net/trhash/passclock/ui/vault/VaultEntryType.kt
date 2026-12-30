@@ -38,7 +38,7 @@ enum class VaultEntryType(
         singular = "Cuenta",
         plural = "Cuentas",
         description = "Usuario y contraseña de una web, una app o una IP",
-        icon = R.drawable.ic_account,
+        icon = R.drawable.icon_account,
         color = Blue400,
     ),
 }

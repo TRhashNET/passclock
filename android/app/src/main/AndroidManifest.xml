@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-
+    <!-- Permite preguntar si se puede usar la huella o la cara, y mostrar la ventana que la pide. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -23,6 +24,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Entrega a otras apps la copia temporal de passclock.txt cuando la persona la comparte. -->
+        <provider
+            android:name=".recovery.RecoveryCodeFileProvider"
+            android:authorities="net.trhash.passclock.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/recovery_code_paths" />
+        </provider>
     </application>
 
 </manifest>

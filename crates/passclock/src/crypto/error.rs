@@ -44,6 +44,14 @@ pub enum CryptoError {
     /// nada, porque con ajustes enormes Argon2id pediría más memoria de la que tiene el aparato y
     /// la app se cerraría.
     SettingsTooHigh,
+
+    /// La llave del chip ya no existe o quedó inutilizada, así que el candado que depende de ella
+    /// no se volverá a abrir. Reintentar no sirve: hay que entrar con otra credencial y rehacer el
+    /// candado. Pasa, por ejemplo, con el de la huella cuando se añade una huella nueva al móvil.
+    ChipKeyLost,
+
+    /// El chip no pudo hacer el cálculo esta vez. Se puede volver a intentar.
+    ChipFailed,
 }
 
 /// # Uso

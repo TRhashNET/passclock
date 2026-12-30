@@ -21,8 +21,8 @@ use super::error::CryptoError;
 ///
 /// # Parámetros
 ///
-/// - `key`: la llave de 32 bytes con la que se cifró el bloque. Se presta, como en `encrypt`.
 /// - `encrypted_data`: el bloque que devolvió `encrypt`: el nonce, los datos cifrados y la etiqueta.
+/// - `key`: la llave de 32 bytes con la que se cifró el bloque. Se presta, como en `encrypt`.
 ///
 /// # Errores
 ///
@@ -33,8 +33,8 @@ use super::error::CryptoError;
 ///
 /// Los datos en claro, dentro de un [`Zeroizing`], que los borra de la memoria al soltarse.
 pub(super) fn decrypt(
-    key: &[u8; 32],
     encrypted_data: &EncryptedData,
+    key: &[u8; 32],
 ) -> Result<Zeroizing<Vec<u8>>, CryptoError> {
     // 1. Crear el cifrador con la llave, igual que al cifrar. También borra su copia al soltarse.
     let cipher: XChaCha20Poly1305 = XChaCha20Poly1305::new(key.into());

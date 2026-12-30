@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El logo de PassClock: un reloj dentro de un cuadrado de esquinas redondeadas. Trazo de 2,2 en una
+     cuadrícula de 32, como en el boceto. Es provisional, hasta que el logo esté rehecho. El color
+     blanco es solo el de partida: Compose lo pinta con el color de donde va. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <!-- El cuadrado. -->
+    <path
+        android:pathData="M11,2 H21 A9,9 0 0,1 30,11 V21 A9,9 0 0,1 21,30 H11 A9,9 0 0,1 2,21 V11 A9,9 0 0,1 11,2 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- La esfera del reloj. -->
+    <path
+        android:pathData="M9,16 A7,7 0 1,0 23,16 A7,7 0 1,0 9,16 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2" />
+    <!-- Las dos agujas. -->
+    <path
+        android:pathData="M16,12 V16 L19,18"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

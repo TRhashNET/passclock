@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use passclock::generator::{GeneratePasswordError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
+use passclock::generator::{GeneratorError, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
 use passclock::secret::SecretError;
 use passclock::vault::{
     CryptoError, FileError, ServiceError, VaultEntryError, VaultEntryField, VaultError,
@@ -72,6 +72,38 @@ pub enum MobileError {
 
     /// La contraseña maestra lleva caracteres de control, como el tabulador o el salto de línea.
     ControlCharacterError,
+
+    /// La contraseña maestra tiene menos caracteres de los permitidos.
+    SecretTooShortError,
+
+    /// El código de recuperación está mal escrito: no tiene 64 caracteres, o alguno no es válido.
+    InvalidRecoveryCodeError,
+
+    /// El archivo que se cargó no es un archivo de recuperación de PassClock.
+    InvalidRecoveryFileError,
+
+    /// El archivo de recuperación tiene una versión que esta app no sabe leer.
+    IncompatibleRecoveryFileError,
+
+    // ---------------------------------------
+    // | ERRORES DE CANDADOS (LOCK ERRORS)   |
+    // ---------------------------------------
+    /// La bóveda no tiene ningún candado que se abra con esa credencial. Pasa, por ejemplo, al
+    /// querer entrar con la huella sin haberla activado.
+    LockNotFoundError,
+
+    /// La bóveda ya tiene un candado de ese tipo.
+    LockAlreadyExistsError,
+
+    /// Se quiso quitar un candado obligatorio.
+    LockRequiredError,
+
+    /// La llave del chip ya no existe o quedó inutilizada. Hay que entrar con otra credencial y
+    /// rehacer el candado.
+    ChipKeyLostError,
+
+    /// El chip no pudo hacer el cálculo esta vez. Se puede volver a intentar.
+    ChipFailedError,
 
     // ------------------------------------------
     // | ERRORES DEL ARCHIVO (FILE ERRORS)      |
@@ -143,6 +175,30 @@ impl fmt::Display for MobileError {
                 f,
                 "La contraseña maestra no puede tener caracteres invisibles, como tabuladores o saltos de línea."
             ),
+            MobileError::SecretTooShortError => {
+                write!(f, "La contraseña maestra es demasiado corta.")
+            }
+            MobileError::InvalidRecoveryCodeError => {
+                write!(f, "El código de recuperación está mal escrito.")
+            }
+            MobileError::InvalidRecoveryFileError => {
+                write!(f, "El archivo no es un archivo de recuperación.")
+            }
+            MobileError::IncompatibleRecoveryFileError => {
+                write!(
+                    f,
+                    "Esta app no sabe leer esa versión del archivo de recuperación."
+                )
+            }
+            MobileError::LockNotFoundError => {
+                write!(f, "La bóveda no se abre con ese tipo de credencial.")
+            }
+            MobileError::LockAlreadyExistsError => {
+                write!(f, "La bóveda ya tiene un candado de ese tipo.")
+            }
+            MobileError::LockRequiredError => write!(f, "Ese candado no se puede quitar."),
+            MobileError::ChipKeyLostError => write!(f, "La llave del chip ya no existe."),
+            MobileError::ChipFailedError => write!(f, "El chip no pudo hacer el cálculo."),
             MobileError::InvalidCredentialError => {
                 write!(f, "La contraseña maestra no es correcta.")
             }
@@ -163,14 +219,14 @@ impl fmt::Display for MobileError {
     }
 }
 
-/// Implementación de `From<GeneratePasswordError>` para `MobileError`, para traducir los errores
+/// Implementación de `From<GeneratorError>` para `MobileError`, para traducir los errores
 /// del generador de contraseñas a errores que el puente pueda devolver a las apps.
-impl From<GeneratePasswordError> for MobileError {
-    fn from(error: GeneratePasswordError) -> Self {
+impl From<GeneratorError> for MobileError {
+    fn from(error: GeneratorError) -> Self {
         match error {
-            GeneratePasswordError::InvalidLength(_) => MobileError::InvalidPasswordLengthError,
-            GeneratePasswordError::OsError(_) => MobileError::PasswordGenerationError,
-            GeneratePasswordError::TooManyRejections => MobileError::PasswordGenerationError,
+            GeneratorError::InvalidLength(_) => MobileError::InvalidPasswordLengthError,
+            GeneratorError::OsError(_) => MobileError::PasswordGenerationError,
+            GeneratorError::TooManyRejections => MobileError::PasswordGenerationError,
         }
     }
 }
@@ -219,6 +275,8 @@ impl From<VaultError> for MobileError {
             VaultError::InvalidEntry(entry_error) => MobileError::from(entry_error),
             VaultError::CryptoFailed(crypto_error) => MobileError::from(crypto_error),
             VaultError::FileFailed(file_error) => MobileError::from(file_error),
+            VaultError::LockAlreadyExists => MobileError::LockAlreadyExistsError,
+            VaultError::LockRequired => MobileError::LockRequiredError,
         }
     }
 }
@@ -233,6 +291,12 @@ impl From<SecretError> for MobileError {
         match error {
             SecretError::Empty => MobileError::EmptySecretError,
             SecretError::ControlCharacter => MobileError::ControlCharacterError,
+            SecretError::TooShort => MobileError::SecretTooShortError,
+            SecretError::InvalidRecoveryCode => MobileError::InvalidRecoveryCodeError,
+            SecretError::InvalidRecoveryFile => MobileError::InvalidRecoveryFileError,
+            SecretError::IncompatibleVersionRecoveryFile => {
+                MobileError::IncompatibleRecoveryFileError
+            }
         }
     }
 }
@@ -247,9 +311,11 @@ impl From<CryptoError> for MobileError {
             CryptoError::DecryptionFailed => MobileError::InvalidCredentialError,
             CryptoError::InvalidKey
             | CryptoError::KeyDerivationFailed(_)
-            | CryptoError::NoCredentialMatch
             | CryptoError::SettingsTooHigh => MobileError::InvalidVaultFileError,
             CryptoError::OsError(_) | CryptoError::DataTooLong => MobileError::SystemError,
+            CryptoError::NoCredentialMatch => MobileError::LockNotFoundError,
+            CryptoError::ChipKeyLost => MobileError::ChipKeyLostError,
+            CryptoError::ChipFailed => MobileError::ChipFailedError,
         }
     }
 }

@@ -1,21 +1,36 @@
-//! Errores del generador de contraseñas.
+//! # Uso
+//!
+//! ¿Qué puede salir mal al generar un secreto?
+//!
+//! Los errores de este módulo, junto con la conversión que permite devolverlos con `?`.
 
-/// Errores que pueden ocurrir al generar una contraseña.
+/// # Uso
+///
+/// ¿Por qué no se pudo generar un secreto?
+///
+/// Cada caso de este enum es un motivo distinto.
 #[derive(Debug, PartialEq, Eq)]
-pub enum GeneratePasswordError {
-    /// El sistema operativo no puedo entregar bytes aleatorios.
+pub enum GeneratorError {
+    /// El sistema operativo no pudo entregar bytes al azar.
     OsError(getrandom::Error),
 
-    /// La longitud pedida está fuera del rango permitido, entre `MIN_PASSWORD_LENGTH` y
+    /// La longitud pedida para una contraseña no está entre `MIN_PASSWORD_LENGTH` y
     /// `MAX_PASSWORD_LENGTH`. Guarda la longitud recibida.
     InvalidLength(usize),
 
-    /// El generador de bytes aleatorios del sistema operativo parece roto: ha rechazado demasiados bytes seguidos. Esto no debería ocurrir nunca.
+    /// El azar del sistema operativo parece roto: hubo que descartar demasiados bytes seguidos. No
+    /// debería ocurrir nunca.
     TooManyRejections,
 }
 
-impl From<getrandom::Error> for GeneratePasswordError {
+/// # Uso
+///
+/// ¿Cómo se devuelve con `?` un fallo del azar del sistema operativo?
+///
+/// Esta conversión lo envuelve en un [`GeneratorError::OsError`], así que `?` lo devuelve
+/// directamente, sin un `match` en cada llamada.
+impl From<getrandom::Error> for GeneratorError {
     fn from(error: getrandom::Error) -> Self {
-        GeneratePasswordError::OsError(error)
+        GeneratorError::OsError(error)
     }
 }

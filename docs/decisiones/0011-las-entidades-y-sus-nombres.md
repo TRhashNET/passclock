@@ -292,7 +292,7 @@ El árbol completo, con lo que hace cada archivo, está en el [README](../../REA
 
 El diagrama trae su propia guía para leerlo, arriba a la derecha.
 
-![Diagrama ER de la bóveda de passclock](../assets/diagrama-er.svg)
+![Diagrama ER de la bóveda de passclock](../assets/boveda/diagrama-er.svg)
 
 ## Lo que cambia para las bóvedas guardadas
 

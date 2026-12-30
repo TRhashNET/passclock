@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ojo tachado: ocultar la contraseña. El mismo ojo que ic_visibility, con una raya en diagonal. -->
+<!-- Un escudo con una cruz: el móvil no cumple los requisitos de seguridad. Trazo de 1,8 en una
+     cuadrícula de 24, como el escudo del boceto. El color blanco es solo el de partida: Compose lo
+     pinta con el color del tema. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- El escudo. -->
     <path
-        android:pathData="M2,12 C4.5,7 8,5 12,5 C16,5 19.5,7 22,12 C19.5,17 16,19 12,19 C8,19 4.5,17 2,12 Z"
+        android:pathData="M12,3 l7,3 v5 c0,4.6 -3,8.3 -7,10 c-4,-1.7 -7,-5.4 -7,-10 V6 l7,-3 Z"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+    <!-- La cruz, en dos trazos. -->
     <path
-        android:pathData="M9,12 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.8" />
-    <path
-        android:pathData="M3,3 L21,21"
+        android:pathData="M9.7,9.7 L14.3,14.3 M14.3,9.7 L9.7,14.3"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.8"
         android:strokeLineCap="round" />

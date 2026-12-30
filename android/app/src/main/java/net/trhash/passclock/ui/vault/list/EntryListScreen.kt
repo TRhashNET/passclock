@@ -197,7 +197,7 @@ private fun EntryList(
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_add),
+                painter = painterResource(R.drawable.icon_add),
                 contentDescription = "Guardar algo nuevo",
                 modifier = Modifier.size(26.dp),
             )

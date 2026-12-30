@@ -1,202 +1,193 @@
 package net.trhash.passclock.ui.vault
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import net.trhash.passclock.ui.components.InfoNotice
+import net.trhash.passclock.R
+import net.trhash.passclock.ui.components.ActionScreen
+import net.trhash.passclock.ui.components.ButtonIcon
+import net.trhash.passclock.ui.components.ErrorCard
+import net.trhash.passclock.ui.components.GlowingOutlinedButton
+import net.trhash.passclock.ui.components.MessageCard
 import net.trhash.passclock.ui.components.ScreenHeader
+import net.trhash.passclock.ui.errorMessage
+import net.trhash.passclock.ui.theme.PassClockTheme
 import net.trhash.passclock.ui.vault.components.SecretTextField
+import uniffi.passclock_mobile.MobileException
 
 /**
  * # Uso
  *
- * ¿Qué ve la persona mientras la bóveda no está abierta?
+ * ¿Dónde escribe la persona su contraseña maestra para abrir la bóveda? En esta pantalla, la
+ * primera que ve cuando ya tiene una bóveda guardada. Para elegir una contraseña maestra nueva hay
+ * otra, en el paquete `credentials`.
  *
- * Esta pantalla, que pide la contraseña maestra en uno de sus dos modos:
+ * Si activó la biometría, la ventana de Android sale sola al llegar, y queda un botón para volver a
+ * abrirla. Si la biometría dejó de servir, o ya no queda ninguna registrada en el móvil, una
+ * tarjeta le explica qué tiene que hacer.
  *
- * - crear, la primera vez: la persona elige su contraseña maestra, la repite y se crea la bóveda;
- * - abrir, las demás veces: la persona escribe su contraseña maestra y se abre la bóveda.
- *
- * Mientras el núcleo crea o abre la bóveda, que tarda a propósito, se ve el loader del boceto.
- *
- * Es la versión mínima de la parte 1 del primer arranque del boceto, para probar en el móvil que la
- * bóveda se guarda y se abre. La introducción, la recuperación y la huella llegarán con la
- * recuperación, y con ellas el primer arranque completo.
+ * Si la olvidó, desde aquí se va a la recuperación. Cuando lo que falla es la llave del móvil, el
+ * botón para ir está en la tarjeta del error, y el enlace de debajo del campo no se repite.
  *
  * Lo escrito vive solo en la pantalla, con `remember`, nunca con `rememberSaveable`, que lo
- * entregaría al sistema. Los campos se vacían en cuanto se manda la contraseña maestra.
+ * entregaría al sistema. El campo se vacía en cuanto se manda la contraseña maestra. Si es
+ * demasiado corta, no se manda, y lo escrito sigue ahí para corregirlo.
  *
  * # Parámetros
  *
- * - [vaultExists]: si ya hay una bóveda guardada. Decide el modo: abrir si es `true`, crear si es
- *   `false`.
- * - [isWorking]: si la bóveda se está creando o abriendo; mientras tanto se ve el loader.
- * - [error]: el texto del error con el que falló el último intento, o `null` si no hay.
- * - [onCreate]: se llama con la contraseña maestra elegida, en el modo crear.
- * - [onOpen]: se llama con la contraseña maestra escrita, en el modo abrir.
+ * - [error]: el error con el que falló el último intento, o `null` si no hay.
+ * - [biometricAccess]: si la bóveda se puede abrir con la biometría.
+ * - [onSubmit]: se llama con la contraseña maestra escrita, al pulsar «Abrir la bóveda».
+ * - [onRecover]: se llama para entrar con el código de recuperación.
+ * - [onOfferBiometrics]: se llama cuando la pantalla ya está delante, si se puede usar la
+ *   biometría. Quien la recibe se encarga de que la ventana salga sola una sola vez.
+ * - [onUseBiometrics]: se llama al pulsar «Usar mi biometría».
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
 fun MasterPasswordScreen(
-    vaultExists: Boolean,
-    isWorking: Boolean,
-    error: String?,
-    onCreate: (String) -> Unit,
-    onOpen: (String) -> Unit,
+    error: CredentialError?,
+    biometricAccess: BiometricAccess,
+    onSubmit: (String) -> Unit,
+    onRecover: () -> Unit,
+    onOfferBiometrics: () -> Unit,
+    onUseBiometrics: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val focusManager = LocalFocusManager.current
 
     // Lo escrito, solo en la pantalla.
     var masterPassword by remember { mutableStateOf("") }
-    var repeatedPassword by remember { mutableStateOf("") }
 
-    // El error de la repetición: lo decide la pantalla, porque el núcleo no sabe que hay dos campos.
-    var mismatchError by remember { mutableStateOf<String?>(null) }
-
-    // Si se ven. Con remember se tapan solos al girar el móvil, porque la pantalla se crea de nuevo;
-    // y al pasar la app a segundo plano, con el ON_STOP.
-    var isMasterPasswordVisible by remember { mutableStateOf(false) }
-    var isRepeatedPasswordVisible by remember { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        isMasterPasswordVisible = false
-        isRepeatedPasswordVisible = false
+    // Lo que hay que corregir, debajo del campo. Empieza con el error que dio el núcleo, si era de
+    // la contraseña maestra, y desaparece al volver a escribir.
+    var passwordError by remember(error) {
+        mutableStateOf((error as? CredentialError.OnField)?.message)
     }
 
-    // Al pulsar el botón: en el modo crear, las dos tienen que coincidir. Si está vacía, lo dice el
-    // núcleo, que lo comprueba con todos los secretos.
+    // Si se ve. Con remember se tapa sola al girar el móvil, porque la pantalla se crea de nuevo; y
+    // al pasar la app a segundo plano, con el ON_STOP.
+    var isMasterPasswordVisible by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        isMasterPasswordVisible = false
+    }
+
+    // La ventana de Android, cuando la app ya está delante: antes, Android no la deja salir.
+    if (biometricAccess == BiometricAccess.READY) {
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            onOfferBiometrics()
+        }
+    }
+
     val submit: () -> Unit = {
-        if (!vaultExists && masterPassword != repeatedPassword) {
-            mismatchError = "No coincide con la primera."
+        if (!isMasterPasswordLongEnough(masterPassword)) {
+            // El mismo texto que se vería si la rechazara el núcleo.
+            passwordError = errorMessage(MobileException.SecretTooShortException())
         } else {
             val typedPassword: String = masterPassword
 
             // La contraseña maestra sale de la pantalla en cuanto se manda.
             masterPassword = ""
-            repeatedPassword = ""
             isMasterPasswordVisible = false
-            isRepeatedPasswordVisible = false
 
-            if (vaultExists) {
-                onOpen(typedPassword)
-            } else {
-                onCreate(typedPassword)
-            }
+            // Cierra el teclado ya, sin esperar a que esta pantalla termine de desvanecerse.
+            focusManager.clearFocus()
+
+            onSubmit(typedPassword)
         }
     }
 
-    // El fondo de la app, con el color del texto explícito (ver «Interfaz de Android» en CLAUDE.md).
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = colors.background,
-        contentColor = colors.onBackground,
+    ActionScreen(
+        buttonLabel = "Abrir la bóveda",
+        onButtonClick = submit,
+        modifier = modifier,
+        secondaryButton = {
+            if (biometricAccess == BiometricAccess.READY) {
+                BiometricsButton(onClick = onUseBiometrics)
+            }
+        },
     ) {
-        // safeDrawingPadding: deja libres las barras del sistema y, con el teclado abierto, el
-        // espacio del teclado, para que el botón suba con él.
-        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            if (isWorking) {
-                WorkingMessage(isCreating = !vaultExists, modifier = Modifier.weight(1f))
+        ScreenHeader(
+            title = "Bóveda cerrada",
+            modifier = Modifier.padding(top = 16.dp),
+            subtitle = if (biometricAccess == BiometricAccess.READY) {
+                "Usa tu biometría o escribe tu contraseña maestra."
             } else {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 24.dp, top = 40.dp, end = 24.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                ) {
-                    if (vaultExists) {
-                        ScreenHeader(
-                            title = "Bóveda cerrada",
-                            subtitle = "Escribe tu contraseña maestra para abrirla.",
-                        )
-                    } else {
-                        ScreenHeader(
-                            title = "Crea tu contraseña maestra",
-                            subtitle = "Es la llave que abre tu bóveda. Solo tú la conoces: " +
-                                "PassClock no puede verla ni recuperarla.",
-                        )
-                    }
+                "Escribe tu contraseña maestra para abrirla."
+            },
+        )
 
-                    SecretTextField(
-                        label = "Contraseña maestra",
-                        value = masterPassword,
-                        onValueChange = { value ->
-                            masterPassword = value
-                            mismatchError = null
-                        },
-                        isVisible = isMasterPasswordVisible,
-                        onToggleVisibility = { isMasterPasswordVisible = !isMasterPasswordVisible },
-                        helper = if (vaultExists) null else "Mejor una frase larga que puedas recordar.",
-                        error = error,
-                    )
+        SecretTextField(
+            label = "Contraseña maestra",
+            value = masterPassword,
+            onValueChange = { value ->
+                masterPassword = value
+                passwordError = null
+            },
+            isVisible = isMasterPasswordVisible,
+            onToggleVisibility = { isMasterPasswordVisible = !isMasterPasswordVisible },
+            error = passwordError,
+        )
 
-                    if (!vaultExists) {
-                        SecretTextField(
-                            label = "Repite la contraseña maestra",
-                            value = repeatedPassword,
-                            onValueChange = { value ->
-                                repeatedPassword = value
-                                mismatchError = null
-                            },
-                            isVisible = isRepeatedPasswordVisible,
-                            onToggleVisibility = {
-                                isRepeatedPasswordVisible = !isRepeatedPasswordVisible
-                            },
-                            error = mismatchError,
-                        )
-
-                        // Temporal: hasta que exista la recuperación, olvidarla es perder la bóveda.
-                        InfoNotice(
-                            message = "Si la olvidas, no podrás volver a abrir tu bóveda: todavía " +
-                                "no hay forma de recuperarla.",
-                        )
-                    }
-                }
-            }
-
-            // Abajo, fijo: el botón. Apagado mientras trabaja, para que un doble toque no lo repita.
-            Button(
-                onClick = submit,
-                modifier = Modifier
-                    .padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 20.dp)
-                    .fillMaxWidth()
-                    .height(56.dp),
-                enabled = !isWorking,
+        val offersRecovery: Boolean = error is CredentialError.OnCard && error.offersRecovery
+        if (!offersRecovery) {
+            TextButton(
+                onClick = onRecover,
+                // Sin margen a los lados, para que el texto empiece donde empieza el campo.
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = colors.tertiary,
+                ),
             ) {
-                Text(
-                    text = submitLabel(vaultExists = vaultExists, isWorking = isWorking),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Text(text = "Olvidé mi contraseña maestra")
             }
+        }
+
+        // Sin `else` a propósito: si se añade un caso, la app no compila hasta decidir qué se dice.
+        when (biometricAccess) {
+            BiometricAccess.NOT_ACTIVATED,
+            BiometricAccess.READY -> Unit
+
+            BiometricAccess.LOST -> BiometricsCard(
+                message = "Por motivos de seguridad debes activar tu biometría nuevamente.",
+                detail = "Para hacerlo, ingresa con la contraseña maestra.",
+            )
+
+            BiometricAccess.NOT_ENROLLED -> BiometricsCard(
+                message = "Ya no hay ninguna biometría registrada en tu móvil.",
+                detail = "Ingresa con la contraseña maestra. Para volver a usarla, regístrala en " +
+                    "los ajustes del móvil y actívala en Ajustes.",
+            )
+        }
+
+        // Los errores que no son de lo que escribió la persona.
+        if (error is CredentialError.OnCard) {
+            ErrorCard(
+                message = error.message,
+                detail = error.detail,
+                action = if (offersRecovery) {
+                    { RecoverButton(onClick = onRecover) }
+                } else {
+                    null
+                },
+            )
         }
     }
 }
@@ -204,76 +195,173 @@ fun MasterPasswordScreen(
 /**
  * # Uso
  *
- * ¿Qué se ve mientras el núcleo crea o abre la bóveda?
- *
- * Este aviso, en el centro de la pantalla: el loader dentro de un círculo y el texto que explica
- * por qué tarda. El lector de pantalla lo lee en cuanto aparece.
+ * ¿Cómo se vuelve a abrir la ventana de la biometría después de cerrarla? Con este botón, que va
+ * encima de «Abrir la bóveda».
  *
  * # Parámetros
  *
- * - [isCreating]: si se está creando la bóveda (`true`) o abriendo (`false`); cambia el título.
- * - [modifier]: ajustes de tamaño y posición que pone quien lo usa.
+ * - [onClick]: se llama al pulsarlo.
  */
 @Composable
-private fun WorkingMessage(isCreating: Boolean, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-
-    Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
+private fun BiometricsButton(onClick: () -> Unit) {
+    GlowingOutlinedButton(
+        onClick = onClick,
+        isGlowing = false,
+        modifier = Modifier
+            .padding(start = 24.dp, top = 12.dp, end = 24.dp)
+            .fillMaxWidth()
+            .height(52.dp),
     ) {
-        Surface(
-            modifier = Modifier.size(112.dp),
-            shape = CircleShape,
-            color = colors.surface,
-            contentColor = colors.primary,
-            border = BorderStroke(1.dp, colors.surfaceVariant),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(modifier = Modifier.size(52.dp), color = colors.primary)
-            }
-        }
-
-        Column(
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = if (isCreating) "Creando tu bóveda…" else "Abriendo tu bóveda…",
-                style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "Tarda un momento a propósito: así, adivinar tu contraseña maestra es " +
-                    "lentísimo para cualquiera.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
+        ButtonIcon(icon = R.drawable.icon_fingerprint, size = 22.dp)
+        Text(text = "Usar mi biometría")
     }
 }
 
 /**
  * # Uso
  *
- * ¿Qué dice el botón de abajo? Depende del modo y de si la bóveda se está creando o abriendo.
+ * ¿Cómo se explica que la biometría ya no abre la bóveda? Con esta tarjeta, que lleva el dibujo de
+ * la huella. No es la de los errores: no ha fallado nada, y la persona entra con su contraseña
+ * maestra.
  *
  * # Parámetros
  *
- * - [vaultExists]: si ya hay una bóveda guardada (modo abrir) o no (modo crear).
- * - [isWorking]: si la bóveda se está creando o abriendo.
- *
- * # Return
- *
- * El texto del botón.
+ * - [message]: qué ha pasado.
+ * - [detail]: qué tiene que hacer la persona.
  */
-private fun submitLabel(vaultExists: Boolean, isWorking: Boolean): String =
-    when {
-        vaultExists && isWorking -> "Abriendo…"
-        vaultExists -> "Abrir la bóveda"
-        isWorking -> "Creando…"
-        else -> "Crear la bóveda"
+@Composable
+private fun BiometricsCard(message: String, detail: String) {
+    MessageCard(
+        icon = R.drawable.icon_fingerprint,
+        iconColor = MaterialTheme.colorScheme.tertiary,
+        message = message,
+        detail = detail,
+    )
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo sale la persona de una llave dañada? Con este botón, que va dentro de la tarjeta del error.
+ *
+ * # Parámetros
+ *
+ * - [onClick]: se llama al pulsarlo.
+ */
+@Composable
+private fun RecoverButton(onClick: () -> Unit) {
+    GlowingOutlinedButton(
+        onClick = onClick,
+        isGlowing = false,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
+    ) {
+        Text(text = "Usar mi código de recuperación")
     }
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la pantalla cuando ha fallado el chip del móvil? Esta vista previa la dibuja en
+ * Android Studio.
+ */
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun MasterPasswordScreenChipFailedPreview() {
+    PassClockTheme {
+        MasterPasswordScreen(
+            error = masterPasswordError(MobileException.ChipFailedException()),
+            biometricAccess = BiometricAccess.NOT_ACTIVATED,
+            onSubmit = {},
+            onRecover = {},
+            onOfferBiometrics = {},
+            onUseBiometrics = {},
+        )
+    }
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la pantalla cuando la llave del chip ya no existe? Esta vista previa la dibuja en
+ * Android Studio.
+ */
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun MasterPasswordScreenKeyLostPreview() {
+    PassClockTheme {
+        MasterPasswordScreen(
+            error = masterPasswordError(MobileException.ChipKeyLostException()),
+            biometricAccess = BiometricAccess.NOT_ACTIVATED,
+            onSubmit = {},
+            onRecover = {},
+            onOfferBiometrics = {},
+            onUseBiometrics = {},
+        )
+    }
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la pantalla cuando se puede usar la biometría? Esta vista previa la dibuja en Android
+ * Studio.
+ */
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun MasterPasswordScreenBiometricsPreview() {
+    PassClockTheme {
+        MasterPasswordScreen(
+            error = null,
+            biometricAccess = BiometricAccess.READY,
+            onSubmit = {},
+            onRecover = {},
+            onOfferBiometrics = {},
+            onUseBiometrics = {},
+        )
+    }
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la pantalla cuando la biometría dejó de servir? Esta vista previa la dibuja en
+ * Android Studio.
+ */
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun MasterPasswordScreenBiometricsLostPreview() {
+    PassClockTheme {
+        MasterPasswordScreen(
+            error = null,
+            biometricAccess = BiometricAccess.LOST,
+            onSubmit = {},
+            onRecover = {},
+            onOfferBiometrics = {},
+            onUseBiometrics = {},
+        )
+    }
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la pantalla cuando ya no queda ninguna biometría registrada en el móvil? Esta vista
+ * previa la dibuja en Android Studio.
+ */
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun MasterPasswordScreenBiometricsNotEnrolledPreview() {
+    PassClockTheme {
+        MasterPasswordScreen(
+            error = null,
+            biometricAccess = BiometricAccess.NOT_ENROLLED,
+            onSubmit = {},
+            onRecover = {},
+            onOfferBiometrics = {},
+            onUseBiometrics = {},
+        )
+    }
+}

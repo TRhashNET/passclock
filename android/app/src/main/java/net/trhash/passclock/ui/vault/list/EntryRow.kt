@@ -46,7 +46,7 @@ fun EntryRow(name: String, summary: String, onClick: () -> Unit, modifier: Modif
         },
         trailing = {
             Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
+                painter = painterResource(R.drawable.icon_chevron_right),
                 // Decorativa: que la fila se abre ya lo dice el propio toque.
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),

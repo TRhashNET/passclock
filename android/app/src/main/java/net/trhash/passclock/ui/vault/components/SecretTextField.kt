@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.em
 import net.trhash.passclock.R
+import net.trhash.passclock.ui.components.BlockScreenCapture
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
@@ -37,6 +38,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [placeholder]: el ejemplo en gris que se ve mientras está vacío.
  * - [helper]: la línea de ayuda de debajo, que se ve mientras no hay error.
  * - [error]: el texto del error, si el núcleo rechazó el secreto.
+ * - [isInDialog]: si va dentro de una ventana. El nombre va entonces dentro del campo.
  */
 @Composable
 fun SecretTextField(
@@ -49,7 +51,12 @@ fun SecretTextField(
     placeholder: String? = null,
     helper: String? = null,
     error: String? = null,
+    isInDialog: Boolean = false,
 ) {
+    if (isVisible) {
+        BlockScreenCapture()
+    }
+
     LabeledTextField(
         label = label,
         value = value,
@@ -65,7 +72,7 @@ fun SecretTextField(
             IconButton(onClick = onToggleVisibility) {
                 Icon(
                     painter = painterResource(
-                        if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
+                        if (isVisible) R.drawable.icon_visibility_off else R.drawable.icon_visibility,
                     ),
                     // «Mostrar contraseña», como el ojo del generador.
                     contentDescription = if (isVisible) {
@@ -76,6 +83,7 @@ fun SecretTextField(
                 )
             }
         },
+        isInDialog = isInDialog,
     )
 }
 

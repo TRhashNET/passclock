@@ -38,9 +38,9 @@ import uniffi.passclock_mobile.VaultBridge
  * - [icon]: el icono de la sección, uno de los de `res/drawable`.
  */
 private enum class Section(val label: String, @DrawableRes val icon: Int) {
-    VAULT("Bóveda", R.drawable.ic_vault),
-    GENERATOR("Generador", R.drawable.ic_refresh),
-    SETTINGS("Ajustes", R.drawable.ic_settings),
+    VAULT("Bóveda", R.drawable.icon_vault),
+    GENERATOR("Generador", R.drawable.icon_refresh),
+    SETTINGS("Ajustes", R.drawable.icon_settings),
 }
 
 /**
@@ -57,7 +57,7 @@ private enum class Section(val label: String, @DrawableRes val icon: Int) {
  * # Parámetros
  *
  * - [vaultBridge]: la bóveda. La recibe en vez de crearla porque la guarda el `VaultViewModel`, que
- *   sobrevive al giro del móvil; aquí solo se pasa a la sección Bóveda.
+ *   sobrevive al giro del móvil; aquí solo se pasa a las secciones Bóveda y Ajustes.
  */
 @Composable
 fun PassClockApp(vaultBridge: VaultBridge) {
@@ -96,7 +96,7 @@ fun PassClockApp(vaultBridge: VaultBridge) {
             when (sections[page]) {
                 Section.VAULT -> VaultScreen(bridge = vaultBridge)
                 Section.GENERATOR -> GeneratorScreen()
-                Section.SETTINGS -> SettingsScreen()
+                Section.SETTINGS -> SettingsScreen(bridge = vaultBridge)
             }
         }
     }

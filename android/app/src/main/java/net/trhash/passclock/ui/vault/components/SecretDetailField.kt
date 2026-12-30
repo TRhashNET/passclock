@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.em
+import net.trhash.passclock.ui.components.BlockScreenCapture
 import net.trhash.passclock.ui.components.passwordDisplay
 import net.trhash.passclock.ui.theme.PassClockTheme
 
@@ -55,6 +56,8 @@ fun SecretDetailField(label: String, secret: String?, modifier: Modifier = Modif
                 letterSpacing = 0.14.em,
             )
         } else {
+            BlockScreenCapture()
+
             Text(
                 text = passwordDisplay(
                     password = secret,

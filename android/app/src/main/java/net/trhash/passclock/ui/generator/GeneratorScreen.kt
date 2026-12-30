@@ -145,7 +145,7 @@ fun GeneratorScreen(
                 },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) {
-                ButtonIcon(icon = R.drawable.ic_refresh, size = 20.dp)
+                ButtonIcon(icon = R.drawable.icon_refresh, size = 20.dp)
                 Text(text = "Generar", style = MaterialTheme.typography.titleMedium)
             }
 
@@ -175,7 +175,7 @@ fun GeneratorScreen(
                     modifier = Modifier.weight(1f).height(48.dp),
                     enabled = hasPassword,
                 ) {
-                    ButtonIcon(icon = R.drawable.ic_copy)
+                    ButtonIcon(icon = R.drawable.icon_copy)
                     Text(text = "Copiar")
                 }
                 FilledTonalButton(
@@ -186,7 +186,7 @@ fun GeneratorScreen(
                     modifier = Modifier.weight(1f).height(48.dp),
                     enabled = hasPassword,
                 ) {
-                    ButtonIcon(icon = R.drawable.ic_fullscreen)
+                    ButtonIcon(icon = R.drawable.icon_fullscreen)
                     Text(text = "En grande")
                 }
             }

@@ -264,7 +264,7 @@ private fun PasswordField(
             isGlowing = password.isEmpty(),
             modifier = Modifier.height(44.dp),
         ) {
-            ButtonIcon(icon = R.drawable.ic_refresh)
+            ButtonIcon(icon = R.drawable.icon_refresh)
             Text(text = "Generar contraseña segura")
         }
     }

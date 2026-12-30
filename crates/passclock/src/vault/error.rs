@@ -11,8 +11,9 @@ use super::{CryptoError, FileError, VaultEntryError, VaultEntryId};
 ///
 /// ¿Qué errores puede dar la bóveda?
 ///
-/// Los que ocurren al crearla, abrirla o guardarla, y al crear, cambiar o borrar sus entradas.
-/// Cuando el error viene de una de sus partes, la variante guarda el motivo original.
+/// Los que ocurren al crearla, abrirla o guardarla, al añadir, cambiar o quitar sus candados, y al
+/// crear, cambiar o borrar sus entradas. Cuando el error viene de una de sus partes, la variante
+/// guarda el motivo original.
 #[derive(Debug, PartialEq, Eq)]
 pub enum VaultError {
     /// El sistema operativo no pudo entregar los bytes al azar para el identificador de una
@@ -32,6 +33,14 @@ pub enum VaultError {
 
     /// No se pudo guardar o abrir el archivo de la bóveda. Guarda el motivo.
     FileFailed(FileError),
+
+    /// La bóveda ya tiene un candado del mismo tipo que la credencial presentada. Solo
+    /// puede haber un candado del mismo tipo.
+    LockAlreadyExists,
+
+    /// Se quiso quitar un candado obligatorio: el de la contraseña maestra o el del código de
+    /// recuperación. Una bóveda no puede quedarse sin ellos.
+    LockRequired,
 }
 
 /// # Uso
