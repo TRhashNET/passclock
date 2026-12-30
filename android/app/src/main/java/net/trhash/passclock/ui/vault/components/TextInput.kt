@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +41,9 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [visualTransformation]: cómo se ve lo escrito; por ejemplo, tapado con puntos en un secreto.
  * - [keyboardOptions]: qué teclado se abre (de direcciones, de correo, de contraseña…).
  * - [trailingIcon]: lo que va a la derecha dentro del campo, como el ojo de un secreto.
+ * - [isInDialog]: si va dentro de una ventana (`ActionDialog`). El fondo de la ventana es el mismo
+ *   que tiene el campo en una pantalla, así que dentro de ella el campo es más oscuro y su borde
+ *   más claro, para que se distinga.
  */
 @Composable
 fun TextInput(
@@ -55,8 +59,10 @@ fun TextInput(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     trailingIcon: (@Composable () -> Unit)? = null,
+    isInDialog: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
+    val containerColor: Color = if (isInDialog) colors.background else colors.surface
     val supportingText = error ?: helper
 
     OutlinedTextField(
@@ -88,13 +94,13 @@ fun TextInput(
             focusedTextColor = colors.onSurface,
             unfocusedTextColor = colors.onSurface,
             errorTextColor = colors.onSurface,
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            errorContainerColor = colors.surface,
+            focusedContainerColor = containerColor,
+            unfocusedContainerColor = containerColor,
+            errorContainerColor = containerColor,
             cursorColor = colors.tertiary,
             errorCursorColor = colors.error,
             focusedBorderColor = colors.tertiary,
-            unfocusedBorderColor = colors.surfaceVariant,
+            unfocusedBorderColor = if (isInDialog) colors.outlineVariant else colors.surfaceVariant,
             errorBorderColor = colors.error,
             focusedTrailingIconColor = colors.onSurfaceVariant,
             unfocusedTrailingIconColor = colors.onSurfaceVariant,

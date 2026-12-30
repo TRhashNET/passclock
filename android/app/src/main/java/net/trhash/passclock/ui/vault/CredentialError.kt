@@ -1,12 +1,14 @@
 package net.trhash.passclock.ui.vault
 
+import net.trhash.passclock.biometric.BiometricAnswer
 import net.trhash.passclock.ui.errorMessage
 import uniffi.passclock_mobile.MobileException
 
 /**
  * # Uso
  *
- * ¿Dónde se muestra un error al crear la bóveda, al abrirla o al recuperar el acceso?
+ * ¿Dónde se muestra un error al crear la bóveda, al abrirla, al recuperar el acceso o al activar la
+ * biometría?
  *
  * Depende de quién tenga la culpa. Si es de lo que escribió la persona, va debajo del campo
  * ([OnField]). Si no, va en una tarjeta aparte ([OnCard]): debajo del campo parecería que lo
@@ -106,4 +108,86 @@ fun masterPasswordError(error: MobileException): CredentialError =
         is MobileException.VaultAlreadyExistsException,
         is MobileException.DiskException ->
             CredentialError.OnCard(errorMessage(error))
+    }
+
+/**
+ * # Uso
+ *
+ * ¿Qué se le dice a la persona cuando la biometría no se activó?
+ *
+ * Depende de qué pasó en la ventana de Android. Si la cerró ella, nada: no ha fallado nada, y un
+ * error la confundiría. Si la bloqueó Android, cuándo puede volver a intentarlo.
+ *
+ * # Parámetros
+ *
+ * - [answer]: lo que contestó `activateBiometrics`.
+ * - [failureDetail]: qué puede hacer si el fallo no fue un bloqueo. Por defecto, volver a
+ *   intentarlo.
+ *
+ * # Return
+ *
+ * El error con su texto, o `null` si no hay nada que avisar.
+ */
+fun activationError(
+    answer: BiometricAnswer,
+    failureDetail: String = "Inténtalo de nuevo. Si el problema persiste, reinicia el móvil.",
+): CredentialError.OnCard? =
+    // Sin `else` a propósito: si se añade una respuesta, la app no compila hasta decidir qué se
+    // dice.
+    when (answer) {
+        BiometricAnswer.CONFIRMED,
+        BiometricAnswer.CANCELLED -> null
+
+        BiometricAnswer.LOCKED_FOR_A_MOMENT -> CredentialError.OnCard(
+            message = "Demasiados intentos.",
+            detail = "Espera 30 segundos e inténtalo de nuevo.",
+        )
+
+        BiometricAnswer.LOCKED_UNTIL_UNLOCK -> CredentialError.OnCard(
+            message = "Tu biometría está bloqueada.",
+            detail = "Bloquea el móvil, desbloquéalo con tu PIN e inténtalo de nuevo.",
+        )
+
+        BiometricAnswer.FAILED -> CredentialError.OnCard(
+            message = "No se pudo activar la biometría.",
+            detail = failureDetail,
+        )
+    }
+
+/**
+ * # Uso
+ *
+ * ¿Qué se le dice a la persona cuando la bóveda no se abrió con la biometría?
+ *
+ * Lo mismo que en [activationError], pero con otra salida: aquí siempre puede escribir su
+ * contraseña maestra, y no tiene que esperar.
+ *
+ * # Parámetros
+ *
+ * - [answer]: lo que contestó `openWithBiometrics` dentro de `NotOpened`.
+ *
+ * # Return
+ *
+ * El error con su texto, o `null` si no hay nada que avisar.
+ */
+fun openingError(answer: BiometricAnswer): CredentialError.OnCard? =
+    // Sin `else` a propósito, por lo mismo que en `activationError`.
+    when (answer) {
+        BiometricAnswer.CONFIRMED,
+        BiometricAnswer.CANCELLED -> null
+
+        BiometricAnswer.LOCKED_FOR_A_MOMENT -> CredentialError.OnCard(
+            message = "Demasiados intentos.",
+            detail = "Espera 30 segundos o escribe tu contraseña maestra.",
+        )
+
+        BiometricAnswer.LOCKED_UNTIL_UNLOCK -> CredentialError.OnCard(
+            message = "Tu biometría está bloqueada.",
+            detail = "Escribe tu contraseña maestra, o bloquea el móvil y desbloquéalo con tu PIN.",
+        )
+
+        BiometricAnswer.FAILED -> CredentialError.OnCard(
+            message = "No se pudo usar tu biometría.",
+            detail = "Inténtalo de nuevo o escribe tu contraseña maestra.",
+        )
     }

@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +50,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import net.trhash.passclock.ui.components.BottomButton
 import net.trhash.passclock.ui.components.BrandHeader
+import net.trhash.passclock.ui.components.HeaderButton
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
@@ -181,13 +181,7 @@ private fun IntroContent(
             BrandHeader {
                 // En la última página ya no queda nada que saltarse.
                 if (nextPage != null) {
-                    TextButton(onClick = onFinish) {
-                        Text(
-                            text = "Saltar",
-                            color = colors.onSurfaceVariant,
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                    }
+                    HeaderButton(label = "Saltar", onClick = onFinish)
                 }
             }
 

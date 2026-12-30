@@ -1,5 +1,8 @@
 package net.trhash.passclock.ui.setup
 
+import net.trhash.passclock.ui.vault.CredentialError
+import uniffi.passclock_mobile.VaultBridge
+
 /**
  * # Uso
  *
@@ -14,6 +17,9 @@ package net.trhash.passclock.ui.setup
  * 4. [ChoosingCredentials]: la persona elige su contraseña maestra y guarda su código de
  *    recuperación. Lo que pasa dentro lo cuenta `NewCredentialsState`, en el paquete `credentials`.
  * 5. [CreatingVault]: se crea la bóveda. Si el móvil falla, [CreationFailed].
+ * 6. [OfferingBiometrics]: se ofrece abrir con la biometría, si el móvil la puede usar. La bóveda
+ *    ya está creada, así que la persona se lo puede saltar.
+ * 7. [BiometricsActivated]: si la activó, se le dice que ya está.
  */
 sealed interface SetupState {
 
@@ -48,6 +54,35 @@ sealed interface SetupState {
 
     /** El chip del móvil falló al crear la bóveda, así que no se ha creado nada. */
     data object CreationFailed : SetupState
+
+    /**
+     * # Uso
+     *
+     * ¿Qué se ve cuando la bóveda ya está creada? El último paso, que ofrece abrirla con la
+     * biometría.
+     *
+     * # Parámetros
+     *
+     * - [bridge]: la bóveda abierta. No se entra en ella hasta terminar este paso.
+     * - [error]: por qué no se pudo activar en el último intento, o `null` si no hay ningún fallo
+     *   que enseñar.
+     */
+    class OfferingBiometrics(
+        val bridge: VaultBridge,
+        val error: CredentialError.OnCard? = null,
+    ) : SetupState
+
+    /**
+     * # Uso
+     *
+     * ¿Qué se ve cuando la biometría ya está activada? El aviso de que la próxima vez se podrá
+     * abrir con ella.
+     *
+     * # Parámetros
+     *
+     * - [bridge]: la bóveda abierta, lista para entrar.
+     */
+    class BiometricsActivated(val bridge: VaultBridge) : SetupState
 }
 
 /**

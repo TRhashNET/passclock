@@ -9,6 +9,7 @@ import net.trhash.passclock.ui.components.BackButton
 import net.trhash.passclock.ui.components.InfoNotice
 import net.trhash.passclock.ui.components.ScreenHeader
 import net.trhash.passclock.ui.components.StepProgress
+import net.trhash.passclock.ui.setup.SetupStep
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
@@ -83,7 +84,7 @@ private fun RecoveryCodeScreenPreview() {
     PassClockTheme {
         RecoveryCodeScreen(
             recoveryCode = SAMPLE_RECOVERY_CODE,
-            purpose = CredentialsPurpose.CREATE_VAULT,
+            purpose = CredentialsPurpose.CreateVault(SetupStep.entries),
             isReplacement = false,
             onBack = {},
             onSaved = {},
@@ -104,7 +105,7 @@ private fun RecoveryCodeScreenReplacementPreview() {
         RecoveryCodeScreen(
             // El mismo, al revés, para que se vea que es otro.
             recoveryCode = SAMPLE_RECOVERY_CODE.reversed(),
-            purpose = CredentialsPurpose.RECOVER_ACCESS,
+            purpose = CredentialsPurpose.RecoverAccess,
             isReplacement = true,
             onBack = {},
             onSaved = {},

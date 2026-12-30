@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import net.trhash.passclock.ui.components.FadingContent
 import net.trhash.passclock.ui.components.LoadingScreen
 import net.trhash.passclock.ui.vault.AccessState
+import net.trhash.passclock.ui.vault.BiometricAccess
 import net.trhash.passclock.ui.vault.MasterPasswordScreen
+import net.trhash.passclock.ui.vault.ReactivateBiometricsScreen
 
 /**
  * # Uso
@@ -20,16 +22,27 @@ import net.trhash.passclock.ui.vault.MasterPasswordScreen
  * # Parámetros
  *
  * - [state]: en qué punto está la persona.
+ * - [biometricAccess]: si la bóveda cerrada se puede abrir con la biometría.
  * - [onOpen]: se llama con la contraseña maestra escrita, para abrir la bóveda.
  * - [onRecover]: se llama para entrar con el código de recuperación.
+ * - [onOfferBiometrics]: se llama al ver la bóveda cerrada, para que la ventana de la biometría
+ *   salga sola.
+ * - [onUseBiometrics]: se llama al pulsar «Usar mi biometría».
+ * - [onReactivateBiometrics]: se llama al pulsar «Activar», cuando la biometría dejó de servir.
+ * - [onSkipReactivation]: se llama al pulsar «Ahora no» en esa misma pantalla.
  * - [setup]: el primer arranque. Solo se dibuja cuando todavía no hay bóveda.
  * - [recoverAccess]: la recuperación. Solo se dibuja mientras la persona recupera el acceso.
  */
 @Composable
 fun AccessScreen(
     state: AccessState,
+    biometricAccess: BiometricAccess,
     onOpen: (String) -> Unit,
     onRecover: () -> Unit,
+    onOfferBiometrics: () -> Unit,
+    onUseBiometrics: () -> Unit,
+    onReactivateBiometrics: () -> Unit,
+    onSkipReactivation: () -> Unit,
     setup: @Composable () -> Unit,
     recoverAccess: @Composable () -> Unit,
 ) {
@@ -41,13 +54,22 @@ fun AccessScreen(
 
             is AccessState.Locked -> MasterPasswordScreen(
                 error = currentState.error,
+                biometricAccess = biometricAccess,
                 onSubmit = onOpen,
                 onRecover = onRecover,
+                onOfferBiometrics = onOfferBiometrics,
+                onUseBiometrics = onUseBiometrics,
             )
 
             is AccessState.OpeningVault -> LoadingScreen(phrase = "Abriendo tu bóveda…")
 
             is AccessState.RecoveringAccess -> recoverAccess()
+
+            is AccessState.ReactivatingBiometrics -> ReactivateBiometricsScreen(
+                error = currentState.error,
+                onActivate = onReactivateBiometrics,
+                onSkip = onSkipReactivation,
+            )
 
             is AccessState.Open -> PassClockApp(vaultBridge = currentState.bridge)
         }

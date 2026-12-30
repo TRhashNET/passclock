@@ -25,7 +25,7 @@ import net.trhash.passclock.ui.setup.setupProgress
  * - [recoveryCodeTitle]: el título de la pantalla del código.
  * - [recoveryCodeNotice]: el aviso que va debajo del código.
  */
-enum class CredentialsPurpose(
+sealed class CredentialsPurpose(
     val masterPasswordStep: Step,
     val masterPasswordTitle: String,
     val masterPasswordSubtitle: String,
@@ -35,24 +35,32 @@ enum class CredentialsPurpose(
     val recoveryCodeTitle: String,
     val recoveryCodeNotice: String,
 ) {
-    /** Todavía no hay bóveda: son sus primeras credenciales. */
-    CREATE_VAULT(
-        masterPasswordStep = setupProgress(SetupStep.MASTER_PASSWORD),
+    /**
+     * # Uso
+     *
+     * ¿Qué textos se ven cuando todavía no hay bóveda? Estos: son sus primeras credenciales.
+     *
+     * # Parámetros
+     *
+     * - [steps]: los pasos del primer arranque en este móvil, para decir cuántos son.
+     */
+    class CreateVault(steps: List<SetupStep>) : CredentialsPurpose(
+        masterPasswordStep = setupProgress(SetupStep.MASTER_PASSWORD, steps),
         masterPasswordTitle = "Crea tu contraseña maestra",
         masterPasswordSubtitle = "Es la llave que abre tu bóveda. Solo tú la conoces: PassClock " +
             "no puede verla ni recuperarla.",
         masterPasswordNotice = "Si la olvidas, solo el código de recuperación (el paso " +
             "siguiente) te deja volver a entrar.",
         masterPasswordBackDescription = "Volver a los pasos",
-        recoveryCodeStep = setupProgress(SetupStep.RECOVERY_CODE),
+        recoveryCodeStep = setupProgress(SetupStep.RECOVERY_CODE, steps),
         recoveryCodeTitle = "Guarda tu código de recuperación",
         recoveryCodeNotice = "Se recomienda guardar este archivo en un lugar seguro, bien sea " +
             "escribirlo en un papel y guardar el papel, o en una USB y asegurarla en tu casa. " +
             "Este archivo te permite recuperar el acceso si olvidas la contraseña maestra.",
-    ),
+    )
 
     /** La persona entró con su código de recuperación: cambia las dos credenciales. */
-    RECOVER_ACCESS(
+    data object RecoverAccess : CredentialsPurpose(
         masterPasswordStep = Step(number = 2, total = 3, title = "Contraseña maestra nueva"),
         masterPasswordTitle = "Crea una contraseña maestra nueva",
         masterPasswordSubtitle = "Tus cuentas no cambian. Solo cambia la llave que abre tu bóveda.",
@@ -62,5 +70,5 @@ enum class CredentialsPurpose(
         recoveryCodeTitle = "Guarda tu código nuevo",
         recoveryCodeNotice = "El código que acabas de usar dejará de servir cuando termines. No " +
             "lo tires todavía, te avisaremos.",
-    ),
+    )
 }

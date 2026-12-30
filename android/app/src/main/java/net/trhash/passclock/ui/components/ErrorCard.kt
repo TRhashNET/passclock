@@ -1,30 +1,9 @@
 package net.trhash.passclock.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import net.trhash.passclock.R
 import net.trhash.passclock.ui.theme.PassClockTheme
 
@@ -38,7 +17,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * bóveda, el de la lista o el del detalle cuando el puente falla.
  *
  * El rojo se queda en el símbolo y en el borde. El texto va en los colores normales, porque un
- * párrafo entero en rojo cuesta leerlo. El lector de pantalla lee la tarjeta en cuanto aparece.
+ * párrafo entero en rojo cuesta leerlo. La forma la pone [MessageCard].
  *
  * Si el error no deja nada más que hacer en la pantalla, se usa [MessageScreen].
  *
@@ -56,64 +35,14 @@ fun ErrorCard(
     detail: String? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-
-    // El rojo de los errores, y el mismo rojo casi transparente para el borde y el círculo.
-    val errorColor: Color = colors.onErrorContainer
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = colors.errorContainer,
-        contentColor = colors.onSurface,
-        border = BorderStroke(1.dp, errorColor.copy(alpha = 0.35f)),
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Surface(
-                    modifier = Modifier.size(40.dp),
-                    shape = CircleShape,
-                    color = errorColor.copy(alpha = 0.14f),
-                    contentColor = errorColor,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            painter = painterResource(R.drawable.icon_error),
-                            // Decorativo: el lector de pantalla ya lee el mensaje.
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                }
-                Text(
-                    text = message,
-                    // Todo el ancho que deja el símbolo, para que el justificado llegue hasta el
-                    // borde.
-                    modifier = Modifier.weight(1f),
-                    fontWeight = FontWeight.SemiBold,
-                    style = justifiedText(MaterialTheme.typography.bodyLarge),
-                )
-            }
-
-            if (detail != null) {
-                Text(
-                    text = detail,
-                    color = colors.onSurfaceVariant,
-                    style = justifiedText(MaterialTheme.typography.bodyMedium),
-                )
-            }
-
-            action?.invoke()
-        }
-    }
+    MessageCard(
+        icon = R.drawable.icon_error,
+        iconColor = MaterialTheme.colorScheme.error,
+        message = message,
+        modifier = modifier,
+        detail = detail,
+        action = action,
+    )
 }
 
 /**

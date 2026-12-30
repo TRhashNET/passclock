@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
  *
  * 1. La cabecera, si la hay. No se mueve.
  * 2. El contenido, que ocupa el espacio libre. Se puede deslizar, por si no cabe.
- * 3. El botón, fijo abajo. Con el teclado abierto sube con él.
+ * 3. El botón, fijo abajo, y encima otro si hace falta. Con el teclado abierto suben con él.
  *
  * Este componente pone ese reparto, el fondo y los márgenes; cada pantalla solo pone lo suyo.
  *
@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
  * - [verticalArrangement]: cómo se reparte el contenido. Por defecto empieza arriba, con 20 dp entre
  *   una pieza y la siguiente.
  * - [header]: la cabecera. Sin ella, el contenido empieza arriba del todo.
+ * - [secondaryButton]: otro botón, justo encima del principal. Sin él, solo está el principal.
  * - [content]: el contenido, en una columna.
  */
 @Composable
@@ -46,6 +47,7 @@ fun ActionScreen(
     modifier: Modifier = Modifier,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(20.dp),
     header: @Composable () -> Unit = {},
+    secondaryButton: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -70,6 +72,8 @@ fun ActionScreen(
                 verticalArrangement = verticalArrangement,
                 content = content,
             )
+
+            secondaryButton()
 
             BottomButton(label = buttonLabel, onClick = onButtonClick)
         }

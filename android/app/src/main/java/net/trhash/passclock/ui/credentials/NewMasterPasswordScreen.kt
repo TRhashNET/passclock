@@ -18,6 +18,7 @@ import net.trhash.passclock.ui.components.InfoNotice
 import net.trhash.passclock.ui.components.ScreenHeader
 import net.trhash.passclock.ui.components.StepProgress
 import net.trhash.passclock.ui.errorMessage
+import net.trhash.passclock.ui.setup.SetupStep
 import net.trhash.passclock.ui.theme.PassClockTheme
 import net.trhash.passclock.ui.vault.CredentialError
 import net.trhash.passclock.ui.vault.MIN_MASTER_PASSWORD_LENGTH
@@ -162,7 +163,7 @@ fun NewMasterPasswordScreen(
 private fun NewMasterPasswordScreenPreview() {
     PassClockTheme {
         NewMasterPasswordScreen(
-            purpose = CredentialsPurpose.CREATE_VAULT,
+            purpose = CredentialsPurpose.CreateVault(SetupStep.entries),
             error = null,
             onBack = {},
             onSubmit = {},
@@ -181,7 +182,7 @@ private fun NewMasterPasswordScreenPreview() {
 private fun NewMasterPasswordScreenErrorPreview() {
     PassClockTheme {
         NewMasterPasswordScreen(
-            purpose = CredentialsPurpose.RECOVER_ACCESS,
+            purpose = CredentialsPurpose.RecoverAccess,
             error = masterPasswordError(MobileException.SecretTooShortException()),
             onBack = {},
             onSubmit = {},

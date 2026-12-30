@@ -42,6 +42,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [onClick]: se llama al tocar la fila.
  * - [tile]: el cuadrado de la izquierda.
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
+ * - [enabled]: si se puede tocar. Por defecto, sí.
  * - [trailing]: lo que va a la derecha, como la flecha de la lista; sin él, nada.
  * - [maxSubtitleLines]: cuántas líneas puede ocupar la gris. En una lista, una; en una fila suelta
  *   puede ocupar más, para que no se corte.
@@ -53,6 +54,7 @@ fun TileRow(
     onClick: () -> Unit,
     tile: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
     maxSubtitleLines: Int = 1,
 ) {
@@ -61,7 +63,7 @@ fun TileRow(
             .fillMaxWidth()
             // Las esquinas redondeadas recortan también el resaltado que sale al tocarla.
             .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .heightIn(min = 64.dp)
             .padding(10.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),

@@ -12,7 +12,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.lerp
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -32,6 +31,7 @@ import androidx.compose.ui.util.lerp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import net.trhash.passclock.ui.components.metal
 import net.trhash.passclock.ui.intro.IntroPage.NEW_LOCK
 import net.trhash.passclock.ui.intro.IntroPage.REUSED_PASSWORD
 import net.trhash.passclock.ui.intro.IntroPage.SINGLE_PASSWORD
@@ -697,29 +697,6 @@ private fun dotInRing(moment: IntroMoment, dot: Int): Offset {
  */
 private fun dotInLine(center: Offset, gap: Float, dot: Int): Offset =
     center + Offset((dot - (DOT_COUNT - 1) / 2f) * gap, 0f)
-
-/**
- * # Uso
- *
- * ¿Cómo se pinta algo para que parezca de metal? Con este degradado, gris en las esquinas y con un
- * brillo claro casi en el centro.
- *
- * # Parámetros
- *
- * - [bounds]: el cuadrado que ocupa la pieza. El brillo la cruza de una esquina a la otra.
- * - [colors]: los colores del tema.
- *
- * # Return
- *
- * El degradado, listo para dibujar con él.
- */
-private fun metal(bounds: Rect, colors: ColorScheme): Brush = Brush.linearGradient(
-    0f to colors.outline,
-    0.45f to colors.onBackground,
-    1f to colors.outline,
-    start = bounds.topLeft,
-    end = bounds.bottomRight,
-)
 
 /**
  * # Uso

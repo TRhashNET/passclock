@@ -38,6 +38,7 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * - [placeholder]: el ejemplo en gris que se ve mientras está vacío.
  * - [helper]: la línea de ayuda de debajo, que se ve mientras no hay error.
  * - [error]: el texto del error, si el núcleo rechazó el secreto.
+ * - [isInDialog]: si va dentro de una ventana. El nombre va entonces dentro del campo.
  */
 @Composable
 fun SecretTextField(
@@ -50,6 +51,7 @@ fun SecretTextField(
     placeholder: String? = null,
     helper: String? = null,
     error: String? = null,
+    isInDialog: Boolean = false,
 ) {
     if (isVisible) {
         BlockScreenCapture()
@@ -81,6 +83,7 @@ fun SecretTextField(
                 )
             }
         },
+        isInDialog = isInDialog,
     )
 }
 

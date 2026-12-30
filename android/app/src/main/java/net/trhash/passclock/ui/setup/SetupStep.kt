@@ -5,7 +5,8 @@ import net.trhash.passclock.ui.components.Step
 /**
  * # Uso
  *
- * ¿Qué hay que hacer la primera vez para tener la bóveda lista? Estos tres pasos, en este orden.
+ * ¿Qué hay que hacer la primera vez para tener la bóveda lista? Estos tres pasos, en este orden. Si
+ * el móvil no puede usar la biometría, son los dos primeros: lo decide [setupSteps].
  *
  * # Parámetros
  *
@@ -27,10 +28,27 @@ enum class SetupStep(val title: String, val description: String) {
 
     /** La persona activa la biometría, si quiere. */
     BIOMETRICS(
-        title = "Huella o cara (opcional)",
+        title = "Biometría (opcional)",
         description = "Para abrir sin escribir la contraseña maestra.",
     ),
 }
+
+/**
+ * # Uso
+ *
+ * ¿Qué pasos se hacen en este móvil? Los tres de [SetupStep], o solo los dos primeros si el móvil
+ * no puede usar la biometría: no se ofrece algo que no va a funcionar.
+ *
+ * # Parámetros
+ *
+ * - [hasBiometrics]: si el móvil puede usar la biometría.
+ *
+ * # Return
+ *
+ * Los pasos, en el orden en que se hacen.
+ */
+fun setupSteps(hasBiometrics: Boolean): List<SetupStep> =
+    if (hasBiometrics) SetupStep.entries else SetupStep.entries - SetupStep.BIOMETRICS
 
 /**
  * # Uso
@@ -41,14 +59,15 @@ enum class SetupStep(val title: String, val description: String) {
  * # Parámetros
  *
  * - [step]: el paso en el que está la persona.
+ * - [steps]: los pasos que se hacen en este móvil, los que devuelve [setupSteps].
  *
  * # Return
  *
  * El número del paso, cuántos hay y su nombre.
  */
-fun setupProgress(step: SetupStep): Step = Step(
-    // `ordinal` cuenta desde 0, y las personas, desde 1.
-    number = step.ordinal + 1,
-    total = SetupStep.entries.size,
+fun setupProgress(step: SetupStep, steps: List<SetupStep>): Step = Step(
+    // `indexOf` cuenta desde 0, y las personas, desde 1.
+    number = steps.indexOf(step) + 1,
+    total = steps.size,
     title = step.title,
 )

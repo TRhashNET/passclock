@@ -19,18 +19,25 @@ import net.trhash.passclock.ui.intro.IntroScreen
  * # Parámetros
  *
  * - [state]: en qué punto está la persona.
+ * - [steps]: los pasos que se hacen en este móvil.
  * - [onCheckDevice]: se llama al pulsar «Intentar de nuevo».
  * - [onFinishIntroduction]: se llama al pulsar «Saltar» o «Empezar» en la introducción.
  * - [onStartSetup]: se llama al pulsar «Continuar» en la pantalla de los pasos.
+ * - [onActivateBiometrics]: se llama al pulsar «Activar» en la biometría, o «Intentar de nuevo» si
+ *   falló.
+ * - [onFinish]: se llama al pulsar «Saltar» en la biometría, o «Ir a mi bóveda» si se activó.
  * - [onExit]: se llama al pulsar «Salir», cuando el móvil no puede usar PassClock.
  * - [newCredentials]: las pantallas de la contraseña maestra y del código de recuperación.
  */
 @Composable
 fun SetupScreen(
     state: SetupState,
+    steps: List<SetupStep>,
     onCheckDevice: () -> Unit,
     onFinishIntroduction: () -> Unit,
     onStartSetup: () -> Unit,
+    onActivateBiometrics: () -> Unit,
+    onFinish: () -> Unit,
     onExit: () -> Unit,
     newCredentials: @Composable () -> Unit,
 ) {
@@ -64,7 +71,10 @@ fun SetupScreen(
 
             is SetupState.Introduction -> IntroScreen(onFinish = onFinishIntroduction)
 
-            is SetupState.SetupSteps -> SetupStepsScreen(onContinue = onStartSetup)
+            is SetupState.SetupSteps -> SetupStepsScreen(
+                steps = steps,
+                onContinue = onStartSetup,
+            )
 
             is SetupState.ChoosingCredentials -> newCredentials()
 
@@ -82,6 +92,25 @@ fun SetupScreen(
                 onButtonClick = onCheckDevice,
                 detail = "Por favor, inténtalo nuevamente. Si el problema persiste, por favor, " +
                     "reinicia el móvil.",
+            )
+
+            is SetupState.OfferingBiometrics -> ActivateBiometricsScreen(
+                steps = steps,
+                error = currentState.error,
+                onActivate = onActivateBiometrics,
+                onSkip = onFinish,
+            )
+
+            is SetupState.BiometricsActivated -> MessageScreen(
+                icon = R.drawable.icon_check,
+                iconColor = colors.tertiary,
+                message = "Ya puedes abrir con tu biometría",
+                buttonLabel = "Ir a mi bóveda",
+                onButtonClick = onFinish,
+                detail = "La próxima vez, PassClock te la pedirá en lugar de la contraseña " +
+                    "maestra.",
+                notice = "No pierdas tu contraseña maestra ni tu código de recuperación: siguen " +
+                    "sirviendo, y son la forma de entrar si tu biometría deja de funcionar.",
             )
         }
     }

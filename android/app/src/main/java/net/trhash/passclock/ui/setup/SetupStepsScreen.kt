@@ -30,16 +30,21 @@ import net.trhash.passclock.ui.theme.PassClockTheme
  * # Uso
  *
  * ¿Cómo sabe la persona lo que va a hacer antes de empezar? Con esta pantalla, que sale después de
- * la introducción y enseña los tres pasos de [SetupStep]. Solo informa: el único botón es
+ * la introducción y enseña los pasos que se hacen en este móvil. Solo informa: el único botón es
  * «Continuar», que lleva al primero.
  *
  * # Parámetros
  *
+ * - [steps]: los pasos, los que devuelve [setupSteps].
  * - [onContinue]: se llama al pulsar «Continuar».
  * - [modifier]: ajustes de tamaño y posición que pone quien la usa.
  */
 @Composable
-fun SetupStepsScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
+fun SetupStepsScreen(
+    steps: List<SetupStep>,
+    onContinue: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     ActionScreen(
         buttonLabel = "Continuar",
         onButtonClick = onContinue,
@@ -56,7 +61,12 @@ fun SetupStepsScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.headlineMedium,
             )
             Text(
-                text = "Son tres pasos y solo se hacen una vez.",
+                // La biometría es el único paso que puede faltar.
+                text = if (SetupStep.BIOMETRICS in steps) {
+                    "Son tres pasos y solo se hacen una vez."
+                } else {
+                    "Son dos pasos y solo se hacen una vez."
+                },
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -65,7 +75,7 @@ fun SetupStepsScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (step in SetupStep.entries) {
+            for (step in steps) {
                 StepRow(step = step)
             }
         }
@@ -129,12 +139,26 @@ private fun StepRow(step: SetupStep) {
 /**
  * # Uso
  *
- * ¿Cómo se ve la pantalla? Esta vista previa la dibuja en Android Studio.
+ * ¿Cómo se ve la pantalla con los tres pasos? Esta vista previa la dibuja en Android Studio.
  */
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
 private fun SetupStepsScreenPreview() {
     PassClockTheme {
-        SetupStepsScreen(onContinue = {})
+        SetupStepsScreen(steps = setupSteps(hasBiometrics = true), onContinue = {})
+    }
+}
+
+/**
+ * # Uso
+ *
+ * ¿Cómo se ve la pantalla en un móvil que no puede usar la biometría? Esta vista previa la dibuja
+ * en Android Studio.
+ */
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun SetupStepsScreenWithoutBiometricsPreview() {
+    PassClockTheme {
+        SetupStepsScreen(steps = setupSteps(hasBiometrics = false), onContinue = {})
     }
 }

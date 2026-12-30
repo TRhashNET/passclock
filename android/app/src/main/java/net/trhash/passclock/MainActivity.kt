@@ -72,8 +72,13 @@ class MainActivity : ComponentActivity() {
             PassClockTheme {
                 AccessScreen(
                     state = vault.state,
+                    biometricAccess = vault.biometricAccess,
                     onOpen = vault::openVault,
                     onRecover = vault::startRecovery,
+                    onOfferBiometrics = vault::offerBiometrics,
+                    onUseBiometrics = vault::openVaultWithBiometrics,
+                    onReactivateBiometrics = vault::startReactivation,
+                    onSkipReactivation = vault::skipReactivation,
                     setup = { Setup() },
                     recoverAccess = { RecoverAccess() },
                 )
@@ -85,24 +90,27 @@ class MainActivity : ComponentActivity() {
      * # Uso
      *
      * ¿Cómo se unen las pantallas del primer arranque con lo que hace cada botón? Aquí: cada uno
-     * llama a su función de [setup]. Al terminar, la bóveda nueva pasa a [vault]. «Salir» cierra la
-     * app del todo y la quita de las apps recientes.
+     * llama a su función de [setup]. Al terminar, con la biometría o sin ella, la bóveda nueva pasa
+     * a [vault]. «Salir» cierra la app del todo y la quita de las apps recientes.
      */
     @Composable
     private fun Setup() {
         SetupScreen(
             state = setup.state,
+            steps = setup.steps,
             onCheckDevice = setup::checkDevice,
             onFinishIntroduction = setup::finishIntroduction,
             onStartSetup = setup::startSetup,
+            onActivateBiometrics = setup::startActivation,
+            onFinish = { setup.finishSetup(onFinished = vault::enterVault) },
             onExit = ::finishAndRemoveTask,
             newCredentials = {
                 ChooseCredentials(
                     credentials = setup.credentials,
-                    purpose = CredentialsPurpose.CREATE_VAULT,
+                    purpose = CredentialsPurpose.CreateVault(setup.steps),
                     onBack = setup::returnToSetupSteps,
                     onConfirmRecoveryCode = { typed ->
-                        setup.confirmRecoveryCode(typed, onVaultCreated = vault::enterVault)
+                        setup.confirmRecoveryCode(typed, onFinished = vault::enterVault)
                     },
                 )
             },
@@ -133,7 +141,7 @@ class MainActivity : ComponentActivity() {
             newCredentials = {
                 ChooseCredentials(
                     credentials = recovery.credentials,
-                    purpose = CredentialsPurpose.RECOVER_ACCESS,
+                    purpose = CredentialsPurpose.RecoverAccess,
                     onBack = recovery::returnToCode,
                     onConfirmRecoveryCode = recovery::confirmRecoveryCode,
                 )

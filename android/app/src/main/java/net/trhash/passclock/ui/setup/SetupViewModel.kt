@@ -12,8 +12,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.trhash.passclock.biometric.BiometricAnswer
+import net.trhash.passclock.biometric.BiometricStatus
+import net.trhash.passclock.biometric.activateBiometrics
+import net.trhash.passclock.biometric.biometricStatus
 import net.trhash.passclock.chip.AndroidDeviceChip
-import net.trhash.passclock.chip.MASTER_PASSWORD_KEY_NAME
 import net.trhash.passclock.chip.createMasterPasswordKey
 import net.trhash.passclock.chip.isSecureHardware
 import net.trhash.passclock.ui.BridgeResult
@@ -21,9 +24,11 @@ import net.trhash.passclock.ui.callBridge
 import net.trhash.passclock.ui.components.PHRASE_MILLIS
 import net.trhash.passclock.ui.credentials.NewCredentials
 import net.trhash.passclock.ui.credentials.VaultCredentials
+import net.trhash.passclock.ui.vault.activationError
 import net.trhash.passclock.ui.vault.masterPasswordError
 import net.trhash.passclock.vault.vaultFilePath
 import uniffi.passclock_mobile.DeviceChipException
+import uniffi.passclock_mobile.DeviceChipKeyDto
 import uniffi.passclock_mobile.MobileException
 import uniffi.passclock_mobile.VaultBridge
 
@@ -41,7 +46,7 @@ private const val MIN_CHECK_MILLIS = 3000L
 /**
  * # Uso
  *
- * ¿Cuánto se ve «Tu bóveda está lista» antes de entrar? 2 segundos, que incluyen el cierre de los
+ * ¿Cuánto se ve «Tu bóveda está lista» antes de seguir? 2 segundos, que incluyen el cierre de los
  * aros.
  */
 private const val READY_MILLIS = 2000L
@@ -50,7 +55,7 @@ private const val READY_MILLIS = 2000L
  * # Uso
  *
  * ¿Quién lleva a la persona por el primer arranque, desde que se comprueba el móvil hasta que tiene
- * su bóveda?
+ * su bóveda y ha decidido si la abre con la biometría?
  *
  * Este ViewModel, que sobrevive al giro del móvil. Lo importante está en [state], que dice en qué
  * punto está la persona, y cada función de aquí la lleva al siguiente. El recorrido completo está
@@ -62,6 +67,9 @@ private const val READY_MILLIS = 2000L
  * De la contraseña maestra y del código de recuperación se encarga [credentials]. La bóveda no nace
  * hasta que la persona confirma que guardó el código (decisión 0012): si la app se cierra antes, no
  * se ha creado nada y se empieza de nuevo.
+ *
+ * La biometría va después, con la bóveda ya creada. Si la app se cierra ahí, no se pierde nada: la
+ * persona entra con su contraseña maestra.
  *
  * # Parámetros
  *
@@ -79,7 +87,10 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
      */
     private val deviceChip: AndroidDeviceChip = AndroidDeviceChip()
 
-    /** El trabajo en camino: comprobar el móvil o crear la bóveda. Solo hay uno a la vez. */
+    /**
+     * El trabajo en camino: comprobar el móvil, crear la bóveda o activar la biometría. Solo hay
+     * uno a la vez.
+     */
     private var work: Job? = null
 
     /**
@@ -93,6 +104,10 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
 
     /** En qué punto está la persona. De él depende qué pantalla se ve. */
     var state: SetupState by mutableStateOf<SetupState>(SetupState.CheckingDevice)
+        private set
+
+    /** Los pasos que se hacen en este móvil. Se deciden al comprobarlo, en [checkDevice]. */
+    var steps: List<SetupStep> by mutableStateOf<List<SetupStep>>(SetupStep.entries)
         private set
 
     init {
@@ -110,8 +125,10 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
      * 1. Si ya hay un trabajo en camino, no hace nada.
      * 2. Muestra «Comprobando tu móvil…».
      * 3. Crea la llave de Android, si no existe, y pregunta si la protege la zona segura.
-     * 4. Según la respuesta, pasa a la introducción, avisa de que el móvil no sirve o avisa de que
-     *    no se pudo comprobar. Si la introducción ya se vio, pasa a elegir la contraseña maestra.
+     * 4. Pregunta si el móvil puede usar la biometría, que decide si los pasos son tres o dos.
+     * 5. Según la respuesta de la zona segura, pasa a la introducción, avisa de que el móvil no
+     *    sirve o avisa de que no se pudo comprobar. Si la introducción ya se vio, pasa a elegir la
+     *    contraseña maestra.
      *
      * La función vuelve enseguida; el resultado llega después.
      */
@@ -131,7 +148,13 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             // 3. La llave y la pregunta.
             val checkedState: SetupState = checkSecureHardware()
 
-            // 4. La pantalla que toca, cuando ya se vio la de carga.
+            // 4. La biometría.
+            val hasBiometrics: Boolean = withContext(Dispatchers.IO) {
+                biometricStatus(getApplication<Application>()) == BiometricStatus.AVAILABLE
+            }
+            steps = setupSteps(hasBiometrics)
+
+            // 5. La pantalla que toca, cuando ya se vio la de carga.
             minimumTime.join()
             state = checkedState
         }
@@ -193,20 +216,88 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
      * # Parámetros
      *
      * - [typed]: los 8 caracteres que escribió la persona, sin espacios.
-     * - [onVaultCreated]: se llama con la bóveda abierta cuando termina la transición.
+     * - [onFinished]: se llama con la bóveda abierta cuando termina la transición, si el móvil no
+     *   puede usar la biometría. Si puede, se entra desde [finishSetup].
      *
      * # Return
      *
      * `true` si lo escrito coincide con el final del código.
      */
-    fun confirmRecoveryCode(typed: String, onVaultCreated: (VaultBridge) -> Unit): Boolean {
+    fun confirmRecoveryCode(typed: String, onFinished: (VaultBridge) -> Unit): Boolean {
         if (state !is SetupState.ChoosingCredentials) {
             return false
         }
 
         val confirmed: VaultCredentials = credentials.confirmRecoveryCode(typed) ?: return false
-        createVault(confirmed, onVaultCreated)
+        createVault(confirmed, onFinished)
         return true
+    }
+
+    /**
+     * # Uso
+     *
+     * ¿Qué hace «Activar» en el último paso?
+     *
+     * Activa la biometría en la bóveda recién creada, de acuerdo con los siguientes pasos:
+     *
+     * 1. Si ya se está activando, no hace nada. Así, un segundo toque no abre otra ventana.
+     * 2. Llama a `activateBiometrics`, que abre la ventana de Android y espera a la persona.
+     * 3. Si se activó, se le dice. Si no, la pantalla sigue ahí, con el error si lo hubo.
+     *
+     * La función vuelve enseguida; el resultado llega después.
+     */
+    fun startActivation() {
+        val currentState: SetupState = state
+
+        // 1. Un solo trabajo a la vez.
+        if (currentState !is SetupState.OfferingBiometrics || work?.isActive == true) {
+            return
+        }
+
+        val bridge: VaultBridge = currentState.bridge
+
+        work = viewModelScope.launch {
+            // 2. Recibe la app y no la pantalla: al girar el móvil, la pantalla se destruye, y la
+            //    ventana de Android sigue abierta.
+            val answer: BiometricAnswer = activateBiometrics(bridge, getApplication<Application>())
+
+            // 3. La pantalla que toca.
+            state = if (answer == BiometricAnswer.CONFIRMED) {
+                SetupState.BiometricsActivated(bridge)
+            } else {
+                SetupState.OfferingBiometrics(
+                    bridge = bridge,
+                    error = activationError(answer, SETUP_FAILURE_DETAIL),
+                )
+            }
+        }
+    }
+
+    /**
+     * # Uso
+     *
+     * ¿Qué hacen «Saltar» e «Ir a mi bóveda» en el último paso? Los dos entregan la bóveda abierta
+     * y dejan de guardarla aquí. Mientras se está activando la biometría no hacen nada.
+     *
+     * # Parámetros
+     *
+     * - [onFinished]: se llama con la bóveda abierta.
+     */
+    fun finishSetup(onFinished: (VaultBridge) -> Unit) {
+        if (work?.isActive == true) {
+            return
+        }
+
+        val bridge: VaultBridge = when (val currentState: SetupState = state) {
+            is SetupState.OfferingBiometrics -> currentState.bridge
+            is SetupState.BiometricsActivated -> currentState.bridge
+            // Un segundo toque mientras la pantalla se desvanece: ya se entregó.
+            else -> return
+        }
+
+        // El primer arranque acabó. Este estado no lleva la bóveda, así que aquí ya no se guarda.
+        state = SetupState.CreatingVault(CreationStep.READY)
+        onFinished(bridge)
     }
 
     /**
@@ -220,16 +311,18 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
      * 2. El puente crea la bóveda con la contraseña maestra, el código de recuperación y el chip
      *    del móvil, y la guarda en el archivo.
      * 3. Si falló, se avisa enseguida, sin esperar al resto de la transición.
-     * 4. Si salió bien, pasan las otras dos frases y se entrega la bóveda abierta.
+     * 4. Si salió bien, pasan las otras dos frases.
+     * 5. Se ofrece la biometría, si el móvil la puede usar. Si no, se entrega la bóveda abierta.
      *
      * La función vuelve enseguida; el resultado llega después.
      *
      * # Parámetros
      *
      * - [confirmed]: la contraseña maestra y el código de recuperación que la persona confirmó.
-     * - [onVaultCreated]: se llama con la bóveda abierta cuando termina la transición.
+     * - [onFinished]: se llama con la bóveda abierta cuando termina la transición, si el móvil no
+     *   puede usar la biometría.
      */
-    private fun createVault(confirmed: VaultCredentials, onVaultCreated: (VaultBridge) -> Unit) {
+    private fun createVault(confirmed: VaultCredentials, onFinished: (VaultBridge) -> Unit) {
         // 1. La primera frase.
         state = SetupState.CreatingVault(CreationStep.BUILDING)
 
@@ -257,7 +350,13 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                     delay(PHRASE_MILLIS.milliseconds)
                     state = SetupState.CreatingVault(CreationStep.READY)
                     delay(READY_MILLIS.milliseconds)
-                    onVaultCreated(result.value)
+
+                    // 5. El último paso, o la bóveda directamente.
+                    if (SetupStep.BIOMETRICS in steps) {
+                        state = SetupState.OfferingBiometrics(result.value)
+                    } else {
+                        onFinished(result.value)
+                    }
                 }
             }
         }
@@ -288,7 +387,7 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                 createMasterPasswordKey()
 
                 // 2. Preguntar quién la protege.
-                if (!isSecureHardware(MASTER_PASSWORD_KEY_NAME)) {
+                if (!isSecureHardware(DeviceChipKeyDto.MASTER_PASSWORD)) {
                     SetupState.DeviceNotSupported
                 } else if (isIntroductionFinished) {
                     SetupState.ChoosingCredentials

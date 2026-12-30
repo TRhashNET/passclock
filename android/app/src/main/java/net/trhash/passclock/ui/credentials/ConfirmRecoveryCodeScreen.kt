@@ -19,6 +19,7 @@ import net.trhash.passclock.ui.components.ActionScreen
 import net.trhash.passclock.ui.components.BackButton
 import net.trhash.passclock.ui.components.ScreenHeader
 import net.trhash.passclock.ui.components.StepProgress
+import net.trhash.passclock.ui.setup.SetupStep
 import net.trhash.passclock.ui.theme.PassClockTheme
 
 /**
@@ -121,7 +122,7 @@ fun ConfirmRecoveryCodeScreen(
 private fun ConfirmRecoveryCodeScreenPreview() {
     PassClockTheme {
         ConfirmRecoveryCodeScreen(
-            purpose = CredentialsPurpose.CREATE_VAULT,
+            purpose = CredentialsPurpose.CreateVault(SetupStep.entries),
             onConfirm = { false },
             onRegenerate = {},
         )
