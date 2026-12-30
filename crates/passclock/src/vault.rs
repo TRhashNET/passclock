@@ -30,7 +30,7 @@ pub use entry::{
 };
 pub use error::VaultError;
 pub use file::FileError;
-pub use meta::VaultCredential;
+pub use meta::{VaultCredential, VaultLockType};
 pub use recovery::RecoveryAccess;
 
 /// # Uso

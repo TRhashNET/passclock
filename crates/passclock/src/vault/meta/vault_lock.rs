@@ -27,7 +27,7 @@ pub(crate) struct VaultLock {
     encrypted_vault_key: EncryptedData,
 
     /// El tipo de candado, con lo que hace falta para abrirlo.
-    vault_lock_type: VaultLockType,
+    pub(crate) vault_lock_type: VaultLockType,
 }
 
 /// # Uso
@@ -38,7 +38,7 @@ pub(crate) struct VaultLock {
 /// llave del candado. Nada de lo que guarda es secreto. Cada tipo forma pareja, con el mismo
 /// nombre, con la [`VaultCredential`] que lo abre.
 #[derive(Clone, Serialize, Deserialize)]
-enum VaultLockType {
+pub enum VaultLockType {
     /// Candado de contraseña maestra: su llave sale de pasar la contraseña maestra por Argon2id y
     /// después por el chip del aparato.
     MasterPassword {

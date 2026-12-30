@@ -12,16 +12,18 @@ mod header;
 use std::fs::{self, File};
 use std::io::{Error, Write};
 use std::path::{Path, PathBuf};
-
 use zeroize::Zeroizing;
+
+use super::{
+    Vault, VaultContent, VaultCredential, VaultError, VaultLock, VaultLockType, VaultMeta,
+};
 
 use crate::crypto::{CryptoError, DeviceChip, EncryptedData, EncryptionKey};
 
-use super::{Vault, VaultContent, VaultCredential, VaultError, VaultLock, VaultMeta};
-
 use body::FileBody;
-pub use error::FileError;
 use header::{FileHeader, HEADER_LEN};
+
+pub use error::FileError;
 
 impl Vault {
     /// # Uso
@@ -30,15 +32,14 @@ impl Vault {
     ///
     /// Se abre con la credencial que presenta la persona, de acuerdo con los siguientes pasos:
     ///
-    /// 1. Se lee el archivo entero.
-    /// 2. Se comprueba la cabecera: la marca, y que la versión no sea más nueva que la de esta app.
-    /// 3. Se convierte el cuerpo de CBOR en sus candados y su contenido cifrado.
-    /// 4. Se busca el candado que se abre con el tipo de la credencial.
-    /// 5. Se abre con la credencial, y entrega la llave de la bóveda.
-    /// 6. Se descifra el contenido con esa llave. Antes, su etiqueta comprueba que nadie lo
+    /// 1. Se lee el archivo y se saca su cuerpo, con `read_body`: los candados y el contenido
+    ///    cifrado.
+    /// 2. Se busca el candado que se abre con el tipo de la credencial.
+    /// 3. Se abre con la credencial, y entrega la llave de la bóveda.
+    /// 4. Se descifra el contenido con esa llave. Antes, su etiqueta comprueba que nadie lo
     ///    modificó.
-    /// 7. Se convierte el contenido de CBOR en sus entradas, sin volver a comprobar sus reglas.
-    /// 8. Se arma la bóveda.
+    /// 5. Se convierte el contenido de CBOR en sus entradas, sin volver a comprobar sus reglas.
+    /// 6. Se arma la bóveda.
     ///
     /// La bóveda queda abierta en la RAM, igual que al crearla con `new`.
     ///
@@ -80,27 +81,10 @@ impl Vault {
         path: PathBuf,
         device_chip: &dyn DeviceChip,
     ) -> Result<Self, VaultError> {
-        // 1. Leer el archivo entero.
-        let file_bytes: Vec<u8> = match fs::read(&path) {
-            Ok(bytes) => bytes,
-            Err(error) => return Err(FileError::ReadFailed(error.kind()).into()),
-        };
+        // 1. Leer el archivo y sacar su cuerpo: los candados y el contenido cifrado.
+        let body: FileBody = read_body(&path)?;
 
-        // 2. La cabecera: la marca y la versión del formato.
-        let (header_bytes, body_bytes): (&[u8; HEADER_LEN], &[u8]) =
-            match file_bytes.split_first_chunk::<HEADER_LEN>() {
-                Some(parts) => parts,
-                None => return Err(FileError::InvalidFormat.into()),
-            };
-        FileHeader::from_bytes(header_bytes)?;
-
-        // 3. El cuerpo: los candados y el contenido cifrado.
-        let body: FileBody = match cbor4ii::serde::from_slice(body_bytes) {
-            Ok(body) => body,
-            Err(_) => return Err(FileError::DecodeFailed.into()),
-        };
-
-        // 4. Buscar el candado que se abre con el tipo de la credencial.
+        // 2. Buscar el candado que se abre con el tipo de la credencial.
         let found: Option<&VaultLock> = body
             .vault_locks
             .iter()
@@ -111,19 +95,19 @@ impl Vault {
             None => return Err(CryptoError::NoCredentialMatch.into()),
         };
 
-        // 5. Abrir el candado con la credencial.
+        // 3. Abrir el candado con la credencial.
         let vault_key: EncryptionKey = vault_lock.open_vault_lock(credential, device_chip)?;
 
-        // 6. Descifrar el contenido con la llave de la bóveda.
+        // 4. Descifrar el contenido con la llave de la bóveda.
         let content_bytes: Zeroizing<Vec<u8>> = vault_key.decrypt_data(&body.data)?;
 
-        // 7. Convertir el contenido de CBOR en sus entradas.
+        // 5. Convertir el contenido de CBOR en sus entradas.
         let content: VaultContent = match cbor4ii::serde::from_slice(&content_bytes) {
             Ok(content) => content,
             Err(_) => return Err(FileError::DecodeFailed.into()),
         };
 
-        // 8. Armar la bóveda, abierta.
+        // 6. Armar la bóveda, abierta.
         Ok(Self {
             meta: VaultMeta {
                 path,
@@ -132,6 +116,50 @@ impl Vault {
             },
             content,
         })
+    }
+
+    /// # Uso
+    ///
+    /// ¿Qué candados tiene una bóveda que está cerrada?
+    ///
+    /// Se averigua de acuerdo con los siguientes pasos:
+    ///
+    /// 1. Se lee el archivo y se saca su cuerpo, con `read_body`. No se descifra nada: los candados
+    ///    van en claro, porque hay que leerlos antes de abrir.
+    /// 2. Se devuelve el tipo de cada candado.
+    ///
+    /// Sirve para saber cómo se puede abrir la bóveda antes de pedirle nada a la persona. Los de la
+    /// contraseña maestra y el código de recuperación están siempre; los demás, solo si se
+    /// añadieron.
+    ///
+    /// # Parámetros
+    ///
+    /// - `path`: la ruta completa del archivo `.trhn`.
+    ///
+    /// # Errores
+    ///
+    /// - [`VaultError::FileFailed`] con [`FileError::ReadFailed`] si no se pudo leer el archivo.
+    /// - [`VaultError::FileFailed`] con [`FileError::InvalidFormat`] si el archivo no es una
+    ///   bóveda de passclock.
+    /// - [`VaultError::FileFailed`] con [`FileError::IncompatibleVersion`] si la bóveda es de una
+    ///   versión de passclock más nueva que esta.
+    /// - [`VaultError::FileFailed`] con [`FileError::DecodeFailed`] si el cuerpo está dañado.
+    ///
+    /// # Return
+    ///
+    /// Los tipos de los candados, en el orden en que están en el archivo.
+    pub fn list_vault_locks(path: &Path) -> Result<Vec<VaultLockType>, VaultError> {
+        // 1. Leer el archivo y sacar su cuerpo, sin descifrar nada.
+        let body: FileBody = read_body(path)?;
+
+        // 2. Quedarse con el tipo de cada candado.
+        let lock_types: Vec<VaultLockType> = body
+            .vault_locks
+            .into_iter()
+            .map(|vault_lock| vault_lock.vault_lock_type)
+            .collect();
+
+        Ok(lock_types)
     }
 
     /// # Uso
@@ -287,4 +315,55 @@ pub(super) fn check_path(path: &Path) -> Result<(), FileError> {
     }
 
     Ok(())
+}
+
+/// # Uso
+///
+/// ¿Cómo se saca del disco el cuerpo de una bóveda, sin abrirla?
+///
+/// Se saca de acuerdo con los siguientes pasos:
+///
+/// 1. Se lee el archivo entero.
+/// 2. Se comprueba la cabecera: la marca, y que la versión no sea más nueva que la de esta app.
+/// 3. Se convierte el cuerpo de CBOR en sus candados y su contenido, que sigue cifrado.
+///
+/// Es la parte que comparten abrir la bóveda y preguntar qué candados tiene. Los candados y el
+/// contenido van en un solo bloque, así que se leen juntos, y cada una usa lo que necesita.
+///
+/// # Parámetros
+///
+/// - `path`: la ruta completa del archivo `.trhn`.
+///
+/// # Errores
+///
+/// - [`FileError::ReadFailed`] si no se pudo leer el archivo: por ejemplo, porque no existe o
+///   porque falta permiso.
+/// - [`FileError::InvalidFormat`] si el archivo no es una bóveda de passclock.
+/// - [`FileError::IncompatibleVersion`] si la bóveda es de una versión de passclock más nueva que
+///   esta.
+/// - [`FileError::DecodeFailed`] si el cuerpo está dañado.
+///
+/// # Return
+///
+/// El cuerpo del archivo: los candados, en claro, y el contenido, cifrado.
+fn read_body(path: &Path) -> Result<FileBody, FileError> {
+    // 1. Leer el archivo entero.
+    let file_bytes: Vec<u8> = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) => return Err(FileError::ReadFailed(error.kind())),
+    };
+
+    // 2. La cabecera: la marca y la versión del formato.
+    let (header_bytes, body_bytes): (&[u8; HEADER_LEN], &[u8]) =
+        match file_bytes.split_first_chunk::<HEADER_LEN>() {
+            Some(parts) => parts,
+            None => return Err(FileError::InvalidFormat),
+        };
+    FileHeader::from_bytes(header_bytes)?;
+
+    // 3. El cuerpo: los candados y el contenido cifrado.
+    match cbor4ii::serde::from_slice(body_bytes) {
+        Ok(body) => Ok(body),
+        Err(_) => Err(FileError::DecodeFailed),
+    }
 }

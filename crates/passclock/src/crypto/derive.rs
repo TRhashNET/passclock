@@ -86,7 +86,7 @@ const KEY_LEN: usize = 32;
 /// Con los que guarda este struct. Cada candado de contraseña maestra guarda los suyos, para que
 /// se puedan subir en el futuro sin que dejen de abrir los candados creados con los de antes.
 #[derive(Clone, Serialize, Deserialize)]
-pub(crate) struct Argon2idSettings {
+pub struct Argon2idSettings {
     /// La memoria que recorre Argon2id, en KiB.
     memory_kib: u32,
 
